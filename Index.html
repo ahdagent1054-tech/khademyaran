@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#123b70;--blue:#1769aa;--gold:#d7a93b;--ink:#17324f;--muted:#6b7b8d;--line:#e4ebf2}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;color:var(--ink);min-height:100vh;background:#0756a0}
+    /* برای نمایش پس‌زمینه، تصویر را در Google Drive بارگذاری و شناسه آن را در آدرس زیر جایگزین کنید. */
+    body:before{content:"";position:fixed;inset:0;z-index:-2;background:
+      linear-gradient(90deg,rgba(5,35,76,.18),rgba(4,51,104,.34)),
+      url('https://drive.google.com/uc?export=view&id=YOUR_DRIVE_IMAGE_ID') center/cover no-repeat fixed}
+    body:after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(7,48,94,.12);backdrop-filter:blur(1px)}
+    .wrap{width:min(920px,94%);margin:28px auto 50px}
+    .brand{text-align:center;color:#fff;margin-bottom:18px;text-shadow:0 2px 12px #062d58}
+    .brand .mark{width:58px;height:58px;margin:0 auto 9px;border:1px solid rgba(255,255,255,.7);border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:27px}
+    .brand h1{font-size:clamp(20px,4vw,30px);margin:0 0 5px;font-weight:800}
+    .brand p{margin:0;font-size:13px;color:#edf6ff}
+    .card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.75);border-radius:24px;box-shadow:0 18px 55px rgba(2,27,57,.28);overflow:hidden}
+    .topline{height:5px;background:linear-gradient(90deg,#e7c56d,#1769aa,#123b70)}
+    .inside{padding:clamp(18px,4vw,34px)}
+    .progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .step-count{font-size:12px;color:var(--muted);font-weight:700}
+    .step-name{font-weight:800;color:var(--navy);font-size:14px}
+    .bar{height:7px;background:#e9eff5;border-radius:20px;overflow:hidden;margin-bottom:24px}
+    .bar>span{display:block;height:100%;width:16.66%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:20px;transition:width .25s}
+    .steps{display:flex;justify-content:space-between;gap:5px;margin-bottom:25px}
+    .dot{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#edf2f7;color:#8392a3;font-size:12px;font-weight:700}
+    .dot.active{background:var(--navy);color:white;box-shadow:0 0 0 4px #dce9f5}
+    .dot.done{background:#d9b85f;color:#183452}
+    .section{display:none;animation:fade .25s ease}.section.active{display:block}
+    @keyframes fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+    h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
+    .hint{font-size:12px;color:var(--muted);margin:0 0 22px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .field{min-width:0}.full{grid-column:1/-1}
+    label{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#29445f}
+    .req{color:#c24a43}
+    input,select,textarea{width:100%;font:inherit;font-size:13px;color:#193650;background:#fbfdff;border:1px solid #dce5ed;border-radius:12px;padding:12px 13px;outline:none;transition:.2s}
+    input:focus,select:focus,textarea:focus{border-color:#4c91c5;box-shadow:0 0 0 3px #e4f1fb;background:white}
+    textarea{min-height:92px;resize:vertical}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .choice{display:flex;align-items:center;gap:8px;border:1px solid #e0e8ef;background:#fbfdff;border-radius:11px;padding:10px;font-size:12px;cursor:pointer}
+    .choice input{width:16px;height:16px;accent-color:var(--blue);margin:0;flex:0 0 auto}
+    .actions{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:27px;padding-top:20px}
+    button{font-family:inherit;border:0;border-radius:12px;padding:12px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+    button:disabled{opacity:.55;cursor:wait}
+    .next,.submit{background:linear-gradient(135deg,#1769aa,#123b70);color:#fff;box-shadow:0 6px 15px #174f8433}
+    .back{background:#eef3f7;color:#35516b}
+    button:hover{transform:translateY(-1px)}
+    .notice{display:none;margin:0 0 17px;padding:12px 14px;border-radius:12px;font-size:13px}
+    .notice.error{display:block;background:#fff0ee;color:#a33d35;border:1px solid #f4d0cb}
+    .notice.success{display:block;background:#eaf8f0;color:#17633b;border:1px solid #c9ead7}
+    .success-box{text-align:center;padding:35px 10px 20px;display:none}
+    .success-icon{width:68px;height:68px;margin:auto auto 15px;border-radius:50%;display:grid;place-items:center;background:#e5f6ec;color:#21834e;font-size:32px}
+    .success-box h2{font-size:23px}
+    .success-box p{color:var(--muted);font-size:13px;line-height:2}
+    .footer{text-align:center;color:#fff;font-size:11px;margin-top:15px;text-shadow:0 1px 5px #123b70}
+    @media(max-width:620px){.wrap{margin:14px auto 28px}.grid{grid-template-columns:1fr;gap:13px}.choices{grid-template-columns:1fr}.steps{margin-bottom:20px}.inside{padding:20px 16px}.brand{margin-bottom:14px}.actions button{padding:12px 17px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="mark">۞</div>
+    <h1>سامانه شناسایی جلسات خانگی قرآن</h1>
+    <p>استان گلستان | فرم ثبت و شناسایی جلسات قرآنی</p>
+  </header>
+
+  <main class="card">
+    <div class="topline"></div>
+    <div class="inside">
+      <div id="formArea">
+        <div class="progress-head">
+          <span class="step-name" id="stepName">اطلاعات رابط قرآنی</span>
+          <span class="step-count" id="stepCount">مرحله ۱ از ۶</span>
+        </div>
+        <div class="bar"><span id="progress"></span></div>
+        <div class="steps" aria-label="مراحل فرم">
+          <span class="dot active">۱</span><span class="dot">۲</span><span class="dot">۳</span>
+          <span class="dot">۴</span><span class="dot">۵</span><span class="dot">۶</span>
+        </div>
+        <div id="notice" class="notice"></div>
+
+        <form id="sessionForm">
+          <section class="section active">
+            <h2>اطلاعات رابط قرآنی</h2><p class="hint">مشخصات فردی که اطلاعات جلسه را ثبت می‌کند.</p>
+            <div class="grid">
+              <div class="field"><label>نام و نام خانوادگی رابط <b class="req">*</b></label><input name="liaisonName" required placeholder="نام رابط را وارد کنید"></div>
+              <div class="field"><label>شماره تماس رابط <b class="req">*</b></label><input name="liaisonPhone" required inputmode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></div>
+              <div class="field full"><label>شهرستان <b class="req">*</b></label><select name="county" required><option value="">انتخاب شهرستان</option></select></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>مشخصات جلسه</h2><p class="hint">نشانی دقیق منزل لازم نیست؛ محدوده و شیوه برگزاری را مشخص کنید.</p>
+            <div class="grid">
+              <div class="field"><label>نام جلسه <b class="req">*</b></label><input name="sessionName" required placeholder="مثلاً محفل قرآنی نور"></div>
+              <div class="field"><label>نام مسئول جلسه <b class="req">*</b></label><input name="leaderName" required></div>
+              <div class="field"><label>شماره تماس مسئول جلسه</label><input name="leaderPhone" inputmode="tel" placeholder="اختیاری"></div>
+              <div class="field"><label>شهر یا روستا <b class="req">*</b></label><input name="locality" required></div>
+              <div class="field"><label>محله یا محدوده</label><input name="neighborhood" placeholder="نام محله یا محدوده"></div>
+              <div class="field"><label>نحوه محل برگزاری <b class="req">*</b></label><select name="venueType" required><option value="">انتخاب کنید</option><option>خانه‌های اعضا به‌صورت چرخشی</option><option>منزل ثابت</option><option>فضای عمومی</option><option>محل غیرثابت</option><option>سایر</option></select></div>
+              <div class="field full"><label>توضیح درباره محل برگزاری</label><input name="venueNote" placeholder="در صورت نیاز توضیح دهید"></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>وضعیت فعالیت و زمان‌بندی</h2><p class="hint">وضعیت فعلی و الگوی معمول برگزاری جلسه را مشخص کنید.</p>
+            <div class="grid">
+              <div class="field"><label>وضعیت فعالیت <b class="req">*</b></label><select name="status" required><option value="">انتخاب کنید</option><option>مستمر و منظم</option><option>مستمر اما نامنظم</option><option>دوره‌ای</option><option>مناسبتی</option><option>فعلاً غیرفعال</option></select></div>
+              <div class="field"><label>سال شروع فعالیت</label><input name="startYear" inputmode="numeric" placeholder="مثلاً ۱۴۰۰"></div>
+              <div class="field"><label>میانگین دفعات برگزاری در ماه</label><input name="frequency" type="number" min="0" max="31" placeholder="مثلاً ۴"></div>
+              <div class="field"><label>ساعت معمول برگزاری</label><input name="time" placeholder="مثلاً ۱۶ تا ۱۸"></div>
+              <div class="field full"><label>روزهای برگزاری</label><div class="choices" data-checks="days">
+                <label class="choice"><input type="checkbox" value="شنبه">شنبه</label><label class="choice"><input type="checkbox" value="یکشنبه">یکشنبه</label>
+                <label class="choice"><input type="checkbox" value="دوشنبه">دوشنبه</label><label class="choice"><input type="checkbox" value="سه‌شنبه">سه‌شنبه</label>
+                <label class="choice"><input type="checkbox" value="چهارشنبه">چهارشنبه</label><label class="choice"><input type="checkbox" value="پنجشنبه">پنجشنبه</label>
+                <label class="choice"><input type="checkbox" value="جمعه">جمعه</label><label class="choice"><input type="checkbox" value="متغیر">متغیر</label>
+              </div></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>اعضا و شرکت‌کنندگان</h2><p class="hint">آمار تقریبی اعضا و گروه‌های سنی را ثبت کنید.</p>
+            <div class="grid">
+              <div class="field"><label>تعداد اعضای ثابت</label><input name="memberCount" type="number" min="0" placeholder="تعداد"></div>
+              <div class="field"><label>میانگین حاضران در هر جلسه</label><input name="attendance" type="number" min="0" placeholder="تعداد"></div>
+              <div class="field full"><label>گروه‌های سنی شرکت‌کنندگان</label><div class="choices" data-checks="ageGroups">
+                <label class="choice"><input type="checkbox" value="کودکان">کودکان</label><label class="choice"><input type="checkbox" value="نوجوانان">نوجوانان</label>
+                <label class="choice"><input type="checkbox" value="جوانان">جوانان</label><label class="choice"><input type="checkbox" value="بزرگسالان">بزرگسالان</label>
+                <label class="choice"><input type="checkbox" value="سالمندان">سالمندان</label>
+              </div></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>فعالیت‌های قرآنی</h2><p class="hint">تمام فعالیت‌هایی را که در جلسه انجام می‌شود انتخاب کنید.</p>
+            <div class="choices" data-checks="activities">
+              <label class="choice"><input type="checkbox" value="روخوانی و روان‌خوانی">روخوانی و روان‌خوانی</label>
+              <label class="choice"><input type="checkbox" value="تجوید">تجوید</label>
+              <label class="choice"><input type="checkbox" value="حفظ قرآن">حفظ قرآن</label>
+              <label class="choice"><input type="checkbox" value="تفسیر">تفسیر</label>
+              <label class="choice"><input type="checkbox" value="تدبر">تدبر</label>
+              <label class="choice"><input type="checkbox" value="قرائت و ترتیل">قرائت و ترتیل</label>
+              <label class="choice"><input type="checkbox" value="مفاهیم قرآن">مفاهیم قرآن</label>
+              <label class="choice"><input type="checkbox" value="آموزش قرآن به کودکان">آموزش قرآن به کودکان</label>
+              <label class="choice"><input type="checkbox" value="محافل و جلسات قرآنی">محافل و جلسات قرآنی</label>
+              <label class="choice"><input type="checkbox" value="سایر">سایر</label>
+            </div>
+            <div class="field" style="margin-top:16px"><label>شرح سایر فعالیت‌ها</label><input name="otherActivities" placeholder="در صورت انتخاب سایر، توضیح دهید"></div>
+          </section>
+
+          <section class="section">
+            <h2>همکاری و نیازهای حمایتی</h2><p class="hint">برای برنامه‌ریزی و پشتیبانی بهتر، موارد زیر را تکمیل کنید.</p>
+            <div class="grid">
+              <div class="field full"><label>آیا جلسه با مؤسسه یا مجموعه قرآنی همکاری دارد؟</label><select name="cooperation"><option value="">انتخاب کنید</option><option>بله</option><option>خیر</option><option>در حال مذاکره</option></select></div>
+              <div class="field full"><label>نیازهای حمایتی جلسه</label><div class="choices" data-checks="supportNeeds">
+                <label class="choice"><input type="checkbox" value="مربی و استاد">مربی و استاد</label>
+                <label class="choice"><input type="checkbox" value="قرآن و اقلام آموزشی">قرآن و اقلام آموزشی</label>
+                <label class="choice"><input type="checkbox" value="حمایت مالی">حمایت مالی</label>
+                <label class="choice"><input type="checkbox" value="آموزش مسئول جلسه">آموزش مسئول جلسه</label>
+                <label class="choice"><input type="checkbox" value="برنامه‌های مشترک">برنامه‌های مشترک</label>
+                <label class="choice"><input type="checkbox" value="نیاز حمایتی خاصی ندارد">نیاز حمایتی خاصی ندارد</label>
+                <label class="choice"><input type="checkbox" value="سایر">سایر</label>
+              </div></div>
+              <div class="field full"><label>توضیح سایر نیازها</label><input name="otherNeeds"></div>
+              <div class="field full"><label>توضیحات تکمیلی</label><textarea name="notes" placeholder="هر نکته‌ای که برای شناخت بهتر جلسه مفید است..."></textarea></div>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button type="button" class="back" id="backBtn" style="visibility:hidden" onclick="move(-1)">مرحله قبل</button>
+            <button type="button" class="next" id="nextBtn" onclick="move(1)">مرحله بعد ←</button>
+            <button type="submit" class="submit" id="submitBtn" style="display:none">ثبت نهایی اطلاعات</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="success-box" id="successBox">
+        <div class="success-icon">✓</div><h2>ثبت اطلاعات با موفقیت انجام شد</h2>
+        <p id="successText">از همکاری شما برای شناسایی و تقویت جلسات خانگی قرآن سپاسگزاریم.</p>
+        <button class="next" onclick="location.reload()">ثبت جلسه جدید</button>
+      </div>
+    </div>
+  </main>
+  <div class="footer">سامانه شناسایی و ساماندهی جلسات خانگی قرآن استان گلستان</div>
+</div>
+
+<script>
+const counties = ['گرگان','گنبدکاووس','علی‌آباد کتول','آزادشهر','آق‌قلا','بندرگز','ترکمن','کردکوی','رامیان','مینودشت','کلاله','گالیکش','گمیشان','مراوه‌تپه'];
+const titles = ['اطلاعات رابط قرآنی','مشخصات جلسه','وضعیت فعالیت و زمان‌بندی','اعضا و شرکت‌کنندگان','فعالیت‌های قرآنی','همکاری و نیازهای حمایتی'];
+let current = 0;
+const sections = [...document.querySelectorAll('.section')];
+const dots = [...document.querySelectorAll('.dot')];
+const form = document.getElementById('sessionForm');
+const countySelect = form.elements.county;
+counties.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; countySelect.appendChild(o); });
+
+function showNotice(message, type='error') {
+  const n=document.getElementById('notice'); n.className='notice '+type; n.textContent=message;
+}
+function clearNotice(){const n=document.getElementById('notice');n.className='notice';n.textContent='';}
+function move(direction) {
+  clearNotice();
+  if(direction>0 && !validateStep()) return;
+  current=Math.max(0,Math.min(sections.length-1,current+direction));
+  render();
+}
+function render(){
+  sections.forEach((s,i)=>s.classList.toggle('active',i===current));
+  dots.forEach((d,i)=>{d.classList.toggle('active',i===current);d.classList.toggle('done',i<current);});
+  document.getElementById('stepName').textContent=titles[current];
+  document.getElementById('stepCount').textContent=`مرحله ${current+1} از ۶`;
+  document.getElementById('progress').style.width=((current+1)/6*100)+'%';
+  document.getElementById('backBtn').style.visibility=current===0?'hidden':'visible';
+  document.getElementById('nextBtn').style.display=current===5?'none':'inline-block';
+  document.getElementById('submitBtn').style.display=current===5?'inline-block':'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function validateStep(){
+  const required=[...sections[current].querySelectorAll('[required]')];
+  for(const el of required){if(!el.value.trim()){el.focus();showNotice('لطفاً فیلدهای ستاره‌دار را تکمیل کنید.');return false;}}
+  if(current===0){
+    const p=form.elements.liaisonPhone.value.replace(/[^\d۰-۹٠-٩]/g,'');
+    if(p.length<10){form.elements.liaisonPhone.focus();showNotice('شماره تماس رابط را بررسی کنید.');return false;}
+  }
+  return true;
+}
+function collect(){
+  const d={};
+  [...form.elements].forEach(el=>{if(el.name && el.type!=='checkbox' && el.type!=='submit' && el.type!=='button') d[el.name]=el.value;});
+  ['days','ageGroups','activities','supportNeeds'].forEach(key=>{
+    d[key]=[...document.querySelectorAll(`[data-checks="${key}"] input:checked`)].map(x=>x.value);
+  });
+  return d;
+}
+form.addEventListener('submit',e=>{
+  e.preventDefault(); clearNotice();
+  if(!validateStep()) return;
+  const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='در حال ثبت اطلاعات...';
+  google.script.run.withSuccessHandler(result=>{
+    btn.disabled=false;btn.textContent='ثبت نهایی اطلاعات';
+    if(result && result.ok){
+      document.getElementById('formArea').style.display='none';
+      document.getElementById('successBox').style.display='block';
+      document.getElementById('successText').textContent=`${result.message} کد پیگیری: ${result.id}`;
+    } else {
+      showNotice(result.message || 'ثبت اطلاعات انجام نشد.');
+    }
+  }).withFailureHandler(err=>{
+    btn.disabled=false;btn.textContent='ثبت نهایی اطلاعات';
+    showNotice(err.message || 'خطایی رخ داد. لطفاً دوباره تلاش کنید.');
+  }).submitSession(collect());
+});
+</script>
+</body>
+</html>
