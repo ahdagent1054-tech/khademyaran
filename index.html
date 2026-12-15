@@ -28,6 +28,138 @@
         }
       }
     };
+
+    function downloadSessionIdCardPng(trackingCode) {
+      const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
+      if (!rec) {
+        alert("اطلاعات جلسه یافت نشد.");
+        return;
+      }
+
+      const canvas = document.createElement("canvas");
+      const width = 1280;
+      const height = 760;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      // Razavi Emerald + Azure + Gold background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, "#042b23");
+      bgGrad.addColorStop(0.5, "#064e3b");
+      bgGrad.addColorStop(1, "#0c3b66");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle golden shamsa / dome decorative lines
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(width / 2, 115, 220, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width / 2, 115, 250, Math.PI, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer gold frame
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, width - 48, height - 48);
+
+      // Inner cream/ivory ID card panel
+      ctx.fillStyle = "#fffdf7";
+      ctx.fillRect(48, 185, width - 96, height - 233);
+      ctx.strokeStyle = "rgba(217, 119, 6, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 185, width - 96, height - 233);
+
+      // Top Razavi Hierarchical Header:
+      // نمایندگی آستان قدس رضوی استان گلستان
+      // کانون تخصصی قرآن
+      // دبیرخانه
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 22px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("نمایندگی آستان قدس رضوی استان گلستان", width / 2, 64);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 26px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("کانون تخصصی قرآن", width / 2, 102);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 20px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("دبیرخانه", width / 2, 134);
+
+      ctx.fillStyle = "#d1fae5";
+      ctx.font = "800 18px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", width / 2, 166);
+
+      // Session title banner inside card
+      ctx.fillStyle = "#064e3b";
+      ctx.fillRect(82, 212, width - 164, 68);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "900 30px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText(`جلسه قرآنی: ${rec.sessionName || "بدون عنوان"}`, width / 2, 256);
+
+      // Info cards grid (2x3)
+      const neighborhoodLabel = (rec.neighborhood || "").trim() || (rec.cityOrVillage || "").trim() || "-";
+      const populationLabel = `${toPersianDigits(rec.avgAttendeesCount || 0)} نفر (ثابت: ${toPersianDigits(rec.fixedMembersCount || 0)})`;
+      const fields = [
+        { label: "شهرستان", value: rec.county || "-" },
+        { label: "محله / محدوده", value: neighborhoodLabel },
+        { label: "مسئول جلسه", value: `${rec.hostFullName || "-"}${rec.hostPhone ? " (" + toPersianDigits(rec.hostPhone) + ")" : ""}` },
+        { label: "جمعیت جلسه", value: populationLabel },
+        { label: "وضعیت و زمان برگزاری", value: `${rec.activityStatus || "-"}${rec.usualTimeRange ? " • " + rec.usualTimeRange : ""}` },
+        { label: "رابط قرآنی و کد رهگیری", value: `${rec.liaisonFullName || "-"} | ${rec.trackingCode || "-"}` }
+      ];
+
+      const startX = 82;
+      const startY = 305;
+      const boxW = 544;
+      const boxH = 104;
+      const gapX = 28;
+      const gapY = 20;
+
+      fields.forEach((f, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        // RTL order: col 0 on right, col 1 on left
+        const x = col === 0 ? startX + boxW + gapX : startX;
+        const y = startY + row * (boxH + gapY);
+
+        ctx.fillStyle = idx % 2 === 0 ? "#f0fdf4" : "#eff6ff";
+        ctx.fillRect(x, y, boxW, boxH);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, boxW, boxH);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#047857";
+        ctx.font = "700 18px Vazirmatn, Tahoma, sans-serif";
+        ctx.fillText(f.label, x + boxW - 22, y + 34);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 22px Vazirmatn, Tahoma, sans-serif";
+        const textVal = String(f.value);
+        ctx.fillText(textVal.length > 44 ? textVal.slice(0, 44) + "..." : textVal, x + boxW - 22, y + 74);
+      });
+
+      // Footer note
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 17px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("سامانه شناسایی و ساماندهی جلسات خانگی قرآن — استان گلستان", width / 2, height - 64);
+
+      const link = document.createElement("a");
+      link.download = `shenasnameh-jalaseh-${rec.trackingCode || "session"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
   </script>
   <style>
     * {
@@ -3243,7 +3375,36 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         const parsed = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(parsed)) return [];
         const deletedSet = new Set(getDeletedLiaisonPhones());
-        return parsed.filter((item) => !deletedSet.has(normalizePhone(item?.phone)));
+        const mapByPhone = new Map();
+        parsed.forEach((item) => {
+          if (!item) return;
+          const p = normalizePhone(item.phone);
+          const n = String(item.fullName || "").trim();
+          const c = String(item.county || "").trim();
+          if (!p && !n) return;
+          if (p && deletedSet.has(p)) return;
+          const key = p || ("name:" + n);
+          if (deletedSet.has(key)) return;
+          const existing = mapByPhone.get(key);
+          if (!existing) {
+            mapByPhone.set(key, {
+              phone: p,
+              fullName: n || "بدون نام",
+              county: c,
+              deputyName: String(item.deputyName || "").trim(),
+              deputyPhone: normalizePhone(item.deputyPhone || "")
+            });
+          } else {
+            mapByPhone.set(key, {
+              phone: existing.phone || p,
+              fullName: n || existing.fullName,
+              county: c || existing.county,
+              deputyName: String(item.deputyName || "").trim() || existing.deputyName || "",
+              deputyPhone: normalizePhone(item.deputyPhone || "") || existing.deputyPhone || ""
+            });
+          }
+        });
+        return Array.from(mapByPhone.values());
       } catch (e) {
         return [];
       }
@@ -4285,8 +4446,10 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     function renderLiaisonsList() {
       const list = getSavedLiaisons();
-      document.getElementById("liaisonsCountBadge").textContent = `${toPersianDigits(list.length)} رابط`;
+      const badgeEl = document.getElementById("liaisonsCountBadge");
+      if (badgeEl) badgeEl.textContent = `${toPersianDigits(list.length)} رابط`;
       const container = document.getElementById("liaisonsListContainer");
+      if (!container) return;
 
       if (list.length === 0) {
         container.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-2">هنوز رابطی در فهرست ثبت نشده است.</div>`;
@@ -4294,7 +4457,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       }
 
       container.innerHTML = list
-        .map((l) => `
+        .map((l) => {
+          const safePhone = String(l.phone || "").replace(/'/g, "\\'");
+          return `
           <div class="p-3 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-between gap-2">
             <div class="min-w-0 space-y-0.5">
               <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${l.fullName}</div>
@@ -4304,21 +4469,22 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onclick="openEditLiaisonForm('${l.phone}')"
+                onclick="openEditLiaisonForm('${safePhone}')"
                 class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition"
               >
                 ویرایش
               </button>
               <button
                 type="button"
-                onclick="deleteLiaisonFromAdmin('${l.phone}')"
+                onclick="deleteLiaisonFromAdmin('${safePhone}')"
                 class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
               >
                 حذف
               </button>
             </div>
           </div>
-        `)
+        `;
+        })
         .join("");
     }
 
@@ -4347,6 +4513,11 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         return;
       }
 
+      unmarkLiaisonDeleted(phone);
+      const rawBefore = JSON.parse(localStorage.getItem(STORAGE_KEY_LIAISONS) || "[]").filter(
+        (item) => normalizePhone(item?.phone) !== phone
+      );
+      localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(rawBefore));
       upsertLocalLiaison(phone, fullName, county, deputyName, deputyPhone);
       if (hasDeputy) {
         const existingCustom = getCustomContacts().filter((item) => normalizePhone(item.phone) !== deputyPhone);
@@ -4551,16 +4722,21 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (!confirm("آیا از حذف این رابط از فهرست اطمینان دارید؟")) return;
 
       markLiaisonDeleted(clean);
-      const updated = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== clean);
-      saveLiaisonsToLocal(updated);
+      let rawArr = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_LIAISONS) || "[]");
+        if (Array.isArray(parsed)) rawArr = parsed;
+      } catch (e) {}
+      const filteredRaw = rawArr.filter((item) => normalizePhone(item?.phone) !== clean);
+      localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(filteredRaw));
 
-      // Also remove matching liaison contact overrides/entries so it disappears cleanly
       const updatedCustom = getCustomContacts().filter((c) => !(c.category === "رابطین" && normalizePhone(c.phone) === clean));
       saveCustomContacts(updatedCustom);
 
       renderLiaisonsList();
       renderCategorizedDirectoryList();
       syncContactSelectWithSequence();
+      renderAdminDashboard();
 
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
@@ -4599,6 +4775,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800">${r.activityStatus || "-"}</span></td>
             <td class="p-3.5 font-bold">${toPersianDigits(r.avgAttendeesCount || 0)}</td>
             <td class="p-3.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button type="button" onclick="downloadSessionIdCardPng('${r.trackingCode}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">شناسنامه جلسه</button>
               <button type="button" onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">تماس</button>
               <button type="button" onclick="openRecordDetailModal('${r.trackingCode}')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">جزئیات</button>
               <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">حذف</button>
@@ -4619,7 +4796,8 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
               <div><strong>مسئول:</strong> ${r.hostFullName || "-"} | <strong>رابط:</strong> ${r.liaisonFullName || "-"}</div>
               <div dir="ltr" class="text-left font-mono text-[11px] text-slate-500">${r.trackingCode || ""}</div>
             </div>
-            <div class="pt-2 border-t border-slate-200/70 flex items-center gap-2">
+            <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadSessionIdCardPng('${r.trackingCode}')" class="h-10 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">شناسنامه جلسه (PNG)</button>
               <button type="button" onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')" class="h-10 px-3.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">ثبت تماس</button>
               <button type="button" onclick="openRecordDetailModal('${r.trackingCode}')" class="flex-1 h-10 rounded-xl bg-sky-600 text-white text-xs font-bold">مشاهده جزئیات</button>
               <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="h-10 px-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">حذف</button>
