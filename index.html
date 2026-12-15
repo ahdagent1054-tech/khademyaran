@@ -1034,7 +1034,6 @@
           <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="text-xs font-bold text-purple-900 leading-snug">جمعیت جلسات</div>
             <div id="kpiSessionPopulationAvg" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
-            <div id="kpiSessionPopulationBreakdown" class="text-[11px] font-bold text-purple-800 mt-1 leading-snug">ثابت: ۰ | غیرثابت: ۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-teal-50 border border-teal-200">
             <div class="text-xs font-bold text-teal-800 leading-snug">شهرستان ها</div>
@@ -1851,7 +1850,76 @@
     </div>
   </div>
 
-  <!-- مودال جزئیات کامل پرونده -->
+  <!-- فرم ویرایش رابط و جانشین -->
+  <div id="editLiaisonFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-emerald-300 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h3 class="text-base font-black text-razavi-emerald">ویرایش اطلاعات رابط و جانشین</h3>
+        <button type="button" onclick="closeEditLiaisonForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="editLiaisonOriginalPhoneInput" />
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="editLiaisonPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه رابط <span class="text-red-500">*</span></label>
+          <input type="tel" id="editLiaisonPhoneInput" dir="ltr" maxlength="13" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-razavi-emerald text-left font-bold" />
+        </div>
+
+        <div>
+          <label for="editLiaisonNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی رابط <span class="text-red-500">*</span></label>
+          <input type="text" id="editLiaisonNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-razavi-emerald" />
+        </div>
+
+        <div>
+          <label for="editLiaisonCountyInput" class="block text-xs font-bold text-slate-700 mb-1">شهرستان <span class="text-red-500">*</span></label>
+          <select id="editLiaisonCountyInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-razavi-emerald">
+            <option value="">انتخاب شهرستان...</option>
+            <option value="گرگان">گرگان</option>
+            <option value="گنبد کاووس">گنبد کاووس</option>
+            <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+            <option value="بندر ترکمن">بندر ترکمن</option>
+            <option value="آزادشهر">آزادشهر</option>
+            <option value="کردکوی">کردکوی</option>
+            <option value="کلاله">کلاله</option>
+            <option value="آق‌قلا">آق‌قلا</option>
+            <option value="مینودشت">مینودشت</option>
+            <option value="گالیکش">گالیکش</option>
+            <option value="رامیان">رامیان</option>
+            <option value="بندر گز">بندر گز</option>
+            <option value="مراوه‌تپه">مراوه‌تپه</option>
+            <option value="گمیشان">گمیشان</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="editLiaisonHasDeputyCheck" onchange="toggleEditLiaisonDeputyFields()" class="w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+            <span class="text-xs font-extrabold text-teal-950">این رابط جانشین دارد</span>
+          </label>
+
+          <div id="editLiaisonDeputyFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="editDeputyNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی جانشین</label>
+              <input type="text" id="editDeputyNameInput" placeholder="نام جانشین رابط" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-teal-700" />
+            </div>
+            <div>
+              <label for="editDeputyPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه جانشین</label>
+              <input type="tel" id="editDeputyPhoneInput" dir="ltr" maxlength="13" placeholder="0911..." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-teal-700 text-left font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <p id="editLiaisonFormError" class="hidden text-xs font-bold text-red-600"></p>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditLiaisonForm()" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
+        <button type="button" onclick="submitEditLiaisonForm()" class="h-10 px-5 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold">ذخیره تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- مودال جزئیات کامل پرونده -->
   <div id="recordDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-amber-300/50 space-y-4">
       <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1953,14 +2021,21 @@
         if (!c.name && !cleanPhone) return;
         if (seen.has(key)) return;
         seen.add(key);
-        items.push({
+        // Remove any deleted contact key matching this entry so newly added/edited liaisons always appear
+        const delList = getDeletedContactKeys();
+        const itemObj = {
           id: "CNT_" + (items.length + 1),
           name: c.name || "بدون نام",
           role: c.role || grp,
           category: grp,
           phone: cleanPhone,
           context: c.context || "-"
-        });
+        };
+        const sk = contactStableKey(itemObj);
+        if (delList.includes(sk)) {
+          saveDeletedContactKeys(delList.filter((k) => k !== sk));
+        }
+        items.push(itemObj);
       };
 
       liaisons.forEach((l) => {
@@ -4177,9 +4252,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (elL) elL.textContent = toPersianDigits(uniqueLiaisons.size);
       if (elH) elH.textContent = toPersianDigits(uniqueHosts.size);
       if (elPopAvg) elPopAvg.textContent = toPersianDigits(avgPopulationPerSession);
-      if (elPopBrk) {
-        elPopBrk.textContent = `ثابت: ${toPersianDigits(sumFixed)} | غیرثابت: ${toPersianDigits(sumNonFixed)}`;
-      }
+
       if (elC) elC.textContent = toPersianDigits(uniqueCounties.size);
       populateGroupSelects();
 
@@ -4208,13 +4281,22 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
               <div class="text-[11px] text-slate-500 truncate">${l.county || "بدون شهرستان"} • <span dir="ltr">${l.phone}</span></div>
               ${l.deputyName ? `<div class="text-[11px] font-bold text-teal-800 truncate">جانشین: ${l.deputyName} ${l.deputyPhone ? `(<span dir="ltr">${l.deputyPhone}</span>)` : ""}</div>` : ""}
             </div>
-            <button
-              type="button"
-              onclick="deleteLiaisonFromAdmin('${l.phone}')"
-              class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold shrink-0 transition"
-            >
-              حذف
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openEditLiaisonForm('${l.phone}')"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition"
+              >
+                ویرایش
+              </button>
+              <button
+                type="button"
+                onclick="deleteLiaisonFromAdmin('${l.phone}')"
+                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+              >
+                حذف
+              </button>
+            </div>
           </div>
         `)
         .join("");
@@ -4269,6 +4351,12 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (document.getElementById("newDeputyPhone")) document.getElementById("newDeputyPhone").value = "";
       toggleNewLiaisonDeputyFields();
 
+      // Ensure the newly added liaison (and deputy if any) appears in directory & contact dropdowns
+      const seqState = getSeqState();
+      seqState.category = "همه";
+      saveSeqState(seqState);
+      activeCallCategory = "همه";
+      populateGroupSelects();
       renderLiaisonsList();
       renderCategorizedDirectoryList();
       syncContactSelectWithSequence();
@@ -4319,6 +4407,123 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (!clean) return;
       const del = getDeletedLiaisonPhones().filter((p) => p !== clean);
       saveDeletedLiaisonPhones(del);
+    }
+
+    function toggleEditLiaisonDeputyFields() {
+      const chk = document.getElementById("editLiaisonHasDeputyCheck");
+      const box = document.getElementById("editLiaisonDeputyFields");
+      if (!chk || !box) return;
+      box.classList.toggle("hidden", !chk.checked);
+    }
+
+    function openEditLiaisonForm(phone) {
+      const clean = normalizePhone(phone);
+      const list = getSavedLiaisons();
+      const liaison = list.find((item) => normalizePhone(item.phone) === clean);
+      if (!liaison) return;
+
+      document.getElementById("editLiaisonOriginalPhoneInput").value = liaison.phone || clean;
+      document.getElementById("editLiaisonPhoneInput").value = liaison.phone || clean;
+      document.getElementById("editLiaisonNameInput").value = liaison.fullName || "";
+      document.getElementById("editLiaisonCountyInput").value = liaison.county || "";
+
+      const hasDep = Boolean((liaison.deputyName && liaison.deputyName.trim()) || (liaison.deputyPhone && normalizePhone(liaison.deputyPhone)));
+      const depChk = document.getElementById("editLiaisonHasDeputyCheck");
+      if (depChk) depChk.checked = hasDep;
+      document.getElementById("editDeputyNameInput").value = liaison.deputyName || "";
+      document.getElementById("editDeputyPhoneInput").value = liaison.deputyPhone || "";
+      toggleEditLiaisonDeputyFields();
+
+      const errEl = document.getElementById("editLiaisonFormError");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+      document.getElementById("editLiaisonFormModal")?.classList.remove("hidden");
+    }
+
+    function closeEditLiaisonForm() {
+      document.getElementById("editLiaisonFormModal")?.classList.add("hidden");
+    }
+
+    async function submitEditLiaisonForm() {
+      const origPhone = normalizePhone(document.getElementById("editLiaisonOriginalPhoneInput")?.value || "");
+      const phone = normalizePhone(document.getElementById("editLiaisonPhoneInput")?.value || "");
+      const fullName = (document.getElementById("editLiaisonNameInput")?.value || "").trim();
+      const county = (document.getElementById("editLiaisonCountyInput")?.value || "").trim();
+      const hasDeputy = Boolean(document.getElementById("editLiaisonHasDeputyCheck")?.checked);
+      const deputyName = hasDeputy ? (document.getElementById("editDeputyNameInput")?.value.trim() || "") : "";
+      const deputyPhone = hasDeputy ? normalizePhone(document.getElementById("editDeputyPhoneInput")?.value || "") : "";
+      const errEl = document.getElementById("editLiaisonFormError");
+
+      const showErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        }
+      };
+
+      if (!phone || phone.length < 10) {
+        showErr("لطفاً شماره همراه معتبر رابط (حداقل ۱۰ رقم) وارد کنید.");
+        return;
+      }
+      if (!fullName) {
+        showErr("لطفاً نام و نام خانوادگی رابط را وارد کنید.");
+        return;
+      }
+      if (!county) {
+        showErr("لطفاً شهرستان را انتخاب کنید.");
+        return;
+      }
+      if (hasDeputy && (!deputyName || !deputyPhone || deputyPhone.length < 10)) {
+        showErr("لطفاً نام و شماره همراه معتبر جانشین را وارد کنید.");
+        return;
+      }
+
+      unmarkLiaisonDeleted(phone);
+      const list = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== origPhone && normalizePhone(item.phone) !== phone);
+      list.unshift({
+        phone,
+        fullName,
+        county,
+        deputyName,
+        deputyPhone
+      });
+      saveLiaisonsToLocal(list);
+
+      // Update or remove deputy in custom contacts
+      let customContacts = getCustomContacts().filter((c) => !(c.category === "جانشین" && c.context && c.context.includes(fullName)));
+      if (hasDeputy) {
+        customContacts = customContacts.filter((c) => normalizePhone(c.phone) !== deputyPhone);
+        customContacts.unshift({
+          id: "DEP_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name: deputyName,
+          role: "جانشین",
+          category: "جانشین",
+          phone: deputyPhone,
+          context: `جانشین رابط ${fullName} • ${county}`
+        });
+      }
+      saveCustomContacts(customContacts);
+
+      closeEditLiaisonForm();
+      renderLiaisonsList();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
+      renderAdminDashboard();
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveLiaison",
+            pass: getAdminPasscode(),
+            liaison: { phone, fullName, county, deputyName, deputyPhone }
+          })
+        });
+      } catch (e) {}
     }
 
     async function deleteLiaisonFromAdmin(phone) {
