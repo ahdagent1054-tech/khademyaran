@@ -1054,120 +1054,120 @@
               <span>به‌روزرسانی از سرور</span>
             </button>
 
-            <button
-              type="button"
-              onclick="seedDemoDataIfEmpty(true)"
-              class="h-11 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition flex items-center justify-center gap-1.5"
-            >
-              <span>افزودن نمونه آزمایشی</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="clearAllSessionsData()"
-              class="h-11 px-4 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
-            >
-              <span>پاکسازی همه داده‌ها</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="exportRecordsToExcel()"
-              class="flex-1 sm:flex-initial h-11 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
-            >
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>خروجی اکسل کامل همه مراحل (CSV)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- فیلترها -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="adminSearchInput" class="block text-xs font-bold text-slate-600 mb-1">جستجوی سریع</label>
-            <input
-              type="text"
-              id="adminSearchInput"
-              oninput="renderAdminRecords()"
-              placeholder="نام جلسه، مسئول، رابط یا کد رهگیری..."
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
-            />
+        <!-- ==================== بخش دوم: پنل مدیریت و گزارش‌گیری ==================== -->
+        <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900 leading-7">مدیریت فهرست رابط‌های قرآنی</h2>
+              <p class="text-xs text-slate-500 mt-0.5 leading-5">
+                افزودن یا حذف رابط‌های از پیش تعریف‌شده؛ با وارد کردن شماره همراه در مرحله ۱، اطلاعات رابط به‌طور خودکار تکمیل می‌شود.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-razavi-emerald">
+                تعداد رابط‌ها: <span id="adminLiaisonsCountLabel">۰</span>
+              </span>
+            </div>
           </div>
 
-          <div>
-            <label for="adminCountyFilter" class="block text-xs font-bold text-slate-600 mb-1">فیلتر شهرستان</label>
-            <select
-              id="adminCountyFilter"
-              onchange="renderAdminRecords()"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
-            >
-              <option value="">همه شهرستان‌های استان گلستان</option>
-              <option value="گرگان">گرگان</option>
-              <option value="گنبد کاووس">گنبد کاووس</option>
-              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
-              <option value="بندر ترکمن">بندر ترکمن</option>
-              <option value="آزادشهر">آزادشهر</option>
-              <option value="کردکوی">کردکوی</option>
-              <option value="کلاله">کلاله</option>
-              <option value="آق‌قلا">آق‌قلا</option>
-              <option value="مینودشت">مینودشت</option>
-              <option value="گالیکش">گالیکش</option>
-              <option value="رامیان">رامیان</option>
-              <option value="بندر گز">بندر گز</option>
-              <option value="مراوه‌تپه">مراوه‌تپه</option>
-              <option value="گمیشان">گمیشان</option>
-            </select>
+          <!-- فرم افزودن رابط جدید -->
+          <form onsubmit="handleAddLiaison(event)" class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3.5">
+            <h3 class="text-xs sm:text-sm font-extrabold text-razavi-emerald">افزودن رابط قرآنی جدید</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="newLiaisonPhone" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه (۱۱ رقمی) *</label>
+                <input
+                  type="tel"
+                  id="newLiaisonPhone"
+                  inputmode="numeric"
+                  dir="ltr"
+                  maxlength="11"
+                  placeholder="09111234567"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-left text-sm font-semibold"
+                />
+              </div>
+
+              <div>
+                <label for="newLiaisonName" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی *</label>
+                <input
+                  type="text"
+                  id="newLiaisonName"
+                  placeholder="نام و نام خانوادگی رابط"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="newLiaisonCounty" class="block text-xs font-bold text-slate-700 mb-1">شهرستان *</label>
+                <select
+                  id="newLiaisonCounty"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+                >
+                  <option value="">انتخاب شهرستان...</option>
+                  <option value="گرگان">گرگان</option>
+                  <option value="گنبد کاووس">گنبد کاووس</option>
+                  <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+                  <option value="بندر ترکمن">بندر ترکمن</option>
+                  <option value="آزادشهر">آزادشهر</option>
+                  <option value="کردکوی">کردکوی</option>
+                  <option value="کلاله">کلاله</option>
+                  <option value="آق‌قلا">آق‌قلا</option>
+                  <option value="مینودشت">مینودشت</option>
+                  <option value="گالیکش">گالیکش</option>
+                  <option value="رامیان">رامیان</option>
+                  <option value="بندر گز">بندر گز</option>
+                  <option value="مراوه‌تپه">مراوه‌تپه</option>
+                  <option value="گمیشان">گمیشان</option>
+                </select>
+              </div>
+
+              <div class="flex items-end">
+                <button
+                  type="submit"
+                  class="w-full h-11 px-4 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5"
+                >
+                  <span>+ افزودن رابط</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- جستجو و نمایش لیست رابط‌ها -->
+          <div class="space-y-3">
+            <div>
+              <label for="liaisonSearchInput" class="block text-xs font-bold text-slate-600 mb-1">جستجو در فهرست رابط‌ها</label>
+              <input
+                type="text"
+                id="liaisonSearchInput"
+                oninput="renderAdminLiaisonsList()"
+                placeholder="جستجو بر اساس نام، شماره همراه یا شهرستان..."
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+              />
+            </div>
+
+            <!-- کارت‌های موبایلی رابط‌ها -->
+            <div id="adminLiaisonsMobileList" class="grid grid-cols-1 md:hidden gap-3"></div>
+
+            <!-- جدول دسکتاپ رابط‌ها -->
+            <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-3 px-4 font-extrabold">نام و نام خانوادگی</th>
+                    <th class="py-3 px-4 font-extrabold">شماره همراه</th>
+                    <th class="py-3 px-4 font-extrabold">شهرستان</th>
+                    <th class="py-3 px-4 font-extrabold">منبع</th>
+                    <th class="py-3 px-4 font-extrabold text-center">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLiaisonsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+
+            <div id="adminLiaisonsEmptyState" class="hidden p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+              هیچ رابطی با این جستجو یافت نشد.
+            </div>
           </div>
-
-          <div>
-            <label for="adminStatusFilter" class="block text-xs font-bold text-slate-600 mb-1">وضعیت فعالیت</label>
-            <select
-              id="adminStatusFilter"
-              onchange="renderAdminRecords()"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
-            >
-              <option value="">همه وضعیت‌ها</option>
-              <option value="فعال">فعال</option>
-              <option value="نیمه‌فعال">نیمه‌فعال</option>
-              <option value="در حال راه‌اندازی">در حال راه‌اندازی</option>
-              <option value="موقتاً متوقف">موقتاً متوقف</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- گزارش آماری تفکیک شهرستان‌ها -->
-        <div class="pt-2">
-          <h3 class="text-xs font-extrabold text-slate-700 mb-2.5">پراکندگی جلسات به تفکیک شهرستان:</h3>
-          <div id="countyStatsChips" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- نمای موبایلی کارت‌ها (در موبایل و تبلت نمایش داده می‌شود) -->
-        <div id="adminMobileCardsList" class="grid grid-cols-1 md:hidden gap-3.5 pt-2"></div>
-
-        <!-- نمای جدولی دسکتاپ -->
-        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-right border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="py-3.5 px-4 font-extrabold">کد رهگیری</th>
-                <th class="py-3.5 px-4 font-extrabold">نام جلسه</th>
-                <th class="py-3.5 px-4 font-extrabold">شهرستان / شهر</th>
-                <th class="py-3.5 px-4 font-extrabold">مسئول جلسه</th>
-                <th class="py-3.5 px-4 font-extrabold">وضعیت</th>
-                <th class="py-3.5 px-4 font-extrabold">اعضا / استعداد</th>
-                <th class="py-3.5 px-4 font-extrabold text-center">عملیات</th>
-              </tr>
-            </thead>
-            <tbody id="adminDesktopTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-          </table>
-        </div>
-
-        <!-- پیام خالی بودن نتایج -->
-        <div id="adminEmptyState" class="hidden p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2">
-          <p class="text-sm font-bold text-slate-700">هیچ جلسه‌ای با این مشخصات یافت نشد</p>
-          <p class="text-xs text-slate-500">فیلترها را تغییر دهید یا از دکمه «افزودن نمونه آزمایشی» برای مشاهده نمونه گزارش استفاده کنید.</p>
         </div>
       </div>
     </div>
@@ -1220,9 +1220,16 @@
        ========================================================================= */
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec';
     const STORAGE_KEY = 'golestan_quran_sessions_v1';
+    const LIAISONS_STORAGE_KEY = 'golestan_quran_liaisons_v1';
     const ADMIN_AUTH_KEY = 'golestan_quran_admin_authenticated';
     const ADMIN_PASS_SESSION_KEY = 'golestan_quran_admin_pass';
     const ADMIN_PASSCODE = '1405';
+
+    const DEFAULT_LIAISONS = [
+      { phone: '09111712233', fullName: 'حجت‌الاسلام سید محمد حسینی', county: 'گرگان', source: 'پیش‌فرض' },
+      { phone: '09117723344', fullName: 'زهرا سادات موسوی', county: 'گنبد کاووس', source: 'پیش‌فرض' },
+      { phone: '09113715566', fullName: 'حسین قاسمی کتولی', county: 'علی‌آباد کتول', source: 'پیش‌فرض' }
+    ];
 
     const STEP_TITLES = [
       'مرحله ۱: اطلاعات رابط قرآنی',
@@ -1341,6 +1348,57 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       } catch (e) {
         showToast('خطا در ذخیره‌سازی محلی مرورگر رخ داد.');
+      }
+    }
+
+    function getLiaisonsList() {
+      try {
+        const raw = localStorage.getItem(LIAISONS_STORAGE_KEY);
+        if (raw === null) {
+          localStorage.setItem(LIAISONS_STORAGE_KEY, JSON.stringify(DEFAULT_LIAISONS));
+          return [...DEFAULT_LIAISONS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_LIAISONS];
+      } catch (e) {
+        return [...DEFAULT_LIAISONS];
+      }
+    }
+
+    function saveLiaisonsList(list) {
+      try {
+        localStorage.setItem(LIAISONS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('خطا در ذخیره‌سازی لیست رابط‌ها رخ داد.');
+      }
+    }
+
+    function showValidationError(message) {
+      const box = document.getElementById('formErrorAlert');
+      const textEl = document.getElementById('formErrorText');
+      if (!box || !textEl) return;
+      textEl.textContent = message;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideValidationError() {
+      const box = document.getElementById('formErrorAlert');
+      const textEl = document.getElementById('formErrorText');
+      if (textEl) textEl.textContent = '';
+      if (box) box.classList.add('hidden');
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'فعال':
+          return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+        case 'نیمه‌فعال':
+          return 'bg-amber-100 text-amber-800 border border-amber-200';
+        case 'در حال راه‌اندازی':
+          return 'bg-sky-100 text-sky-800 border border-sky-200';
+        default:
+          return 'bg-slate-200 text-slate-700 border border-slate-300';
       }
     }
 
@@ -1494,7 +1552,9 @@
       } else {
         submitCompleteSession();
       }
-    /* تکمیل خودکار اطلاعات رابط از کش محلی و سرور گوگل شیت */
+    }
+
+    /* تکمیل خودکار اطلاعات رابط از لیست رابط‌ها، سوابق محلی و سرور گوگل شیت */
     async function checkExistingLiaison(rawVal) {
       const phone = normalizeDigits(rawVal);
       const foundBox = document.getElementById('liaisonFoundBox');
@@ -1502,32 +1562,46 @@
       const nameInput = document.getElementById('liaisonFullName');
       const countySelect = document.getElementById('countySelect');
 
-      if (phone.length === 11 && /^09\d{9}$/.test(phone)) {
-        const sessions = getSavedSessions();
-        const localMatch = sessions.find(item => normalizeDigits(item.liaisonPhone) === phone);
-
-        if (localMatch) {
-          if (!nameInput.value.trim()) nameInput.value = localMatch.liaisonFullName || '';
-          if (!countySelect.value) countySelect.value = localMatch.county || '';
-          foundMsg.textContent = `رابط گرامی «${localMatch.liaisonFullName}» خوش آمدید؛ اطلاعات پایه شما بازیابی شد.`;
+      if (phone.length >= 10) {
+        // ۱. جستجو در فهرست رابط‌های مدیریتی/پیش‌فرض
+        const liaisons = getLiaisonsList();
+        const liaisonMatch = liaisons.find(item => normalizeDigits(item.phone) === phone);
+        if (liaisonMatch) {
+          if (liaisonMatch.fullName) nameInput.value = liaisonMatch.fullName;
+          if (liaisonMatch.county) countySelect.value = liaisonMatch.county;
+          foundMsg.textContent = `رابط گرامی «${liaisonMatch.fullName}» (${liaisonMatch.county}) شناسایی و اطلاعات شما تکمیل شد.`;
           foundBox.classList.remove('hidden');
           return;
         }
 
-        try {
-          const res = await fetch(`${APPS_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(phone)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.status === 'found') {
-              if (!nameInput.value.trim()) nameInput.value = data.liaisonFullName || '';
-              if (!countySelect.value) countySelect.value = data.county || '';
-              foundMsg.textContent = `رابط گرامی «${data.liaisonFullName}» خوش آمدید؛ اطلاعات پایه شما از سامانه بازیابی شد.`;
-              foundBox.classList.remove('hidden');
-              return;
+        // ۲. جستجو در سوابق جلسات ثبت‌شده محلی
+        const sessions = getSavedSessions();
+        const localMatch = sessions.find(item => normalizeDigits(item.liaisonPhone) === phone);
+        if (localMatch) {
+          if (localMatch.liaisonFullName) nameInput.value = localMatch.liaisonFullName;
+          if (localMatch.county) countySelect.value = localMatch.county;
+          foundMsg.textContent = `رابط گرامی «${localMatch.liaisonFullName}» (${localMatch.county}) از سوابق ثبت‌شده تکمیل شد.`;
+          foundBox.classList.remove('hidden');
+          return;
+        }
+
+        // ۳. جستجو در سرور Google Apps Script برای شماره ۱۱ رقمی
+        if (phone.length === 11 && /^09\d{9}$/.test(phone)) {
+          try {
+            const res = await fetch(`${APPS_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(phone)}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.status === 'found') {
+                if (data.liaisonFullName) nameInput.value = data.liaisonFullName;
+                if (data.county) countySelect.value = data.county;
+                foundMsg.textContent = `رابط گرامی «${data.liaisonFullName}» (${data.county}) از سامانه مرکزی بازیابی شد.`;
+                foundBox.classList.remove('hidden');
+                return;
+              }
             }
+          } catch (err) {
+            // خطای شبکه در بررسی رابط نادیده گرفته می‌شود تا کاربر بدون وقفه ادامه دهد
           }
-        } catch (err) {
-          // خطای شبکه در بررسی رابط نادیده گرفته می‌شود تا کاربر بدون وقفه ادامه دهد
         }
       }
       foundBox.classList.add('hidden');
@@ -1960,6 +2034,18 @@
       existing.unshift(record);
       saveSessionsList(existing);
 
+      // ثبت خودکار رابط در فهرست رابط‌ها اگر قبلاً نبوده است
+      const currentLiaisons = getLiaisonsList();
+      if (!currentLiaisons.some(l => normalizeDigits(l.phone) === record.liaisonPhone)) {
+        currentLiaisons.unshift({
+          phone: record.liaisonPhone,
+          fullName: record.liaisonFullName,
+          county: record.county,
+          source: 'ثبت فرم'
+        });
+        saveLiaisonsList(currentLiaisons);
+      }
+
       // ارسال به Google Apps Script Web App
       let syncedWithCloud = false;
       try {
@@ -2134,7 +2220,162 @@
       document.getElementById('adminDashboardContent').classList.remove('hidden');
       document.getElementById('adminLogoutBtn').classList.remove('hidden');
       renderAdminRecords();
+      renderAdminLiaisonsList();
       fetchAdminRecordsFromServer(false);
+    }
+
+    /* =========================================================================
+       مدیریت افزودن، جستجو و حذف رابط‌های قرآنی در پنل مدیریت
+       ========================================================================= */
+    async function handleAddLiaison(e) {
+      e.preventDefault();
+      const phone = normalizeDigits(document.getElementById('newLiaisonPhone').value);
+      const fullName = document.getElementById('newLiaisonName').value.trim();
+      const county = document.getElementById('newLiaisonCounty').value;
+
+      if (!/^09\d{9}$/.test(phone)) {
+        showToast('شماره همراه باید ۱۱ رقمی و با ۰۹ شروع شود.');
+        return;
+      }
+      if (fullName.length < 3) {
+        showToast('لطفاً نام و نام خانوادگی رابط را به صورت کامل وارد کنید.');
+        return;
+      }
+      if (!county) {
+        showToast('لطفاً شهرستان رابط را انتخاب کنید.');
+        return;
+      }
+
+      const liaisons = getLiaisonsList();
+      const existingIndex = liaisons.findIndex(item => normalizeDigits(item.phone) === phone);
+      const newEntry = {
+        phone,
+        fullName,
+        county,
+        source: 'مدیریت'
+      };
+
+      if (existingIndex > -1) {
+        liaisons[existingIndex] = newEntry;
+      } else {
+        liaisons.unshift(newEntry);
+      }
+
+      saveLiaisonsList(liaisons);
+      document.getElementById('newLiaisonPhone').value = '';
+      document.getElementById('newLiaisonName').value = '';
+      document.getElementById('newLiaisonCounty').value = '';
+      renderAdminLiaisonsList();
+      showToast(`رابط «${fullName}» با شماره ${toPersianDigits(phone)} ذخیره شد.`);
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveLiaison',
+            pass: activeAdminPass,
+            liaison: newEntry
+          })
+        });
+      } catch (err) {
+        // در صورت عدم دسترسی به سرور، لیست محلی همچنان معتبر و قابل استفاده است
+      }
+    }
+
+    async function deleteLiaisonItem(phoneToDelete) {
+      const normalized = normalizeDigits(phoneToDelete);
+      const current = getLiaisonsList();
+      const target = current.find(item => normalizeDigits(item.phone) === normalized);
+      const updated = current.filter(item => normalizeDigits(item.phone) !== normalized);
+
+      saveLiaisonsList(updated);
+      renderAdminLiaisonsList();
+      showToast(target ? `رابط «${target.fullName}» از فهرست حذف شد.` : 'رابط مورد نظر حذف شد.');
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'deleteLiaison',
+            pass: activeAdminPass,
+            phone: normalized
+          })
+        });
+      } catch (err) {
+        // خطای شبکه نادیده گرفته می‌شود
+      }
+    }
+
+    function renderAdminLiaisonsList() {
+      const liaisons = getLiaisonsList();
+      const query = normalizeDigits(document.getElementById('liaisonSearchInput')?.value || '').toLowerCase();
+      const countEl = document.getElementById('adminLiaisonsCountLabel');
+      if (countEl) countEl.textContent = toPersianDigits(liaisons.length);
+
+      const filtered = liaisons.filter(item => {
+        if (!query) return true;
+        const text = normalizeDigits(`${item.fullName} ${item.phone} ${item.county}`).toLowerCase();
+        return text.includes(query);
+      });
+
+      const mobileList = document.getElementById('adminLiaisonsMobileList');
+      const tableBody = document.getElementById('adminLiaisonsTableBody');
+      const emptyState = document.getElementById('adminLiaisonsEmptyState');
+
+      if (!mobileList || !tableBody || !emptyState) return;
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        mobileList.innerHTML = '';
+        tableBody.innerHTML = '';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      mobileList.innerHTML = filtered.map(item => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="text-sm font-extrabold text-slate-900 truncate">${item.fullName}</div>
+            <div class="text-xs text-slate-600 flex flex-wrap items-center gap-2">
+              <span dir="ltr" class="font-mono font-bold text-razavi-emerald">${toPersianDigits(item.phone)}</span>
+              <span class="text-slate-300">|</span>
+              <span class="font-semibold">${item.county}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="deleteLiaisonItem('${item.phone}')"
+            class="h-9 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold shrink-0 transition"
+          >
+            حذف
+          </button>
+        </div>
+      `).join('');
+
+      tableBody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-extrabold text-slate-900">${item.fullName}</td>
+          <td class="py-3 px-4 font-mono font-bold text-razavi-emerald" dir="ltr">${toPersianDigits(item.phone)}</td>
+          <td class="py-3 px-4 text-slate-700 font-semibold">${item.county}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">${item.source || 'ثبت‌شده'}</span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <button
+              type="button"
+              onclick="deleteLiaisonItem('${item.phone}')"
+              class="h-9 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition"
+            >
+              حذف رابط
+            </button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function mergeCloudRecordsWithLocal(cloudRecords) {
