@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>سامانه شناسایی جلسات خانگی قرآن - استان گلستان</title>
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            razavi: {
+              emerald: '#064e3b',
+              emeraldDark: '#043729',
+              azure: '#0c3b66',
+              azureDark: '#072542',
+              gold: '#d97706',
+              goldLight: '#f59e0b',
+              goldPale: '#fef3c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(155deg, #042b23 0%, #064e3b 38%, #0c3b66 78%, #07223d 100%);
+      color: #1e293b;
+    }
+
+    /* نقش‌مایه اسلیمی و هندسی کاشی‌کاری حرم مطهر رضوی */
+    .razavi-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M42 2 L52 32 L82 42 L52 52 L42 82 L32 52 L2 42 L32 32 Z'/%3E%3Ccircle cx='42' cy='42' r='15'/%3E%3Ccircle cx='42' cy='42' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* کارت اصلی */
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      box-shadow: 0 25px 50px -12px rgba(2, 18, 28, 0.55);
+    }
+
+    /* کارت انتخابی چک‌باکس‌ها (بهینه‌سازی شده برای لمس موبایل) */
+    .option-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 3rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 0.85rem;
+      border: 1.5px solid #e2e8f0;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease-in-out;
+      user-select: none;
+      line-height: 1.6;
+    }
+
+    .option-tile:hover {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+    }
+
+    .option-tile.is-checked {
+      border-color: #064e3b;
+      background-color: #ecfdf5;
+      color: #064e3b;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.08);
+    }
+
+    /* تگ‌های توانمندی در مرحله ۷ */
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 2.5rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .skill-pill:hover {
+      border-color: #d97706;
+      background-color: #fffbeb;
+    }
+
+    .skill-pill.active {
+      border-color: #064e3b;
+      background-color: #064e3b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .fade-in-panel {
+      animation: panelFadeIn 0.25s ease-out;
+    }
+
+    @keyframes panelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* مخفی کردن اسکرول‌بار افقی در گام‌شمار موبایل */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .glass-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="razavi-pattern antialiased selection:bg-amber-200 selection:text-emerald-950">
+
+  <!-- پس‌زمینه تزئینی گنبد و شمسه حرم مطهر رضوی -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
+    <svg class="absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[540px] text-amber-400 opacity-15" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 3" />
+      <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1.1" />
+      <path d="M100 6 L114 48 L155 24 L136 66 L184 66 L146 96 L184 126 L136 126 L155 168 L114 144 L100 186 L86 144 L45 168 L64 126 L16 126 L54 96 L16 66 L64 66 L45 24 L86 48 Z" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+    <svg class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-56 opacity-15" viewBox="0 0 1000 240" fill="none" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="razaviDomeGrad" x1="500" y1="15" x2="500" y2="240" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fde68a" />
+          <stop offset="60%" stop-color="#d97706" />
+          <stop offset="100%" stop-color="#064e3b" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+      <rect x="340" y="42" width="16" height="198" fill="url(#razaviDomeGrad)" />
+      <path d="M336 42 L348 18 L360 42 Z" fill="#fde68a" />
+      <rect x="644" y="42" width="16" height="198" fill="url(#razaviDomeGrad)" />
+      <path d="M640 42 L652 18 L664 42 Z" fill="#fde68a" />
+      <path d="M500 24 C500 24 426 68 426 138 L574 138 C574 68 500 24 500 24 Z" fill="url(#razaviDomeGrad)" />
+      <rect x="498" y="4" width="4" height="22" fill="#fde68a" />
+      <circle cx="500" cy="11" r="4" fill="#fde68a" />
+      <rect x="250" y="138" width="500" height="102" fill="url(#razaviDomeGrad)" opacity="0.5" />
+    </svg>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نمای اول: صفحه کاملاً مجزای کاربر / رابط قرآنی (بدون دکمه پنل مدیریت) -->
+  <!-- ===================================================================== -->
+  <div id="userPortalView" class="relative z-10 w-full max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
+
+    <!-- هدر رسمی و کاملاً واکنش‌گرا با تراز موبایلی -->
+    <header class="mb-5 sm:mb-6 rounded-3xl bg-gradient-to-l from-[#042f26]/95 via-[#063f4e]/95 to-[#082c4f]/95 backdrop-blur-md border border-amber-400/50 p-4 sm:p-7 shadow-2xl">
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-right">
+        <!-- نشان اختصاصی SVG حرم مطهر رضوی -->
+        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-slate-950/90 border-2 border-amber-400/80 p-2 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.28)]">
+          <svg class="w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#FBBF24" stroke-width="2" stroke-linecap="round">
+              <line x1="60" y1="6" x2="60" y2="17" />
+              <line x1="39" y1="12" x2="44" y2="22" />
+              <line x1="81" y1="12" x2="76" y2="22" />
+              <line x1="22" y1="25" x2="31" y2="33" />
+              <line x1="98" y1="25" x2="89" y2="33" />
+              <line x1="13" y1="44" x2="24" y2="48" />
+              <line x1="107" y1="44" x2="96" y2="48" />
+            </g>
+            <rect x="33" y="28" width="8" height="54" rx="2" fill="#065F46" stroke="#FBBF24" stroke-width="1.5" />
+            <path d="M31 28 L37 16 L43 28 Z" fill="#FBBF24" />
+            <path d="M68 24 C68 24 44 42 44 68 L92 68 C92 42 68 24 68 24 Z" fill="#047857" stroke="#FBBF24" stroke-width="1.8" />
+            <rect x="66.5" y="13" width="3" height="12" fill="#FBBF24" />
+            <circle cx="68" cy="17" r="2.5" fill="#FDE68A" />
+            <rect x="14" y="68" width="92" height="24" rx="12" fill="#064E3B" stroke="#F59E0B" stroke-width="2" />
+            <text x="60" y="84" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800" font-family="Vazirmatn, Tahoma">کانون خدمت رضوی</text>
+            <path d="M38 102 Q49 97 60 103 Q71 97 82 102 L82 110 Q71 105 60 111 Q49 105 38 110 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3" />
+          </svg>
+        </div>
+
+        <!-- متن‌های هدر با تراز منظم و شکست خطوط اصولی در موبایل -->
+        <div class="flex-1 min-w-0 space-y-2">
+          <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] sm:text-xs font-bold leading-normal">
+            <span>نمایندگی آستان قدس رضوی استان گلستان</span>
+          </div>
+
+          <h1 class="text-lg sm:text-2xl font-black text-white leading-8 sm:leading-9 tracking-tight">
+            سامانه شناسایی و ساماندهی جلسات خانگی قرآن استان گلستان
+          </h1>
+
+          <p class="text-xs sm:text-sm text-emerald-100 font-semibold leading-6">
+            دبیرخانه کانون تخصصی قرآن
+            <span class="mx-1.5 text-amber-400">|</span>
+            کانون‌های خدمت رضوی
+          </p>
+        </div>
+      </div>
+
+      <!-- نوار وضعیت سامانه ویژه کاربر -->
+      <div class="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100/90">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span>فرم ویژه رابطین و مسئولین جلسات قرآنی</span>
+        </div>
+        <span class="text-amber-300 font-bold">ثبت اطلاعات در ۸ گام ساده</span>
+      </div>
+    </header>
+
+    <!-- کارت اصلی فرم ۸ مرحله‌ای -->
+    <main id="formWizardContainer" class="glass-card rounded-3xl overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-l from-razavi-emerald via-amber-500 to-razavi-azure"></div>
+
+      <div class="p-4 sm:p-7">
+        <!-- سربرگ مرحله و درصد پیشرفت -->
+        <div id="wizardProgressHeader">
+          <div class="flex flex-col xs:flex-row sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
+            <span id="currentStepTitleBadge" class="text-sm sm:text-base font-extrabold text-razavi-emerald leading-6">
+              مرحله ۱: اطلاعات رابط قرآنی
+            </span>
+            <span id="currentStepCounterBadge" class="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full shrink-0">
+              مرحله ۱ از ۸
+            </span>
+          </div>
+
+          <!-- نوار پیشرفت خطی -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+            <div
+              id="linearProgressBar"
+              class="h-full rounded-full transition-all duration-300 bg-gradient-to-l from-razavi-emerald via-teal-600 to-amber-500"
+              style="width: 12.5%"
+            ></div>
+          </div>
+
+          <!-- گام‌شمار دایره‌ای ۸ مرحله (واکنش‌گرا در موبایل) -->
+          <div id="stepperButtonsRow" class="grid grid-cols-8 gap-1 sm:gap-2 pb-5 mb-5 border-b border-slate-100"></div>
+        </div>
+
+        <!-- کادر نمایش خطای اعتبارسنجی -->
+        <div id="formErrorAlert" class="hidden mb-5 p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div id="formErrorText" class="font-bold leading-6"></div>
+        </div>
+
+        <!-- ==================== مرحله ۱: اطلاعات رابط قرآنی ==================== -->
+        <div id="wizard-step-1" class="wizard-step fade-in-panel">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">اطلاعات رابط قرآنی</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              مشخصات فردی که اطلاعات جلسه خانگی قرآن را در سامانه ثبت می‌کند وارد نمایید.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div>
+              <label for="liaisonPhone" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                شماره همراه رابط <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="tel"
+                id="liaisonPhone"
+                inputmode="numeric"
+                dir="ltr"
+                maxlength="11"
+                placeholder="09123456789"
+                oninput="checkExistingLiaison(this.value)"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-base font-semibold text-slate-800"
+              />
+              <p class="text-xs text-slate-500 mt-1.5 leading-5">
+                شماره همراه ۱۱ رقمی با ۰۹ وارد شود. در صورت ثبت قبلی، نام و شهرستان رابط به‌طور خودکار تکمیل می‌شود.
+              </p>
+              <div id="liaisonFoundBox" class="hidden mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 leading-5">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span id="liaisonFoundMessage"></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="liaisonFullName" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  نام و نام خانوادگی رابط <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="liaisonFullName"
+                  placeholder="نام و نام خانوادگی کامل"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label for="countySelect" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  شهرستان <span class="text-red-500">*</span>
+                </label>
+                <select
+                  id="countySelect"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                >
+                  <option value="">انتخاب شهرستان...</option>
+                  <option value="گرگان">گرگان</option>
+                  <option value="گنبد کاووس">گنبد کاووس</option>
+                  <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+                  <option value="بندر ترکمن">بندر ترکمن</option>
+                  <option value="آزادشهر">آزادشهر</option>
+                  <option value="کردکوی">کردکوی</option>
+                  <option value="کلاله">کلاله</option>
+                  <option value="آق‌قلا">آق‌قلا</option>
+                  <option value="مینودشت">مینودشت</option>
+                  <option value="گالیکش">گالیکش</option>
+                  <option value="رامیان">رامیان</option>
+                  <option value="بندر گز">بندر گز</option>
+                  <option value="مراوه‌تپه">مراوه‌تپه</option>
+                  <option value="گمیشان">گمیشان</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۲: مشخصات جلسه و کادر آموزشی ==================== -->
+        <div id="wizard-step-2" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">مشخصات جلسه و کادر آموزشی</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              اطلاعات پایه جلسه، شماره تماس الزامی مسئول جلسه و مشخصات مربیان یا روحانیون همکار را ثبت کنید.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sessionName" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  نام جلسه <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="sessionName"
+                  placeholder="مثلاً: محفل قرآنی نور"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="hostFullName" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  نام مسئول جلسه <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="hostFullName"
+                  placeholder="نام و نام خانوادگی مسئول جلسه"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="hostPhone" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  شماره تماس مسئول جلسه <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="hostPhone"
+                  inputmode="numeric"
+                  dir="ltr"
+                  maxlength="11"
+                  placeholder="09123456789"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-base font-semibold"
+                />
+              </div>
+
+              <div>
+                <label for="cityOrVillage" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  شهر یا روستا <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="cityOrVillage"
+                  placeholder="نام شهر یا روستا"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="venueType" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  نحوه محل برگزاری <span class="text-red-500">*</span>
+                </label>
+                <select
+                  id="venueType"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                >
+                  <option value="">انتخاب کنید...</option>
+                  <option value="منزل شخصی">منزل شخصی</option>
+                  <option value="مسجد">مسجد</option>
+                  <option value="حسینیه">حسینیه</option>
+                  <option value="دارالقرآن">دارالقرآن</option>
+                  <option value="فضای مجازی">فضای مجازی</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="neighborhood" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  محله یا محدوده <span class="text-slate-400 font-normal text-xs">(اختیاری)</span>
+                </label>
+                <input
+                  type="text"
+                  id="neighborhood"
+                  placeholder="نام محله یا محدوده"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="venueNotes" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                توضیح درباره محل برگزاری <span class="text-slate-400 font-normal text-xs">(اختیاری)</span>
+              </label>
+              <input
+                type="text"
+                id="venueNotes"
+                placeholder="در صورت نیاز توضیح مختصری درباره محل برگزاری بنویسید"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+              />
+            </div>
+
+            <!-- بخش پویای مربیان و روحانیون جلسه -->
+            <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-razavi-emerald leading-6">
+                    مشخصات مربیان و روحانیون جلسه <span class="text-slate-500 font-normal text-xs">(در صورت وجود)</span>
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-5">
+                    در صورتی که جلسه دارای مربی قرآن، روحانی/مبلغ یا استاد ثابت است، اطلاعات ایشان را اضافه کنید.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="addStaffMemberCard()"
+                  class="w-full sm:w-auto h-11 px-4 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0"
+                >
+                  <span>+ افزودن مربی یا روحانی</span>
+                </button>
+              </div>
+
+              <div id="staffCardsContainer" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۳: وضعیت فعالیت و زمان‌بندی ==================== -->
+        <div id="wizard-step-3" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">وضعیت فعالیت و زمان‌بندی</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              وضعیت فعلی، سابقه فعالیت و برنامه زمانی برگزاری جلسه را مشخص نمایید.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="activityStatus" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  وضعیت فعالیت <span class="text-red-500">*</span>
+                </label>
+                <select
+                  id="activityStatus"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                >
+                  <option value="">انتخاب کنید...</option>
+                  <option value="فعال">فعال</option>
+                  <option value="نیمه‌فعال">نیمه‌فعال</option>
+                  <option value="در حال راه‌اندازی">در حال راه‌اندازی</option>
+                  <option value="موقتاً متوقف">موقتاً متوقف</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="startYear" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  سال شروع فعالیت
+                </label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="startYear"
+                  placeholder="مثلاً: 1400"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="monthlySessionsCount" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  میانگین دفعات برگزاری در ماه
+                </label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="monthlySessionsCount"
+                  placeholder="مثلاً: 4"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="usualTimeRange" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  ساعت معمول برگزاری
+                </label>
+                <input
+                  type="text"
+                  id="usualTimeRange"
+                  placeholder="مثلاً: 16 تا 18"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2 leading-6">
+                روزهای برگزاری
+              </label>
+              <div id="meetingDaysContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۴: اعضا و شرکت‌کنندگان ==================== -->
+        <div id="wizard-step-4" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">اعضا و شرکت‌کنندگان</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              آمار تقریبی اعضا، خادمیاران و یاوران رضوی و رده‌های سنی شرکت‌کننده در جلسه را وارد کنید.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fixedMembersCount" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  تعداد اعضای ثابت
+                </label>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  id="fixedMembersCount"
+                  placeholder="0"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="avgAttendeesCount" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  میانگین حاضران در هر جلسه
+                </label>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  id="avgAttendeesCount"
+                  placeholder="0"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="khademyarCount" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  تعداد اعضای خادمیار رضوی
+                </label>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  id="khademyarCount"
+                  value="0"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="yavarRazaviCount" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  تعداد اعضای یاور رضوی
+                </label>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  id="yavarRazaviCount"
+                  value="0"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2 leading-6">
+                گروه‌های سنی شرکت‌کنندگان
+              </label>
+              <div id="ageGroupsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۵: فعالیت‌های قرآنی ==================== -->
+        <div id="wizard-step-5" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">فعالیت‌های قرآنی</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              برنامه‌ها و محورهای قرآنی که در این جلسه اجرا می‌شود را انتخاب کنید.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div id="quranActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div>
+              <label for="otherQuranActivityText" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                شرح سایر فعالیت‌ها
+              </label>
+              <input
+                type="text"
+                id="otherQuranActivityText"
+                placeholder="در صورت انتخاب گزینه سایر، عنوان فعالیت را بنویسید"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۶: همکاری و نیازهای حمایتی ==================== -->
+        <div id="wizard-step-6" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">همکاری و نیازهای حمایتی</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              وضعیت ارتباط با مجموعه‌های قرآنی و نیازهای پشتیبانی جلسه را مشخص فرمایید.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div>
+              <label for="institutionCoopStatus" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                آیا جلسه با مؤسسه یا مجموعه قرآنی همکاری دارد؟
+              </label>
+              <select
+                id="institutionCoopStatus"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+              >
+                <option value="">انتخاب کنید...</option>
+                <option value="بله">بله</option>
+                <option value="خیر">خیر</option>
+                <option value="در حال هماهنگی">در حال هماهنگی</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2 leading-6">
+                نیازهای حمایتی جلسه
+              </label>
+              <div id="supportNeedsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div>
+              <label for="otherSupportNeedsText" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                توضیح سایر نیازها
+              </label>
+              <input
+                type="text"
+                id="otherSupportNeedsText"
+                placeholder="در صورت انتخاب سایر، توضیح دهید"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="extraNotesText" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                توضیحات تکمیلی
+              </label>
+              <textarea
+                id="extraNotesText"
+                rows="3"
+                placeholder="هرگونه نکته یا پیشنهاد تکمیلی درباره این جلسه..."
+                class="w-full p-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm leading-6 resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== مرحله ۷: شناسایی استعدادها و توانمندی‌ها ==================== -->
+        <div id="wizard-step-7" class="wizard-step fade-in-panel hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-5">
+            <div>
+              <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">شناسایی استعدادها و توانمندی‌ها</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+                افراد مستعد و توانمند حاضر در جلسه را جهت شبکه‌سازی و بهره‌مندی در برنامه‌های قرآنی ثبت نمایید.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onclick="addTalentPersonCard()"
+              class="w-full sm:w-auto h-11 px-5 rounded-xl bg-gradient-to-l from-razavi-emerald to-teal-700 hover:from-razavi-emeraldDark hover:to-teal-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>+ افزودن فرد مستعد / توانمند</span>
+            </button>
+          </div>
+
+          <!-- حالت خالی بودن فهرست استعدادها -->
+          <div id="talentsEmptyPlaceholder" class="p-6 sm:p-8 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-center space-y-2.5">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-700 leading-6">هنوز فرد مستعدی برای این جلسه ثبت نشده است</p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-6">
+              اگر در این جلسه افرادی در زمینه‌های مجری‌گری، تلاوت قرآن، حفظ، تفسیر، پژوهش، سخنرانی، مداحی و... توانمند هستند، روی دکمه «+ افزودن فرد مستعد / توانمند» کلیک کنید.
+            </p>
+          </div>
+
+          <div id="talentsCardsContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- ==================== مرحله ۸: کنشگری اجتماعی و وضعیت جلسات محله ==================== -->
+        <div id="wizard-step-8" class="wizard-step fade-in-panel hidden">
+          <div class="mb-5">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-7">کنشگری اجتماعی و وضعیت جلسات محله</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-6">
+              تکمیل این بخش پایانی برای ثبت نهایی جلسه الزامی است.
+            </p>
+          </div>
+
+          <div class="space-y-4 sm:space-y-5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2 leading-6">
+                جلسه قرآن در کدام‌یک از فعالیت‌های اجتماعی زیر مشارکت دارد؟
+                <span class="text-red-500 font-bold mr-1">* (حداقل یک مورد)</span>
+              </label>
+              <div id="socialActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div>
+              <label for="otherSocialActivityText" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                توضیح سایر فعالیت‌های اجتماعی
+              </label>
+              <input
+                type="text"
+                id="otherSocialActivityText"
+                placeholder="در صورت انتخاب سایر، توضیح دهید"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="canSolveSocialIssues" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  آیا جلسه قرآن می‌تواند در حل مسائل اجتماعی محله نقش داشته باشد؟
+                </label>
+                <select
+                  id="canSolveSocialIssues"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                >
+                  <option value="">انتخاب کنید...</option>
+                  <option value="بله">بله</option>
+                  <option value="تا حدودی">تا حدودی</option>
+                  <option value="خیر">خیر</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="hasNearbySessions" class="block text-sm font-bold text-slate-700 mb-1.5 leading-6">
+                  آیا در اطراف این جلسه یا در محله، جلسه قرآن دیگری نیز برگزار می‌شود؟ <span class="text-red-500">*</span>
+                </label>
+                <select
+                  id="hasNearbySessions"
+                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                >
+                  <option value="">انتخاب کنید...</option>
+                  <option value="بله">بله</option>
+                  <option value="خیر">خیر</option>
+                  <option value="اطلاع ندارم">اطلاع ندارم</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== رسید تأیید ثبت نهایی (منحصراً برای کاربر) ==================== -->
+        <div id="submissionReceiptPanel" class="hidden fade-in-panel py-3">
+          <div class="text-center space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-black text-razavi-emerald leading-8">اطلاعات جلسه با موفقیت ثبت شد</h2>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-6">
+              سپاسگزاریم. اطلاعات این جلسه قرآنی و استعدادهای معرفی‌شده در دبیرخانه کانون تخصصی قرآن استان گلستان ثبت گردید.
+            </p>
+
+            <!-- باکس کد رهگیری -->
+            <div class="mt-4 w-full sm:w-auto inline-flex flex-col items-center bg-amber-50 border border-amber-300 rounded-2xl px-5 py-4">
+              <span class="text-xs font-bold text-amber-800 mb-1.5">کد رهگیری سامانه</span>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <span id="receiptTrackingCode" dir="ltr" class="text-lg sm:text-xl font-black tracking-wider text-slate-900 font-mono">GLQ-1405-0000</span>
+                <button
+                  type="button"
+                  onclick="copyReceiptCode()"
+                  class="no-print h-9 px-3.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900 transition"
+                >
+                  کپی کد
+                </button>
+              </div>
+              <span id="copySuccessLabel" class="hidden text-xs font-bold text-emerald-700 mt-1.5">کد رهگیری در حافظه کپی شد</span>
+            </div>
+          </div>
+
+          <!-- خلاصه اطلاعات ثبت‌شده -->
+          <div id="receiptSummaryContent" class="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2.5 leading-7"></div>
+
+          <!-- دکمه‌های اقدام کاربر پس از ثبت (بدون هیچ لینک یا دکمه‌ای به پنل مدیریت) -->
+          <div class="no-print mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <button
+              type="button"
+              onclick="window.print()"
+              class="h-12 px-6 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>چاپ رسید ثبت</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetWizardForNewSession()"
+              class="h-12 px-6 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span>+ ثبت جلسه جدید</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- دکمه‌های ناوبری پایین فرم (واکنش‌گرا در موبایل) -->
+        <div id="wizardFooterButtons" class="mt-7 pt-5 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button
+            id="prevStepBtn"
+            type="button"
+            onclick="goToPreviousStep()"
+            class="invisible h-12 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center justify-center"
+          >
+            مرحله قبل
+          </button>
+
+          <button
+            id="nextStepBtn"
+            type="button"
+            onclick="goToNextStep()"
+            class="h-12 px-7 rounded-xl bg-gradient-to-l from-razavi-emerald to-razavi-azure hover:opacity-95 text-white text-sm font-bold shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <span id="nextStepBtnLabel">مرحله بعد ←</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- فوتر مختص کاربر -->
+    <footer class="mt-6 text-center text-xs text-emerald-100/75 leading-6 pb-4">
+      <p>دبیرخانه کانون تخصصی قرآن نمایندگی آستان قدس رضوی استان گلستان</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نمای دوم: صفحه کاملاً مجزای پنل مدیریت و گزارش‌گیری (?page=admin)    -->
+  <!-- ===================================================================== -->
+  <div id="adminPortalView" class="hidden relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
+
+    <!-- هدر اختصاصی پنل مدیریت -->
+    <header class="mb-5 sm:mb-6 rounded-3xl bg-slate-950/90 backdrop-blur-md border border-amber-400/50 p-4 sm:p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+        <div class="flex flex-col sm:flex-row items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-razavi-emerald border border-amber-400 flex items-center justify-center text-amber-300 shrink-0 shadow-lg">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold mb-1">
+              سامانه مدیریت و پایش استانی
+            </span>
+            <h1 class="text-base sm:text-xl font-black text-white leading-7">
+              پنل مدیریت و گزارش‌گیری جلسات خانگی قرآن استان گلستان
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto">
+          <a
+            href="./"
+            class="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+          >
+            <span>بازگشت به فرم ثبت کاربر</span>
+          </a>
+          <button
+            id="adminLogoutBtn"
+            type="button"
+            onclick="logoutAdmin()"
+            class="hidden h-10 px-4 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold flex items-center justify-center transition"
+          >
+            خروج مدیر
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- صفحه قفل ورود مدیر -->
+    <div id="adminLoginGate" class="max-w-md mx-auto glass-card rounded-3xl overflow-hidden fade-in-panel">
+      <div class="h-1.5 w-full bg-gradient-to-l from-razavi-emerald via-amber-500 to-razavi-azure"></div>
+      <div class="p-6 sm:p-8 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shadow-inner">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="text-lg sm:text-xl font-black text-slate-800">ورود به پنل مدیریت دبیرخانه</h2>
+          <p class="text-xs sm:text-sm text-slate-500 leading-6">
+            برای مشاهده آمار شهرستان‌ها، پرونده جلسات و دریافت خروجی اکسل، رمز عبور مدیر را وارد کنید.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold leading-6">
+          رمز پیش‌فرض ورود مدیر سامانه: <span dir="ltr" class="font-mono font-black bg-white px-2 py-0.5 rounded border border-emerald-300">1405</span>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-right">
+          <div>
+            <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">رمز عبور مدیریت</label>
+            <input
+              type="password"
+              id="adminPasswordInput"
+              inputmode="numeric"
+              dir="ltr"
+              placeholder="••••"
+              class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none text-center text-lg font-black tracking-widest"
+            />
+          </div>
+
+          <div id="adminLoginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center">
+            رمز عبور وارد شده صحیح نیست. لطفاً دوباره تلاش کنید.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full h-12 rounded-xl bg-gradient-to-l from-razavi-emerald to-razavi-azure hover:opacity-95 text-white text-sm font-bold shadow-lg transition"
+          >
+            ورود به داشبورد گزارش‌گیری
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- محتوای اصلی داشبورد مدیریت (پس از احراز هویت) -->
+    <div id="adminDashboardContent" class="hidden space-y-5 fade-in-panel">
+
+      <!-- کارت‌های آمار کلی -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-razavi-emerald">
+          <span class="block text-xs font-bold text-slate-500 mb-1">کل جلسات ثبت‌شده</span>
+          <span id="statTotalSessions" class="text-2xl sm:text-3xl font-black text-razavi-emerald">۰</span>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-teal-600">
+          <span class="block text-xs font-bold text-slate-500 mb-1">جلسات فعال</span>
+          <span id="statActiveSessions" class="text-2xl sm:text-3xl font-black text-teal-700">۰</span>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-amber-500">
+          <span class="block text-xs font-bold text-slate-500 mb-1">مجموع اعضای ثابت</span>
+          <span id="statTotalMembers" class="text-2xl sm:text-3xl font-black text-amber-600">۰</span>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-razavi-azure">
+          <span class="block text-xs font-bold text-slate-500 mb-1">استعدادهای شناسایی‌شده</span>
+          <span id="statTotalTalents" class="text-2xl sm:text-3xl font-black text-razavi-azure">۰</span>
+        </div>
+      </div>
+
+      <!-- نوار ابزار فیلتر، جستجو و خروجی اکسل -->
+      <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-800">فهرست و گزارش تفکیکی جلسات</h2>
+            <p class="text-xs text-slate-500 mt-0.5 leading-5">جستجو و فیلتر بر اساس شهرستان، وضعیت فعالیت و دریافت فایل اکسل</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="fetchAdminRecordsFromServer(true)"
+              class="h-11 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span>به‌روزرسانی از سرور</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="seedDemoDataIfEmpty(true)"
+              class="h-11 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span>افزودن نمونه آزمایشی</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="clearAllSessionsData()"
+              class="h-11 px-4 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span>پاکسازی همه داده‌ها</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="exportRecordsToExcel()"
+              class="flex-1 sm:flex-initial h-11 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>خروجی اکسل کامل همه مراحل (CSV)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- فیلترها -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="adminSearchInput" class="block text-xs font-bold text-slate-600 mb-1">جستجوی سریع</label>
+            <input
+              type="text"
+              id="adminSearchInput"
+              oninput="renderAdminRecords()"
+              placeholder="نام جلسه، مسئول، رابط یا کد رهگیری..."
+              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="adminCountyFilter" class="block text-xs font-bold text-slate-600 mb-1">فیلتر شهرستان</label>
+            <select
+              id="adminCountyFilter"
+              onchange="renderAdminRecords()"
+              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه شهرستان‌های استان گلستان</option>
+              <option value="گرگان">گرگان</option>
+              <option value="گنبد کاووس">گنبد کاووس</option>
+              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+              <option value="بندر ترکمن">بندر ترکمن</option>
+              <option value="آزادشهر">آزادشهر</option>
+              <option value="کردکوی">کردکوی</option>
+              <option value="کلاله">کلاله</option>
+              <option value="آق‌قلا">آق‌قلا</option>
+              <option value="مینودشت">مینودشت</option>
+              <option value="گالیکش">گالیکش</option>
+              <option value="رامیان">رامیان</option>
+              <option value="بندر گز">بندر گز</option>
+              <option value="مراوه‌تپه">مراوه‌تپه</option>
+              <option value="گمیشان">گمیشان</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adminStatusFilter" class="block text-xs font-bold text-slate-600 mb-1">وضعیت فعالیت</label>
+            <select
+              id="adminStatusFilter"
+              onchange="renderAdminRecords()"
+              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه وضعیت‌ها</option>
+              <option value="فعال">فعال</option>
+              <option value="نیمه‌فعال">نیمه‌فعال</option>
+              <option value="در حال راه‌اندازی">در حال راه‌اندازی</option>
+              <option value="موقتاً متوقف">موقتاً متوقف</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- گزارش آماری تفکیک شهرستان‌ها -->
+        <div class="pt-2">
+          <h3 class="text-xs font-extrabold text-slate-700 mb-2.5">پراکندگی جلسات به تفکیک شهرستان:</h3>
+          <div id="countyStatsChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- نمای موبایلی کارت‌ها (در موبایل و تبلت نمایش داده می‌شود) -->
+        <div id="adminMobileCardsList" class="grid grid-cols-1 md:hidden gap-3.5 pt-2"></div>
+
+        <!-- نمای جدولی دسکتاپ -->
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-3.5 px-4 font-extrabold">کد رهگیری</th>
+                <th class="py-3.5 px-4 font-extrabold">نام جلسه</th>
+                <th class="py-3.5 px-4 font-extrabold">شهرستان / شهر</th>
+                <th class="py-3.5 px-4 font-extrabold">مسئول جلسه</th>
+                <th class="py-3.5 px-4 font-extrabold">وضعیت</th>
+                <th class="py-3.5 px-4 font-extrabold">اعضا / استعداد</th>
+                <th class="py-3.5 px-4 font-extrabold text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="adminDesktopTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+
+        <!-- پیام خالی بودن نتایج -->
+        <div id="adminEmptyState" class="hidden p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2">
+          <p class="text-sm font-bold text-slate-700">هیچ جلسه‌ای با این مشخصات یافت نشد</p>
+          <p class="text-xs text-slate-500">فیلترها را تغییر دهید یا از دکمه «افزودن نمونه آزمایشی» برای مشاهده نمونه گزارش استفاده کنید.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال نمایش جزئیات کامل پرونده جلسه در پنل مدیریت -->
+  <div id="recordDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border border-amber-400/40">
+      <div class="p-4 sm:p-5 bg-razavi-emerald text-white flex items-center justify-between gap-3">
+        <div>
+          <span id="modalTrackingCode" dir="ltr" class="text-xs font-mono font-bold text-amber-300">GLQ-1405-0000</span>
+          <h3 id="modalSessionTitle" class="text-base sm:text-lg font-black mt-0.5">جزئیات پرونده جلسه</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeDetailModal()"
+          class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="modalDetailBody" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm leading-7 text-slate-700"></div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button
+          id="modalDeleteRecordBtn"
+          type="button"
+          class="h-10 px-4 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition"
+        >
+          حذف پرونده
+        </button>
+        <button
+          type="button"
+          onclick="closeDetailModal()"
+          class="h-10 px-6 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition"
+        >
+          بستن پنجره
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- کادر پیام جایگزین alert/confirm -->
+  <div id="toastNotification" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-2xl border border-amber-400/50 max-w-[92vw] text-center"></div>
+
+  <script>
+    /* =========================================================================
+       تنظیمات و ثابت‌های سامانه (متصل به Google Apps Script + کش محلی)
+       ========================================================================= */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec';
+    const STORAGE_KEY = 'golestan_quran_sessions_v1';
+    const ADMIN_AUTH_KEY = 'golestan_quran_admin_authenticated';
+    const ADMIN_PASS_SESSION_KEY = 'golestan_quran_admin_pass';
+    const ADMIN_PASSCODE = '1405';
+
+    const STEP_TITLES = [
+      'مرحله ۱: اطلاعات رابط قرآنی',
+      'مرحله ۲: مشخصات جلسه و کادر آموزشی',
+      'مرحله ۳: وضعیت فعالیت و زمان‌بندی',
+      'مرحله ۴: اعضا و شرکت‌کنندگان',
+      'مرحله ۵: فعالیت‌های قرآنی',
+      'مرحله ۶: همکاری و نیازهای حمایتی',
+      'مرحله ۷: شناسایی استعدادها و توانمندی‌ها',
+      'مرحله ۸: کنشگری اجتماعی و وضعیت جلسات محله'
+    ];
+
+    const MEETING_DAYS_OPTIONS = [
+      'شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'
+    ];
+
+    const AGE_GROUPS_OPTIONS = [
+      'خردسال', 'کودک', 'نوجوان', 'جوان', 'بزرگسال', 'سالمند'
+    ];
+
+    const QURAN_ACTIVITIES_OPTIONS = [
+      'تلاوت و ترتیل',
+      'حفظ قرآن',
+      'تفسیر و مفاهیم',
+      'آموزش روخوانی و روان‌خوانی',
+      'تجوید',
+      'محافل و کرسی تلاوت',
+      'مسابقات قرآنی',
+      'سایر'
+    ];
+
+    const SUPPORT_NEEDS_OPTIONS = [
+      'محتوای آموزشی و کتاب',
+      'مربی و استاد',
+      'فضای برگزاری',
+      'حمایت مالی و تجهیزات',
+      'تبلیغات و اطلاع‌رسانی',
+      'سایر'
+    ];
+
+    const TALENT_SKILLS_OPTIONS = [
+      'مجری‌گری',
+      'تلاوت قرآن',
+      'حفظ',
+      'تفسیر',
+      'پژوهش',
+      'سخنرانی',
+      'مداحی',
+      'طراحی و رسانه',
+      'کارآفرینی و مدیریت'
+    ];
+
+    const SOCIAL_ACTIVITIES_OPTIONS = [
+      'کمک مؤمنانه و نیکوکاری',
+      'مشاوره خانواده و تربیتی',
+      'رفع آسیب‌های اجتماعی',
+      'امور خیریه و درمانی',
+      'فعالیت‌های فرهنگی و مناسبتی',
+      'محیط زیست و خدمات محله‌ای',
+      'سایر'
+    ];
+
+    let currentStep = 1;
+    let staffMembersList = [];
+    let talentPersonsList = [];
+    let activeAdminPass = ADMIN_PASSCODE;
+    let isSubmittingSession = false;
+    let pendingDeleteId = null;
+
+    /* =========================================================================
+       مسیریابی بین صفحه کاربر و صفحه مستقل مدیریت (?page=admin)
+       ========================================================================= */
+    function detectInitialRoute() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pageParam = (urlParams.get('page') || '').toLowerCase();
+
+      if (pageParam === 'admin') {
+        document.getElementById('userPortalView').classList.add('hidden');
+        document.getElementById('adminPortalView').classList.remove('hidden');
+        checkAdminSession();
+      } else {
+        document.getElementById('userPortalView').classList.remove('hidden');
+        document.getElementById('adminPortalView').classList.add('hidden');
+        initializeUserForm();
+      }
+    }
+
+    /* =========================================================================
+       توابع کمکی ذخیره‌سازی و تبدیل اعداد فارسی
+       ========================================================================= */
+    function toPersianDigits(val) {
+      const persianMap = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(val).replace(/\d/g, d => persianMap[Number(d)]);
+    }
+
+    function normalizeDigits(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .trim();
+    }
+
+    function getSavedSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSessionsList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('خطا در ذخیره‌سازی محلی مرورگر رخ داد.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    /* =========================================================================
+       راه‌اندازی فرم ۸ مرحله‌ای کاربر
+       ========================================================================= */
+    function initializeUserForm() {
+      renderCheckboxGrid('meetingDaysContainer', MEETING_DAYS_OPTIONS, 'meetingDay');
+      renderCheckboxGrid('ageGroupsContainer', AGE_GROUPS_OPTIONS, 'ageGroup');
+      renderCheckboxGrid('quranActivitiesContainer', QURAN_ACTIVITIES_OPTIONS, 'quranActivity');
+      renderCheckboxGrid('supportNeedsContainer', SUPPORT_NEEDS_OPTIONS, 'supportNeed');
+      renderCheckboxGrid('socialActivitiesContainer', SOCIAL_ACTIVITIES_OPTIONS, 'socialActivity');
+
+      renderStepperButtons();
+      updateWizardUI();
+    }
+
+    function renderCheckboxGrid(containerId, items, groupName) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = items.map((item, idx) => {
+        const inputId = `${groupName}_${idx}`;
+        return `
+          <label for="${inputId}" class="option-tile text-xs sm:text-sm" onclick="toggleOptionTile(this, event)">
+            <span class="flex-1 text-right">${item}</span>
+            <input
+              type="checkbox"
+              id="${inputId}"
+              name="${groupName}"
+              value="${item}"
+              class="w-4 h-4 accent-emerald-800 rounded shrink-0 pointer-events-none"
+            />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleOptionTile(labelEl, event) {
+      event.preventDefault();
+      const checkbox = labelEl.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      labelEl.classList.toggle('is-checked', checkbox.checked);
+    }
+
+    function getCheckedValues(groupName) {
+      return Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map(el => el.value);
+    }
+
+    function renderStepperButtons() {
+      const row = document.getElementById('stepperButtonsRow');
+      if (!row) return;
+
+      let html = '';
+      for (let step = 1; step <= 8; step++) {
+        const isCurrent = step === currentStep;
+        const isCompleted = step < currentStep;
+
+        let btnClass = 'h-9 sm:h-10 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center border ';
+        if (isCurrent) {
+          btnClass += 'bg-razavi-emerald text-white border-razavi-emerald shadow-md scale-105';
+        } else if (isCompleted) {
+          btnClass += 'bg-emerald-100 text-razavi-emerald border-emerald-300';
+        } else {
+          btnClass += 'bg-slate-50 text-slate-400 border-slate-200';
+        }
+
+        html += `
+          <button
+            type="button"
+            onclick="jumpToStep(${step})"
+            class="${btnClass}"
+            title="${STEP_TITLES[step - 1]}"
+          >
+            ${toPersianDigits(step)}
+          </button>
+        `;
+      }
+      row.innerHTML = html;
+    }
+
+    function updateWizardUI() {
+      for (let i = 1; i <= 8; i++) {
+        const panel = document.getElementById(`wizard-step-${i}`);
+        if (panel) {
+          panel.classList.toggle('hidden', i !== currentStep);
+        }
+      }
+
+      document.getElementById('currentStepTitleBadge').textContent = STEP_TITLES[currentStep - 1];
+      document.getElementById('currentStepCounterBadge').textContent = `مرحله ${toPersianDigits(currentStep)} از ۸`;
+      document.getElementById('linearProgressBar').style.width = `${(currentStep / 8) * 100}%`;
+
+      const prevBtn = document.getElementById('prevStepBtn');
+      if (currentStep === 1) {
+        prevBtn.classList.add('invisible');
+      } else {
+        prevBtn.classList.remove('invisible');
+      }
+
+      const nextLabel = document.getElementById('nextStepBtnLabel');
+      if (currentStep === 8) {
+        nextLabel.textContent = 'تأیید و ثبت نهایی جلسه ✓';
+      } else {
+        nextLabel.textContent = 'مرحله بعد ←';
+      }
+
+      renderStepperButtons();
+      hideValidationError();
+    }
+
+    function jumpToStep(targetStep) {
+      if (targetStep < currentStep) {
+        currentStep = targetStep;
+        updateWizardUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (targetStep > currentStep) {
+        if (validateStep(currentStep)) {
+          currentStep = targetStep;
+          updateWizardUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function goToPreviousStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateWizardUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goToNextStep() {
+      if (!validateStep(currentStep)) return;
+
+      if (currentStep < 8) {
+        currentStep++;
+        updateWizardUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        submitCompleteSession();
+      }
+    /* تکمیل خودکار اطلاعات رابط از کش محلی و سرور گوگل شیت */
+    async function checkExistingLiaison(rawVal) {
+      const phone = normalizeDigits(rawVal);
+      const foundBox = document.getElementById('liaisonFoundBox');
+      const foundMsg = document.getElementById('liaisonFoundMessage');
+      const nameInput = document.getElementById('liaisonFullName');
+      const countySelect = document.getElementById('countySelect');
+
+      if (phone.length === 11 && /^09\d{9}$/.test(phone)) {
+        const sessions = getSavedSessions();
+        const localMatch = sessions.find(item => normalizeDigits(item.liaisonPhone) === phone);
+
+        if (localMatch) {
+          if (!nameInput.value.trim()) nameInput.value = localMatch.liaisonFullName || '';
+          if (!countySelect.value) countySelect.value = localMatch.county || '';
+          foundMsg.textContent = `رابط گرامی «${localMatch.liaisonFullName}» خوش آمدید؛ اطلاعات پایه شما بازیابی شد.`;
+          foundBox.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(phone)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.status === 'found') {
+              if (!nameInput.value.trim()) nameInput.value = data.liaisonFullName || '';
+              if (!countySelect.value) countySelect.value = data.county || '';
+              foundMsg.textContent = `رابط گرامی «${data.liaisonFullName}» خوش آمدید؛ اطلاعات پایه شما از سامانه بازیابی شد.`;
+              foundBox.classList.remove('hidden');
+              return;
+            }
+          }
+        } catch (err) {
+          // خطای شبکه در بررسی رابط نادیده گرفته می‌شود تا کاربر بدون وقفه ادامه دهد
+        }
+      }
+      foundBox.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       مدیریت پویای مربیان و روحانیون در مرحله ۲
+       ========================================================================= */
+    function addStaffMemberCard() {
+      const id = 'staff_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      staffMembersList.push({
+        id,
+        role: 'مربی قرآن',
+        fullName: '',
+        phone: '',
+        specialty: ''
+      });
+      renderStaffMembersList();
+    }
+
+    function removeStaffMemberCard(id) {
+      staffMembersList = staffMembersList.filter(s => s.id !== id);
+      renderStaffMembersList();
+    }
+
+    function updateStaffMemberField(id, field, value) {
+      const member = staffMembersList.find(s => s.id === id);
+      if (member) member[field] = value;
+    }
+
+    function renderStaffMembersList() {
+      const container = document.getElementById('staffCardsContainer');
+      if (!container) return;
+
+      if (staffMembersList.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = staffMembersList.map((member, index) => `
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span class="text-xs font-extrabold text-razavi-emerald">کادر آموزشی شماره ${toPersianDigits(index + 1)}</span>
+            <button
+              type="button"
+              onclick="removeStaffMemberCard('${member.id}')"
+              class="text-xs font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50"
+            >
+              حذف
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">سمت / نقش</label>
+              <select
+                onchange="updateStaffMemberField('${member.id}', 'role', this.value)"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm"
+              >
+                <option value="مربی قرآن" ${member.role === 'مربی قرآن' ? 'selected' : ''}>مربی قرآن</option>
+                <option value="روحانی/مبلغ" ${member.role === 'روحانی/مبلغ' ? 'selected' : ''}>روحانی/مبلغ</option>
+                <option value="استاد" ${member.role === 'استاد' ? 'selected' : ''}>استاد</option>
+                <option value="سایر" ${member.role === 'سایر' ? 'selected' : ''}>سایر</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
+              <input
+                type="text"
+                value="${member.fullName}"
+                oninput="updateStaffMemberField('${member.id}', 'fullName', this.value)"
+                placeholder="نام و نام خانوادگی"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">شماره تماس</label>
+              <input
+                type="tel"
+                inputmode="numeric"
+                dir="ltr"
+                maxlength="11"
+                value="${member.phone}"
+                oninput="updateStaffMemberField('${member.id}', 'phone', this.value)"
+                placeholder="09123456789"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-semibold"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">تخصص / رشته قرآنی</label>
+              <input
+                type="text"
+                value="${member.specialty}"
+                oninput="updateStaffMemberField('${member.id}', 'specialty', this.value)"
+                placeholder="مثلاً: تجوید، حفظ، تفسیر"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       مدیریت پویای افراد مستعد و توانمند در مرحله ۷
+       ========================================================================= */
+    function addTalentPersonCard() {
+      const id = 'talent_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      talentPersonsList.push({
+        id,
+        fullName: '',
+        phone: '',
+        ageRange: 'جوان',
+        skills: [],
+        otherSkills: '',
+        notes: ''
+      });
+      renderTalentPersonsList();
+    }
+
+    function removeTalentPersonCard(id) {
+      talentPersonsList = talentPersonsList.filter(t => t.id !== id);
+      renderTalentPersonsList();
+    }
+
+    function updateTalentPersonField(id, field, value) {
+      const person = talentPersonsList.find(t => t.id === id);
+      if (person) person[field] = value;
+    }
+
+    function toggleTalentSkill(personId, skillName) {
+      const person = talentPersonsList.find(t => t.id === personId);
+      if (!person) return;
+
+      if (person.skills.includes(skillName)) {
+        person.skills = person.skills.filter(s => s !== skillName);
+      } else {
+        person.skills.push(skillName);
+      }
+      renderTalentPersonsList();
+    }
+
+    function renderTalentPersonsList() {
+      const container = document.getElementById('talentsCardsContainer');
+      const placeholder = document.getElementById('talentsEmptyPlaceholder');
+      if (!container || !placeholder) return;
+
+      if (talentPersonsList.length === 0) {
+        placeholder.classList.remove('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      placeholder.classList.add('hidden');
+      container.innerHTML = talentPersonsList.map((person, index) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-amber-300/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-razavi-emerald">
+              فرد مستعد شماره ${toPersianDigits(index + 1)}
+            </span>
+            <button
+              type="button"
+              onclick="removeTalentPersonCard('${person.id}')"
+              class="text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg transition"
+            >
+              حذف فرد
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label>
+              <input
+                type="text"
+                value="${person.fullName}"
+                oninput="updateTalentPersonField('${person.id}', 'fullName', this.value)"
+                placeholder="نام کامل فرد مستعد"
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">شماره همراه</label>
+              <input
+                type="tel"
+                inputmode="numeric"
+                dir="ltr"
+                maxlength="11"
+                value="${person.phone}"
+                oninput="updateTalentPersonField('${person.id}', 'phone', this.value)"
+                placeholder="09123456789"
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-sm font-semibold"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رده سنی</label>
+              <select
+                onchange="updateTalentPersonField('${person.id}', 'ageRange', this.value)"
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+              >
+                <option value="خردسال" ${person.ageRange === 'خردسال' ? 'selected' : ''}>خردسال</option>
+                <option value="کودک" ${person.ageRange === 'کودک' ? 'selected' : ''}>کودک</option>
+                <option value="نوجوان" ${person.ageRange === 'نوجوان' ? 'selected' : ''}>نوجوان</option>
+                <option value="جوان" ${person.ageRange === 'جوان' ? 'selected' : ''}>جوان</option>
+                <option value="بزرگسال" ${person.ageRange === 'بزرگسال' ? 'selected' : ''}>بزرگسال</option>
+                <option value="سالمند" ${person.ageRange === 'سالمند' ? 'selected' : ''}>سالمند</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">حوزه‌های توانمندی و استعداد (انتخاب کنید):</label>
+            <div class="flex flex-wrap gap-2">
+              ${TALENT_SKILLS_OPTIONS.map(skill => {
+                const isSelected = person.skills.includes(skill);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleTalentSkill('${person.id}', '${skill}')"
+                    class="skill-pill ${isSelected ? 'active' : ''}"
+                  >
+                    <span>${isSelected ? '✓' : '+'}</span>
+                    <span>${skill}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">سایر توانمندی‌ها (اختیاری)</label>
+              <input
+                type="text"
+                value="${person.otherSkills || ''}"
+                oninput="updateTalentPersonField('${person.id}', 'otherSkills', this.value)"
+                placeholder="در صورت وجود توانمندی خارج از لیست..."
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">توضیح سوابق یا رتبه‌های قرآنی (اختیاری)</label>
+              <input
+                type="text"
+                value="${person.notes || ''}"
+                oninput="updateTalentPersonField('${person.id}', 'notes', this.value)"
+                placeholder="مثلاً: حافظ ۱۰ جزء، رتبه برتر مسابقات شهرستانی..."
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       اعتبارسنجی گام به گام فرم
+       ========================================================================= */
+    function validateStep(step) {
+      hideValidationError();
+
+      if (step === 1) {
+        const phone = normalizeDigits(document.getElementById('liaisonPhone').value);
+        const fullName = document.getElementById('liaisonFullName').value.trim();
+        const county = document.getElementById('countySelect').value;
+
+        if (!/^09\d{9}$/.test(phone)) {
+          showValidationError('لطفاً شماره همراه ۱۱ رقمی معتبر رابط (شروع با ۰۹) را وارد نمایید.');
+          return false;
+        }
+        if (fullName.length < 3) {
+          showValidationError('لطفاً نام و نام خانوادگی رابط قرآنی را به صورت کامل وارد نمایید.');
+          return false;
+        }
+        if (!county) {
+          showValidationError('لطفاً شهرستان محل برگزاری جلسه را انتخاب نمایید.');
+          return false;
+        }
+      }
+
+      if (step === 2) {
+        const sessionName = document.getElementById('sessionName').value.trim();
+        const hostName = document.getElementById('hostFullName').value.trim();
+        const hostPhone = normalizeDigits(document.getElementById('hostPhone').value);
+        const city = document.getElementById('cityOrVillage').value.trim();
+        const venue = document.getElementById('venueType').value;
+
+        if (!sessionName) {
+          showValidationError('لطفاً نام جلسه خانگی قرآن را وارد نمایید.');
+          return false;
+        }
+        if (!hostName) {
+          showValidationError('لطفاً نام و نام خانوادگی مسئول جلسه را وارد نمایید.');
+          return false;
+        }
+        if (!/^09\d{9}$/.test(hostPhone)) {
+          showValidationError('لطفاً شماره تماس ۱۱ رقمی معتبر مسئول جلسه (شروع با ۰۹) را وارد نمایید.');
+          return false;
+        }
+        if (!city) {
+          showValidationError('لطفاً نام شهر یا روستا را وارد نمایید.');
+          return false;
+        }
+        if (!venue) {
+          showValidationError('لطفاً نحوه محل برگزاری جلسه را انتخاب نمایید.');
+          return false;
+        }
+      }
+
+      if (step === 3) {
+        const status = document.getElementById('activityStatus').value;
+        if (!status) {
+          showValidationError('لطفاً وضعیت فعالیت جلسه را مشخص نمایید.');
+          return false;
+        }
+      }
+
+      if (step === 8) {
+        const socials = getCheckedValues('socialActivity');
+        const nearby = document.getElementById('hasNearbySessions').value;
+
+        if (socials.length === 0) {
+          showValidationError('لطفاً حداقل یک مورد از فعالیت‌های اجتماعی که جلسه در آن مشارکت دارد را انتخاب نمایید.');
+          return false;
+        }
+        if (!nearby) {
+          showValidationError('لطفاً وضعیت وجود جلسات قرآن دیگر در محله یا اطراف این جلسه را مشخص نمایید.');
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    /* =========================================================================
+       ثبت نهایی جلسه در Google Apps Script و کش محلی + نمایش رسید رهگیری
+       ========================================================================= */
+    async function submitCompleteSession() {
+      if (isSubmittingSession) return;
+      isSubmittingSession = true;
+
+      const nextBtn = document.getElementById('nextStepBtn');
+      const nextLabel = document.getElementById('nextStepBtnLabel');
+      const originalLabel = nextLabel.textContent;
+      nextBtn.disabled = true;
+      nextLabel.textContent = 'در حال ارسال و ثبت اطلاعات...';
+
+      const trackingCode = 'GLQ-1405-' + Math.floor(1000 + Math.random() * 9000);
+      const nowDate = new Date().toLocaleDateString('fa-IR');
+
+      const staffForServer = staffMembersList
+        .filter(s => s.fullName.trim() !== '')
+        .map(s => ({
+          role: s.role,
+          name: s.fullName.trim(),
+          phone: normalizeDigits(s.phone || ''),
+          specialty: (s.specialty || '').trim()
+        }));
+
+      const talentsForServer = talentPersonsList
+        .filter(t => t.fullName.trim() !== '')
+        .map(t => ({
+          name: t.fullName.trim(),
+          phone: normalizeDigits(t.phone || ''),
+          ageRange: t.ageRange,
+          skills: [...(t.skills || []), ...(t.otherSkills && t.otherSkills.trim() ? [t.otherSkills.trim()] : [])],
+          otherSkills: (t.otherSkills || '').trim(),
+          notes: (t.notes || '').trim()
+        }));
+
+      const record = {
+        id: 'rec_' + Date.now(),
+        trackingCode,
+        createdAt: nowDate,
+        // مرحله ۱
+        liaisonPhone: normalizeDigits(document.getElementById('liaisonPhone').value),
+        liaisonFullName: document.getElementById('liaisonFullName').value.trim(),
+        county: document.getElementById('countySelect').value,
+        // مرحله ۲
+        sessionName: document.getElementById('sessionName').value.trim(),
+        hostFullName: document.getElementById('hostFullName').value.trim(),
+        hostPhone: normalizeDigits(document.getElementById('hostPhone').value),
+        cityOrVillage: document.getElementById('cityOrVillage').value.trim(),
+        venueType: document.getElementById('venueType').value,
+        neighborhood: document.getElementById('neighborhood').value.trim(),
+        venueNotes: document.getElementById('venueNotes').value.trim(),
+        staff: staffForServer,
+        staffMembers: staffForServer.map(s => ({
+          role: s.role,
+          fullName: s.name,
+          phone: s.phone,
+          specialty: s.specialty
+        })),
+        // مرحله ۳
+        activityStatus: document.getElementById('activityStatus').value,
+        startYear: normalizeDigits(document.getElementById('startYear').value),
+        monthlySessionsCount: normalizeDigits(document.getElementById('monthlySessionsCount').value),
+        usualTimeRange: document.getElementById('usualTimeRange').value.trim(),
+        meetingDays: getCheckedValues('meetingDay'),
+        // مرحله ۴
+        fixedMembersCount: Number(document.getElementById('fixedMembersCount').value || 0),
+        avgAttendeesCount: Number(document.getElementById('avgAttendeesCount').value || 0),
+        khademyarCount: Number(document.getElementById('khademyarCount').value || 0),
+        yavarRazaviCount: Number(document.getElementById('yavarRazaviCount').value || 0),
+        ageGroups: getCheckedValues('ageGroup'),
+        // مرحله ۵
+        quranActivities: getCheckedValues('quranActivity'),
+        otherQuranActivityText: document.getElementById('otherQuranActivityText').value.trim(),
+        // مرحله ۶
+        institutionCoopStatus: document.getElementById('institutionCoopStatus').value,
+        supportNeeds: getCheckedValues('supportNeed'),
+        otherSupportNeedsText: document.getElementById('otherSupportNeedsText').value.trim(),
+        extraNotesText: document.getElementById('extraNotesText').value.trim(),
+        // مرحله ۷
+        talents: talentsForServer,
+        // مرحله ۸
+        socialActivities: getCheckedValues('socialActivity'),
+        otherSocialActivityText: document.getElementById('otherSocialActivityText').value.trim(),
+        canSolveSocialIssues: document.getElementById('canSolveSocialIssues').value,
+        hasNearbySessions: document.getElementById('hasNearbySessions').value
+      };
+
+      // ذخیره در کش محلی به عنوان پشتیبان
+      const existing = getSavedSessions();
+      existing.unshift(record);
+      saveSessionsList(existing);
+
+      // ارسال به Google Apps Script Web App
+      let syncedWithCloud = false;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveSession',
+            record: record
+          })
+        });
+        syncedWithCloud = true;
+      } catch (err) {
+        syncedWithCloud = false;
+      }
+
+      isSubmittingSession = false;
+      nextBtn.disabled = false;
+      nextLabel.textContent = originalLabel;
+
+      // نمایش رسید نهایی و مخفی کردن مراحل
+      for (let i = 1; i <= 8; i++) {
+        document.getElementById(`wizard-step-${i}`).classList.add('hidden');
+      }
+      document.getElementById('wizardProgressHeader').classList.add('hidden');
+      document.getElementById('wizardFooterButtons').classList.add('hidden');
+      document.getElementById('submissionReceiptPanel').classList.remove('hidden');
+
+      document.getElementById('receiptTrackingCode').textContent = trackingCode;
+      document.getElementById('receiptSummaryContent').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><span class="font-bold text-slate-500">نام جلسه:</span> <span class="font-extrabold text-slate-900">${record.sessionName}</span></div>
+          <div><span class="font-bold text-slate-500">شهرستان / شهر:</span> <span class="font-bold text-slate-800">${record.county} - ${record.cityOrVillage}</span></div>
+          <div><span class="font-bold text-slate-500">مسئول جلسه:</span> <span class="font-bold text-slate-800">${record.hostFullName} (${toPersianDigits(record.hostPhone)})</span></div>
+          <div><span class="font-bold text-slate-500">رابط ثبت‌کننده:</span> <span class="font-bold text-slate-800">${record.liaisonFullName}</span></div>
+          <div><span class="font-bold text-slate-500">وضعیت و محل:</span> <span class="font-bold text-slate-800">${record.activityStatus} | ${record.venueType}</span></div>
+          <div><span class="font-bold text-slate-500">اعضا و استعدادها:</span> <span class="font-bold text-razavi-emerald">${toPersianDigits(record.fixedMembersCount)} عضو ثابت | ${toPersianDigits(record.talents.length)} استعداد</span></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200 text-xs ${syncedWithCloud ? 'text-emerald-700' : 'text-amber-700'} font-bold">
+          ${syncedWithCloud ? '✓ اطلاعات به سامانه مرکزی گوگل شیت ارسال و در حافظه دستگاه نیز ذخیره شد.' : '⚠ اطلاعات در حافظه دستگاه ذخیره شد؛ در صورت قطع بودن اینترنت، پس از اتصال مجدد همگام‌سازی شود.'}
+        </div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyReceiptCode() {
+      const code = document.getElementById('receiptTrackingCode').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const label = document.getElementById('copySuccessLabel');
+      label.classList.remove('hidden');
+      setTimeout(() => label.classList.add('hidden'), 2500);
+    }
+
+    function resetWizardForNewSession() {
+      // نگه داشتن اطلاعات رابط در مرحله ۱ برای راحتی ثبت جلسات بعدی توسط همان رابط
+      const savedLiaisonPhone = document.getElementById('liaisonPhone').value;
+      const savedLiaisonName = document.getElementById('liaisonFullName').value;
+      const savedCounty = document.getElementById('countySelect').value;
+
+      document.querySelectorAll('#formWizardContainer input[type="text"], #formWizardContainer input[type="tel"], #formWizardContainer input[type="number"], #formWizardContainer textarea').forEach(el => {
+        el.value = '';
+      });
+      document.querySelectorAll('#formWizardContainer select').forEach(el => {
+        el.value = '';
+      });
+      document.querySelectorAll('#formWizardContainer input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.option-tile')?.classList.remove('is-checked');
+      });
+
+      document.getElementById('khademyarCount').value = '0';
+      document.getElementById('yavarRazaviCount').value = '0';
+      document.getElementById('liaisonPhone').value = savedLiaisonPhone;
+      document.getElementById('liaisonFullName').value = savedLiaisonName;
+      document.getElementById('countySelect').value = savedCounty;
+
+      staffMembersList = [];
+      talentPersonsList = [];
+      renderStaffMembersList();
+      renderTalentPersonsList();
+
+      document.getElementById('submissionReceiptPanel').classList.add('hidden');
+      document.getElementById('wizardProgressHeader').classList.remove('hidden');
+      document.getElementById('wizardFooterButtons').classList.remove('hidden');
+
+      currentStep = 1;
+      updateWizardUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       پنل مدیریت و گزارش‌گیری (?page=admin) متصل به Google Apps Script
+       ========================================================================= */
+    function checkAdminSession() {
+      const isAuth = sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+      const savedPass = sessionStorage.getItem(ADMIN_PASS_SESSION_KEY);
+      if (isAuth && savedPass) {
+        activeAdminPass = savedPass;
+        unlockAdminDashboard();
+      } else {
+        document.getElementById('adminLoginGate').classList.remove('hidden');
+        document.getElementById('adminDashboardContent').classList.add('hidden');
+        document.getElementById('adminLogoutBtn').classList.add('hidden');
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const inputVal = normalizeDigits(document.getElementById('adminPasswordInput').value);
+      const errBox = document.getElementById('adminLoginError');
+
+      if (!inputVal) {
+        errBox.textContent = 'لطفاً رمز عبور مدیریت را وارد نمایید.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // بررسی رمز در سرور اپ اسکریپت و پشتیبانی از رمز پیش‌فرض ۱۴٠۵
+      let verified = false;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(inputVal)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.status === 'success') {
+            verified = true;
+            if (Array.isArray(data.records)) {
+              mergeCloudRecordsWithLocal(data.records);
+            }
+          } else if (data && data.status === 'error') {
+            verified = false;
+          }
+        }
+      } catch (err) {
+        if (inputVal === ADMIN_PASSCODE) {
+          verified = true;
+        }
+      }
+
+      if (!verified && inputVal === ADMIN_PASSCODE) {
+        verified = true;
+      }
+
+      if (verified) {
+        activeAdminPass = inputVal;
+        sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+        sessionStorage.setItem(ADMIN_PASS_SESSION_KEY, inputVal);
+        errBox.classList.add('hidden');
+        unlockAdminDashboard();
+      } else {
+        errBox.textContent = 'رمز عبور وارد شده صحیح نیست. لطفاً دوباره تلاش کنید.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      sessionStorage.removeItem(ADMIN_PASS_SESSION_KEY);
+      document.getElementById('adminPasswordInput').value = '';
+      checkAdminSession();
+    }
+
+    function unlockAdminDashboard() {
+      document.getElementById('adminLoginGate').classList.add('hidden');
+      document.getElementById('adminDashboardContent').classList.remove('hidden');
+      document.getElementById('adminLogoutBtn').classList.remove('hidden');
+      renderAdminRecords();
+      fetchAdminRecordsFromServer(false);
+    }
+
+    function mergeCloudRecordsWithLocal(cloudRecords) {
+      if (!Array.isArray(cloudRecords)) return;
+      const normalizedCloud = cloudRecords.map((r, idx) => {
+        const staffArr = Array.isArray(r.staffMembers) && r.staffMembers.length > 0
+          ? r.staffMembers
+          : (Array.isArray(r.staff) ? r.staff.map(s => ({
+              role: s.role || 'کادر آموزشی',
+              fullName: s.fullName || s.name || '',
+              phone: s.phone || '',
+              specialty: s.specialty || ''
+            })) : []);
+
+        const talentsArr = Array.isArray(r.talents) ? r.talents.map(t => ({
+          fullName: t.fullName || t.name || '',
+          phone: t.phone || '',
+          ageRange: t.ageRange || 'جوان',
+          skills: Array.isArray(t.skills) ? t.skills : [],
+          otherSkills: t.otherSkills || '',
+          notes: t.notes || ''
+        })) : [];
+
+        return {
+          ...r,
+          id: r.id || `cloud_${r.trackingCode || idx}`,
+          staffMembers: staffArr,
+          talents: talentsArr
+        };
+      });
+
+      const localRecords = getSavedSessions();
+      const cloudCodes = new Set(normalizedCloud.map(item => item.trackingCode));
+      const localOnly = localRecords.filter(item => !cloudCodes.has(item.trackingCode));
+      const merged = [...normalizedCloud, ...localOnly];
+      saveSessionsList(merged);
+    }
+
+    async function fetchAdminRecordsFromServer(showFeedback = false) {
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(activeAdminPass)}`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        if (data && data.status === 'success' && Array.isArray(data.records)) {
+          mergeCloudRecordsWithLocal(data.records);
+          renderAdminRecords();
+          if (showFeedback) {
+            showToast('اطلاعات از گوگل شیت با موفقیت به‌روزرسانی شد.');
+          }
+        } else if (showFeedback) {
+          showToast('نمایش اطلاعات ذخیره‌شده محلی انجام شد.');
+        }
+      } catch (err) {
+        if (showFeedback) {
+          showToast('دسترسی به سرور ممکن نشد؛ گزارش از حافظه محلی نمایش داده می‌شود.');
+        }
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const inputVal = normalizeDigits(document.getElementById('adminPasswordInput').value);
+      const errBox = document.getElementById('adminLoginError');
+
+      if (inputVal === ADMIN_PASSCODE) {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+        errBox.classList.add('hidden');
+        unlockAdminDashboard();
+      } else {
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      document.getElementById('adminPasswordInput').value = '';
+      checkAdminSession();
+    }
+
+    function unlockAdminDashboard() {
+      document.getElementById('adminLoginGate').classList.add('hidden');
+      document.getElementById('adminDashboardContent').classList.remove('hidden');
+      document.getElementById('adminLogoutBtn').classList.remove('hidden');
+      renderAdminRecords();
+    }
+
+    function seedDemoDataIfEmpty(forceAdd = false) {
+      const current = getSavedSessions();
+      if (current.length > 0 && !forceAdd) return;
+
+      const demoRecords = [
+        {
+          id: 'demo_' + Date.now() + '_1',
+          trackingCode: 'GLQ-1405-2148',
+          createdAt: '۱۴۰۵/۰۹/۲۰',
+          liaisonPhone: '09111712233',
+          liaisonFullName: 'حجت‌الاسلام سید محمد حسینی',
+          county: 'گرگان',
+          sessionName: 'محفل قرآنی انوار رضوی',
+          hostFullName: 'حاج علی‌اکبر رضایی',
+          hostPhone: '09113714455',
+          cityOrVillage: 'گرگان',
+          venueType: 'منزل شخصی',
+          neighborhood: 'شهرک امام خمینی (ره)',
+          venueNotes: 'برگزاری هفتگی ویژه آقایان و نوجوانان محل',
+          staffMembers: [
+            { role: 'مربی قرآن', fullName: 'استاد حمیدرضا کریمی', phone: '09112718899', specialty: 'تجوید و صوت و لحن' }
+          ],
+          activityStatus: 'فعال',
+          startYear: '1398',
+          monthlySessionsCount: '4',
+          usualTimeRange: '18 تا 20',
+          meetingDays: ['سه‌شنبه'],
+          fixedMembersCount: 28,
+          avgAttendeesCount: 22,
+          khademyarCount: 9,
+          yavarRazaviCount: 6,
+          ageGroups: ['نوجوان', 'جوان', 'بزرگسال', 'آقایان'],
+          quranActivities: ['روان‌خوانی و روخوانی قرآن کریم', 'تصحیح قرائت و تجوید', 'تفسیر و تدبر در قرآن'],
+          otherQuranActivityText: '',
+          institutionCoopStatus: 'بله',
+          supportNeeds: ['تأمین قرآن، رحل و اقلام آموزشی', 'معرفی و شبکه‌سازی با سایر جلسات'],
+          otherSupportNeedsText: '',
+          extraNotesText: 'آمادگی میزبانی محفل انس با قرآن شهرستانی را داریم.',
+          talents: [
+            { fullName: 'امیرحسین رضایی', phone: '09351112233', ageRange: 'جوان', skills: ['قرائت و تلاوت قرآن', 'مجری‌گری و گردانندگی محافل'], notes: 'رتبه دوم قرائت تحقیق استان' },
+            { fullName: 'محمدمهدی نوری', phone: '09119998877', ageRange: 'نوجوان', skills: ['حفظ قرآن کریم'], notes: 'حافظ ۱۵ جزء قرآن کریم' }
+          ],
+          socialActivities: ['مواسات، همدلی و کمک‌های مؤمنانه', 'فعالیت‌های فرهنگی و تربیتی نوجوانان'],
+          otherSocialActivityText: '',
+          canSolveSocialIssues: 'بله',
+          hasNearbySessions: 'بله'
+        },
+        {
+          id: 'demo_' + Date.now() + '_2',
+          trackingCode: 'GLQ-1405-3892',
+          createdAt: '۱۴۰۵/۰۹/۲۲',
+          liaisonPhone: '09117723344',
+          liaisonFullName: 'زهرا سادات موسوی',
+          county: 'گنبد کاووس',
+          sessionName: 'کانون قرآنی کوثر ولایت',
+          hostFullName: 'فاطمه زهرا گودرزی',
+          hostPhone: '09118725566',
+          cityOrVillage: 'گنبد کاووس',
+          venueType: 'حسینیه',
+          neighborhood: 'خیابان طالقانی شرقی',
+          venueNotes: 'ویژه بانوان و دختران نوجوان',
+          staffMembers: [
+            { role: 'مربی قرآن', fullName: 'سرکار خانم مریم احمدی', phone: '09115721122', specialty: 'حفظ و مفاهیم' }
+          ],
+          activityStatus: 'فعال',
+          startYear: '1401',
+          monthlySessionsCount: '8',
+          usualTimeRange: '15:30 تا 17:30',
+          meetingDays: ['شنبه', 'چهارشنبه'],
+          fixedMembersCount: 35,
+          avgAttendeesCount: 30,
+          khademyarCount: 12,
+          yavarRazaviCount: 10,
+          ageGroups: ['کودک', 'نوجوان', 'جوان', 'بانوان'],
+          quranActivities: ['حفظ قرآن کریم', 'ترجمه و مفاهیم قرآن', 'آموزش قرآن ویژه کودکان و نوجوانان'],
+          otherQuranActivityText: '',
+          institutionCoopStatus: 'بله',
+          supportNeeds: ['اعزام مربی یا استاد قرآن', 'حمایت فرهنگی و بسته‌های تشویقی'],
+          otherSupportNeedsText: '',
+          extraNotesText: '',
+          talents: [
+            { fullName: 'فاطمه سادات حسینی', phone: '09116729900', ageRange: 'جوان', skills: ['مربی‌گری قرآن کودک و نوجوان', 'تفسیر و تدبر'], notes: 'مربی نمونه کانون قرآن' }
+          ],
+          socialActivities: ['مواسات، همدلی و کمک‌های مؤمنانه', 'مشاوره خانواده و سبک زندگی اسلامی'],
+          otherSocialActivityText: '',
+          canSolveSocialIssues: 'بله',
+          hasNearbySessions: 'خیر'
+        }
+      ];
+
+      saveSessionsList([...demoRecords, ...current]);
+      renderAdminRecords();
+      showToast('نمونه اطلاعات آزمایشی با موفقیت اضافه شد.');
+    }
+
+    function renderAdminRecords() {
+      const allRecords = getSavedSessions();
+      const searchQuery = normalizeDigits(document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+      const countyFilter = document.getElementById('adminCountyFilter')?.value || '';
+      const statusFilter = document.getElementById('adminStatusFilter')?.value || '';
+
+      // محاسبه آمار کل استان
+      const totalSessions = allRecords.length;
+      const activeSessions = allRecords.filter(r => r.activityStatus === 'فعال').length;
+      const totalMembers = allRecords.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
+      const totalTalents = allRecords.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
+
+      document.getElementById('statTotalSessions').textContent = toPersianDigits(totalSessions);
+      document.getElementById('statActiveSessions').textContent = toPersianDigits(activeSessions);
+      document.getElementById('statTotalMembers').textContent = toPersianDigits(totalMembers);
+      document.getElementById('statTotalTalents').textContent = toPersianDigits(totalTalents);
+
+      // آمار تفکیک شهرستان‌ها
+      const countyCounts = {};
+      allRecords.forEach(r => {
+        if (r.county) {
+          countyCounts[r.county] = (countyCounts[r.county] || 0) + 1;
+        }
+      });
+
+      const countyChipsContainer = document.getElementById('countyStatsChips');
+      const countyEntries = Object.entries(countyCounts).sort((a, b) => b[1] - a[1]);
+      if (countyEntries.length === 0) {
+        countyChipsContainer.innerHTML = '<span class="text-xs text-slate-400">هنوز داده‌ای ثبت نشده است</span>';
+      } else {
+        countyChipsContainer.innerHTML = countyEntries.map(([county, count]) => `
+          <button
+            type="button"
+            onclick="document.getElementById('adminCountyFilter').value='${county}'; renderAdminRecords();"
+            class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-razavi-emerald flex items-center gap-1.5 transition"
+          >
+            <span>${county}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-razavi-emerald text-white text-[11px]">${toPersianDigits(count)}</span>
+          </button>
+        `).join('');
+      }
+
+      // اعمال فیلترها
+      const filtered = allRecords.filter(r => {
+        const matchesCounty = !countyFilter || r.county === countyFilter;
+        const matchesStatus = !statusFilter || r.activityStatus === statusFilter;
+        const searchableText = normalizeDigits(
+          `${r.trackingCode} ${r.sessionName} ${r.hostFullName} ${r.liaisonFullName} ${r.cityOrVillage} ${r.county}`
+        ).toLowerCase();
+        const matchesSearch = !searchQuery || searchableText.includes(searchQuery);
+        return matchesCounty && matchesStatus && matchesSearch;
+      });
+
+      const emptyState = document.getElementById('adminEmptyState');
+      const mobileList = document.getElementById('adminMobileCardsList');
+      const tableBody = document.getElementById('adminDesktopTableBody');
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        mobileList.innerHTML = '';
+        tableBody.innerHTML = '';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // رندر کارت‌های موبایل (کاملاً خوانا و منظم در گوشی)
+      mobileList.innerHTML = filtered.map(r => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span dir="ltr" class="inline-block text-[11px] font-mono font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md mb-1">
+                ${r.trackingCode}
+              </span>
+              <h4 class="text-sm font-black text-slate-900 leading-6">${r.sessionName}</h4>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${getStatusBadgeClass(r.activityStatus)}">
+              ${r.activityStatus}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-100 leading-6">
+            <div><span class="text-slate-400">شهرستان:</span> <strong class="text-slate-800">${r.county}</strong></div>
+            <div><span class="text-slate-400">شهر/روستا:</span> <strong class="text-slate-800">${r.cityOrVillage}</strong></div>
+            <div><span class="text-slate-400">مسئول:</span> <strong class="text-slate-800">${r.hostFullName}</strong></div>
+            <div><span class="text-slate-400">اعضا / استعداد:</span> <strong class="text-razavi-emerald">${toPersianDigits(r.fixedMembersCount || 0)} / ${toPersianDigits((r.talents || []).length)}</strong></div>
+          </div>
+
+          <button
+            type="button"
+            onclick="openRecordDetailModal('${r.id}')"
+            class="w-full h-10 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold transition"
+          >
+            مشاهده جزئیات کامل پرونده
+          </button>
+        </div>
+      `).join('');
+
+      // رندر جدول دسکتاپ
+      tableBody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-emerald-50/40 transition">
+          <td class="py-3.5 px-4 font-mono font-bold text-amber-800" dir="ltr">${r.trackingCode}</td>
+          <td class="py-3.5 px-4 font-extrabold text-slate-900">${r.sessionName}</td>
+          <td class="py-3.5 px-4 text-slate-700">${r.county} <span class="text-slate-400">(${r.cityOrVillage})</span></td>
+          <td class="py-3.5 px-4 text-slate-700">
+            <div class="font-bold">${r.hostFullName}</div>
+            <div class="text-xs text-slate-400 font-mono" dir="ltr">${toPersianDigits(r.hostPhone)}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getStatusBadgeClass(r.activityStatus)}">
+              ${r.activityStatus}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-xs font-bold text-slate-700">
+            ${toPersianDigits(r.fixedMembersCount || 0)} عضو | ${toPersianDigits((r.talents || []).length)} استعداد
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <button
+              type="button"
+              onclick="openRecordDetailModal('${r.id}')"
+              class="h-9 px-3.5 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold transition"
+            >
+    function clearAllSessionsData() {
+      const records = getSavedSessions();
+      if (records.length === 0) {
+        showToast('در حال حاضر هیچ پرونده‌ای برای پاکسازی ثبت نشده است.');
+        return;
+      }
+      saveSessionsList([]);
+      renderAdminRecords();
+      showToast('همه پرونده‌های ثبت‌شده در این مرورگر پاکسازی شدند.');
+    }
+
+    function openRecordDetailModal(recordId) {
+      const record = getSavedSessions().find(r => r.id === recordId);
+      if (!record) return;
+
+      document.getElementById('modalTrackingCode').textContent = `${record.trackingCode} | تاریخ ثبت: ${record.createdAt || '-'}`;
+      document.getElementById('modalSessionTitle').textContent = record.sessionName;
+
+      const staffHtml = (record.staffMembers && record.staffMembers.length > 0)
+        ? record.staffMembers.map(s => `<li class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">${s.role}: <strong>${s.fullName}</strong> (${toPersianDigits(s.phone || '-')}) - ${s.specialty || 'بدون توضیح'}</li>`).join('')
+        : '<li class="text-slate-400">ثبت نشده</li>';
+
+      const talentsHtml = (record.talents && record.talents.length > 0)
+        ? record.talents.map(t => {
+            const combinedSkills = [...(t.skills || []), ...(t.otherSkills ? [t.otherSkills] : [])].join('، ') || '-';
+            return `
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                <div class="font-extrabold text-slate-900">${t.fullName} <span class="text-xs font-normal text-slate-500">(${t.ageRange} - ${toPersianDigits(t.phone || '-')})</span></div>
+                <div class="text-xs text-razavi-emerald font-bold">توانمندی‌ها: ${combinedSkills}</div>
+                ${t.notes ? `<div class="text-xs text-slate-600">توضیح: ${t.notes}</div>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-slate-400">فرد مستعدی برای این جلسه ثبت نشده است.</p>';
+
+      document.getElementById('modalDetailBody').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <h4 class="font-extrabold text-razavi-emerald">۱. مشخصات رابط و موقعیت جلسه</h4>
+          <p><strong>رابط قرآنی:</strong> ${record.liaisonFullName} (${toPersianDigits(record.liaisonPhone)})</p>
+          <p><strong>شهرستان و شهر/روستا:</strong> ${record.county} - ${record.cityOrVillage} ${record.neighborhood ? `(${record.neighborhood})` : ''}</p>
+          <p><strong>مسئول جلسه:</strong> ${record.hostFullName} (${toPersianDigits(record.hostPhone)})</p>
+          <p><strong>محل برگزاری:</strong> ${record.venueType} ${record.venueNotes ? `- ${record.venueNotes}` : ''}</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-extrabold text-slate-800">۲. کادر آموزشی و مربیان</h4>
+          <ul class="space-y-1.5">${staffHtml}</ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="font-extrabold text-slate-800">۳. وضعیت فعالیت، زمان‌بندی و آمار اعضا</h4>
+          <p><strong>وضعیت:</strong> ${record.activityStatus} | <strong>سال شروع:</strong> ${toPersianDigits(record.startYear || '-')}</p>
+          <p><strong>زمان برگزاری:</strong> ${(record.meetingDays || []).join('، ') || '-'} (ساعت ${toPersianDigits(record.usualTimeRange || '-')}) - ماهانه ${toPersianDigits(record.monthlySessionsCount || '-')} جلسه</p>
+          <p><strong>آمار اعضا:</strong> ${toPersianDigits(record.fixedMembersCount || 0)} عضو ثابت | میانگین ${toPersianDigits(record.avgAttendeesCount || 0)} حاضر در جلسه</p>
+          <p><strong>شبکه رضوی:</strong> ${toPersianDigits(record.khademyarCount || 0)} خادمیار رضوی | ${toPersianDigits(record.yavarRazaviCount || 0)} یاور رضوی</p>
+          <p><strong>گروه‌های سنی:</strong> ${(record.ageGroups || []).join('، ') || '-'}</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-extrabold text-slate-800">۴. برنامه‌های قرآنی و نیازهای حمایتی</h4>
+          <p><strong>فعالیت‌های قرآنی:</strong> ${(record.quranActivities || []).join('، ') || '-'} ${record.otherQuranActivityText ? `(${record.otherQuranActivityText})` : ''}</p>
+          <p><strong>همکاری با مؤسسات قرآنی:</strong> ${record.institutionCoopStatus || '-'}</p>
+          <p><strong>نیازهای حمایتی:</strong> ${(record.supportNeeds || []).join('، ') || '-'} ${record.otherSupportNeedsText ? `(${record.otherSupportNeedsText})` : ''}</p>
+          ${record.extraNotesText ? `<p><strong>توضیحات تکمیلی:</strong> ${record.extraNotesText}</p>` : ''}
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-800">۵. استعدادها و توانمندی‌های شناسایی‌شده (${toPersianDigits((record.talents || []).length)} نفر)</h4>
+          <div class="space-y-2">${talentsHtml}</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="font-extrabold text-slate-800">۶. کنشگری اجتماعی و وضعیت محله</h4>
+          <p><strong>فعالیت‌های اجتماعی:</strong> ${(record.socialActivities || []).join('، ') || '-'} ${record.otherSocialActivityText ? `(${record.otherSocialActivityText})` : ''}</p>
+          <p><strong>نقش در حل مسائل اجتماعی محله:</strong> ${record.canSolveSocialIssues || '-'}</p>
+          <p><strong>وجود جلسات قرآن دیگر در محله:</strong> ${record.hasNearbySessions || '-'}</p>
+        </div>
+      `;
+
+      const deleteBtn = document.getElementById('modalDeleteRecordBtn');
+      deleteBtn.onclick = async () => {
+        const updated = getSavedSessions().filter(item => item.id !== record.id);
+        saveSessionsList(updated);
+        closeDetailModal();
+        renderAdminRecords();
+
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'deleteSession',
+              pass: activeAdminPass,
+              trackingCode: record.trackingCode
+            })
+          });
+        } catch (err) {
+          // خطای شبکه در حذف ابری پس از حذف محلی نادیده گرفته می‌شود
+        }
+
+        showToast('پرونده جلسه انتخاب‌شده حذف شد.');
+      };
+
+      document.getElementById('recordDetailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('recordDetailModal').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       خروجی اکسل (CSV با استاندارد UTF-8 BOM برای پشتیبانی کامل حروف فارسی)
+       ========================================================================= */
+    function exportRecordsToExcel() {
+      const records = getSavedSessions();
+      if (records.length === 0) {
+        showToast('هیچ پرونده‌ای برای دریافت خروجی اکسل ثبت نشده است.');
+        return;
+      }
+
+      const headers = [
+        'کد رهگیری',
+        'تاریخ ثبت',
+        'شماره همراه رابط',
+        'نام و نام خانوادگی رابط',
+        'شهرستان',
+        'نام جلسه',
+        'نام مسئول جلسه',
+        'شماره تماس مسئول جلسه',
+        'شهر یا روستا',
+        'نحوه محل برگزاری',
+        'محله یا محدوده',
+        'توضیح درباره محل برگزاری',
+        'مربیان و روحانیون جلسه',
+        'وضعیت فعالیت',
+        'سال شروع فعالیت',
+        'میانگین دفعات در ماه',
+        'ساعت معمول برگزاری',
+        'روزهای برگزاری',
+        'تعداد اعضای ثابت',
+        'میانگین حاضران در هر جلسه',
+        'تعداد اعضای خادمیار رضوی',
+        'تعداد اعضای یاور رضوی',
+        'گروه‌های سنی شرکت‌کنندگان',
+        'فعالیت‌های قرآنی',
+        'شرح سایر فعالیت‌های قرآنی',
+        'همکاری با مؤسسه یا مجموعه قرآنی',
+        'نیازهای حمایتی جلسه',
+        'توضیح سایر نیازهای حمایتی',
+        'توضیحات تکمیلی',
+        'تعداد افراد مستعد و توانمند',
+        'جزئیات کامل افراد مستعد و توانمند',
+        'فعالیت‌های اجتماعی',
+        'توضیح سایر فعالیت‌های اجتماعی',
+        'نقش در حل مسائل اجتماعی محله',
+        'وجود جلسات قرآن دیگر در اطراف یا محله'
+      ];
+
+      const escapeCsv = (val) => {
+        const str = String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        return `"${str}"`;
+      };
+
+      const rows = records.map(r => {
+        const staffList = (r.staffMembers && r.staffMembers.length > 0)
+          ? r.staffMembers
+          : (r.staff || []).map(s => ({ role: s.role, fullName: s.name || s.fullName, phone: s.phone }));
+
+        const staffSummary = staffList
+          .map(s => `${s.role || 'کادر'}: ${s.fullName || s.name || ''} (${s.phone || '-'})`)
+          .join(' | ');
+
+        const talentsSummary = (r.talents || [])
+          .map(t => {
+            const personName = t.fullName || t.name || '';
+            const skillsStr = [...(t.skills || []), ...(t.otherSkills ? [t.otherSkills] : [])].join('، ');
+            return `${personName} [تماس: ${t.phone || '-'} | سن/رده: ${t.ageRange || '-'} | توانمندی: ${skillsStr || '-'} | توضیح: ${t.notes || '-'}]`;
+          })
+          .join(' | ');
+
+        return [
+          r.trackingCode,
+          r.createdAt,
+          r.liaisonPhone,
+          r.liaisonFullName,
+          r.county,
+          r.sessionName,
+          r.hostFullName,
+          r.hostPhone,
+          r.cityOrVillage,
+          r.venueType,
+          r.neighborhood,
+          r.venueNotes,
+          staffSummary,
+          r.activityStatus,
+          r.startYear,
+          r.monthlySessionsCount,
+          r.usualTimeRange,
+          (r.meetingDays || []).join('، '),
+          r.fixedMembersCount,
+          r.avgAttendeesCount,
+          r.khademyarCount,
+          r.yavarRazaviCount,
+          (r.ageGroups || []).join('، '),
+          (r.quranActivities || []).join('، '),
+          r.otherQuranActivityText,
+          r.institutionCoopStatus,
+          (r.supportNeeds || []).join('، '),
+          r.otherSupportNeedsText,
+          r.extraNotesText,
+          (r.talents || []).length,
+          talentsSummary,
+          (r.socialActivities || []).join('، '),
+          r.otherSocialActivityText,
+          r.canSolveSocialIssues,
+          r.hasNearbySessions
+        ].map(escapeCsv).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `golestan-quran-sessions-${Date.now()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('فایل اکسل گزارش جلسات با موفقیت دانلود شد.');
+    }
+
+    // اجرای اولیه پس از بارگذاری صفحه
+    window.addEventListener('DOMContentLoaded', detectInitialRoute);
+  </script>
+</body>
+</html>
