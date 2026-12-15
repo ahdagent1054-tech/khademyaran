@@ -1276,13 +1276,13 @@
           <div id="countyBreakdownContainer" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- ثبت تماس با رابط یا مسئول جلسه و صف‌های اولویت‌دار پیگیری -->
+        <!-- ثبت تماس با مخاطبین (رابطین، مسئولین جلسات، روحانیون، قاریان و...) و صف‌های اولویت‌دار پیگیری -->
         <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">ثبت تماس، سیر ترتیبی تماس‌ها و پیگیری‌های اولویت‌دار</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">ثبت تماس با مخاطبین، سیر ترتیبی تماس‌ها و پیگیری‌های اولویت‌دار</h3>
               <p class="text-xs text-slate-600 mt-0.5">
-                تماس‌ها به‌ترتیب در سیر تماس پیش می‌روند؛ پس از اتمام دور اول، موارد «پاسخگو نبود» و «تماس در زمان دیگر» برای پیگیری در اولویت قرار می‌گیرند.
+                مخاطبین شامل رابطین، مسئولین جلسات، روحانیون، قاریان/مربیان و استعدادها به‌صورت یکپارچه در دسترس‌اند؛ با انتخاب هر مخاطب یا با دکمه تماس روی موبایل، شماره‌گیر گوشی مستقیماً باز می‌شود.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1314,7 +1314,7 @@
                   onclick="selectNextInSequence()"
                   class="h-9 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
                 >
-                  مورد بعدی در سیر تماس ←
+                  مخاطب بعدی در سیر تماس ←
                 </button>
                 <button
                   type="button"
@@ -1328,7 +1328,94 @@
             <div id="sequenceQueuePreview" class="flex flex-wrap gap-1.5 text-[11px]"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <!-- انتخاب مخاطب از لیست جامع (رابطین، مسئولین جلسات، روحانیون، قاریان و...) + تماس مستقیم -->
+          <div class="p-4 rounded-2xl bg-white border border-indigo-200/90 space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div class="lg:col-span-2">
+                <label for="callContactSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                  انتخاب مخاطب از لیست (رابطین، مسئولین جلسات، روحانیون، قاریان و...)
+                </label>
+                <select
+                  id="callContactSelect"
+                  onchange="onCallContactSelectChange()"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-600"
+                >
+                  <option value="">انتخاب مخاطب یا وارد کردن دستی در پایین...</option>
+                </select>
+              </div>
+
+              <div class="flex items-end">
+                <a
+                  id="directDialActionBtn"
+                  href="tel:"
+                  class="w-full h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2"
+                >
+                  <span>📞 تماس با شماره انتخاب‌شده</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label for="callContactName" class="block text-xs font-bold text-slate-700 mb-1">نام مخاطب <span class="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  id="callContactName"
+                  placeholder="نام و نام خانوادگی"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label for="callContactRole" class="block text-xs font-bold text-slate-700 mb-1">نقش / گروه مخاطب</label>
+                <select
+                  id="callContactRole"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                >
+                  <option value="رابط قرآنی">رابط قرآنی</option>
+                  <option value="مسئول جلسه">مسئول جلسه</option>
+                  <option value="روحانی / مبلغ">روحانی / مبلغ</option>
+                  <option value="قاری / مربی قرآن">قاری / مربی قرآن</option>
+                  <option value="استعداد / توانمند">استعداد / توانمند</option>
+                  <option value="سایر مخاطبین">سایر مخاطبین</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="callContactCounty" class="block text-xs font-bold text-slate-700 mb-1">شهرستان / عنوان جلسه</label>
+                <input
+                  type="text"
+                  id="callContactContext"
+                  placeholder="مثلاً: گرگان - محفل نور"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس (قابل لمس برای تماس) <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="tel"
+                    id="callPhoneDisplay"
+                    dir="ltr"
+                    oninput="updateDirectDialLink()"
+                    placeholder="09123456789"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-600"
+                  />
+                  <a
+                    id="inlinePhoneDialLink"
+                    href="tel:"
+                    title="تماس مستقیم"
+                    class="h-11 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-extrabold flex items-center justify-center shrink-0"
+                  >
+                    تماس
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label for="callerNameSelect" class="block text-xs font-bold text-slate-700 mb-1">تماس‌گیرنده</label>
               <select
@@ -1339,39 +1426,19 @@
                 <option value="حسین زارع بیدکی">حسین زارع بیدکی</option>
               </select>
             </div>
-            <div>
-              <label for="callRecordSelect" class="block text-xs font-bold text-slate-700 mb-1">انتخاب پرونده جلسه</label>
-              <select
-                id="callRecordSelect"
-                onchange="onCallRecordChange()"
-                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-              >
-                <option value="">انتخاب جلسه...</option>
-              </select>
-            </div>
 
             <div>
-              <label for="callTargetRole" class="block text-xs font-bold text-slate-700 mb-1">طرف تماس</label>
+              <label for="callTopicCategory" class="block text-xs font-bold text-slate-700 mb-1">موضوع تماس</label>
               <select
-                id="callTargetRole"
-                onchange="onCallRecordChange()"
+                id="callTopicCategory"
                 class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
               >
-                <option value="رابط">رابط قرآنی</option>
-                <option value="مسئول جلسه">مسئول جلسه</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="callOutcomeSelect" class="block text-xs font-bold text-slate-700 mb-1">نتیجه تماس</label>
-              <select
-                id="callOutcomeSelect"
-                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-              >
-                <option value="پاسخگو نبود">پاسخگو نبود</option>
-                <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
-                <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
-                <option value="خاموش / در دسترس نبود">خاموش / در دسترس نبود</option>
+                <option value="هماهنگی و پیگیری">هماهنگی و پیگیری</option>
+                <option value="هماهنگی جلسه و تلاوت">هماهنگی جلسه و تلاوت</option>
+                <option value="دعوت و هماهنگی روحانی / قاری">دعوت و هماهنگی روحانی / قاری</option>
+                <option value="امور حمایتی و آموزشی">امور حمایتی و آموزشی</option>
+                <option value="استعدادها و توانمندی‌ها">استعدادها و توانمندی‌ها</option>
+                <option value="سایر موضوعات">سایر موضوعات</option>
               </select>
             </div>
 
@@ -1388,28 +1455,30 @@
             </div>
 
             <div>
-              <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس</label>
-              <input
-                type="text"
-                id="callPhoneDisplay"
-                dir="ltr"
-                readonly
-                placeholder="09..."
-                class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-left text-xs sm:text-sm font-bold text-slate-700 outline-none"
-              />
+              <label for="callOutcomeSelect" class="block text-xs font-bold text-slate-700 mb-1">نتیجه تماس</label>
+              <select
+                id="callOutcomeSelect"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="پاسخگو نبود">پاسخگو نبود</option>
+                <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
+                <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
+                <option value="خاموش / در دسترس نبود">خاموش / در دسترس نبود</option>
+              </select>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-3">
-              <label for="callNoteInput" class="block text-xs font-bold text-slate-700 mb-1">یادداشت تماس (مثلاً زمان پیشنهادی تماس مجدد یا توضیح)</label>
+              <label for="callNoteInput" class="block text-xs font-bold text-slate-700 mb-1">شرح موضوع یا یادداشت تماس</label>
               <input
                 type="text"
                 id="callNoteInput"
-                placeholder="مثال: گفت فردا ساعت ۱۷ تماس بگیرید / زنگ خورد پاسخ نداد"
+                placeholder="مثال: هماهنگی تلاوت / گفت فردا ساعت ۱۷ تماس بگیرید"
                 class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
               />
             </div>
+
             <div class="flex items-end">
               <button
                 type="button"
@@ -1501,6 +1570,8 @@
     let adminCharts = {};
 
     const STORAGE_KEY_CALL_LOGS = "golestan_quran_call_logs_v1";
+    const STORAGE_KEY_SEQ_STATE = "golestan_quran_call_seq_v1";
+    let contactsDirectoryCache = [];
 
     function getCallLogs() {
       try {
@@ -1516,42 +1587,159 @@
       localStorage.setItem(STORAGE_KEY_CALL_LOGS, JSON.stringify(logs));
     }
 
-    function populateCallRecordSelect(selectedCode = "") {
-      const select = document.getElementById("callRecordSelect");
-      if (!select) return;
-      const records = getSavedRecords();
-      const prevVal = selectedCode || select.value;
-
-      select.innerHTML = `<option value="">انتخاب جلسه...</option>` + records
-        .map((r) => `<option value="${r.trackingCode}">${r.sessionName || "بدون نام"} (${r.county || "-"}) — ${r.trackingCode}</option>`)
-        .join("");
-
-      if (prevVal && records.some((r) => r.trackingCode === prevVal)) {
-        select.value = prevVal;
-      }
-      onCallRecordChange();
+    function buildTelHref(phone) {
+      const clean = normalizePhone(phone);
+      return clean ? `tel:${clean}` : "tel:";
     }
 
-    function onCallRecordChange() {
-      const code = document.getElementById("callRecordSelect")?.value || "";
-      const role = document.getElementById("callTargetRole")?.value || "رابط";
-      const phoneInput = document.getElementById("callPhoneDisplay");
-      if (!phoneInput) return;
+    function updateDirectDialLink() {
+      const phoneVal = document.getElementById("callPhoneDisplay")?.value || "";
+      const href = buildTelHref(phoneVal);
+      const mainBtn = document.getElementById("directDialActionBtn");
+      const inlineBtn = document.getElementById("inlinePhoneDialLink");
+      if (mainBtn) mainBtn.setAttribute("href", href);
+      if (inlineBtn) inlineBtn.setAttribute("href", href);
+    }
 
-      const rec = getSavedRecords().find((r) => r.trackingCode === code);
-      if (!rec) {
-        phoneInput.value = "";
+    function buildUnifiedContactsList() {
+      const records = getSavedRecords();
+      const liaisons = getSavedLiaisons();
+      const items = [];
+      const seen = new Set();
+
+      const pushContact = (c) => {
+        const cleanPhone = normalizePhone(c.phone);
+        const key = `${c.role}|${c.name}|${cleanPhone}|${c.context}`;
+        if (!c.name && !cleanPhone) return;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({
+          id: "CNT_" + (items.length + 1),
+          name: c.name || "بدون نام",
+          role: c.role || "مخاطب",
+          phone: cleanPhone,
+          context: c.context || "-"
+        });
+      };
+
+      liaisons.forEach((l) => {
+        pushContact({
+          name: l.fullName,
+          role: "رابط قرآنی",
+          phone: l.phone,
+          context: l.county || "استان گلستان"
+        });
+      });
+
+      records.forEach((r) => {
+        if (r.liaisonFullName || r.liaisonPhone) {
+          pushContact({
+            name: r.liaisonFullName,
+            role: "رابط قرآنی",
+            phone: r.liaisonPhone,
+            context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
+          });
+        }
+        if (r.hostFullName || r.hostPhone) {
+          pushContact({
+            name: r.hostFullName,
+            role: "مسئول جلسه",
+            phone: r.hostPhone,
+            context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
+          });
+        }
+        (r.staff || []).forEach((s) => {
+          pushContact({
+            name: s.name,
+            role: s.role || "روحانی / مربی قرآن",
+            phone: s.phone,
+            context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
+          });
+        });
+        (r.talents || []).forEach((t) => {
+          const sk = [...(t.skills || [])];
+          if (t.otherSkill) sk.push(t.otherSkill);
+          pushContact({
+            name: t.name,
+            role: sk.length ? `استعداد (${sk.slice(0, 2).join("، ")})` : "استعداد / توانمند",
+            phone: t.phone,
+            context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
+          });
+        });
+      });
+
+      contactsDirectoryCache = items;
+      return items;
+    }
+
+    function populateCallContactSelect(selectedId = "") {
+      const select = document.getElementById("callContactSelect");
+      if (!select) return;
+      const list = buildUnifiedContactsList();
+      const prev = selectedId || select.value;
+
+      select.innerHTML = `<option value="">انتخاب مخاطب یا وارد کردن دستی در پایین...</option>` + list
+        .map((c) => {
+          const phoneLabel = c.phone ? c.phone : "بدون شماره";
+          return `<option value="${c.id}">[${c.role}] ${c.name} — ${phoneLabel} (${c.context})</option>`;
+        })
+        .join("");
+
+      if (prev && list.some((c) => c.id === prev)) {
+        select.value = prev;
+      }
+      updateDirectDialLink();
+    }
+
+    function onCallContactSelectChange() {
+      const id = document.getElementById("callContactSelect")?.value || "";
+      const c = contactsDirectoryCache.find((item) => item.id === id);
+      if (!c) {
+        updateDirectDialLink();
         return;
       }
-      phoneInput.value = role === "مسئول جلسه" ? (rec.hostPhone || "") : (rec.liaisonPhone || "");
+
+      const nameEl = document.getElementById("callContactName");
+      const roleEl = document.getElementById("callContactRole");
+      const ctxEl = document.getElementById("callContactContext");
+      const phoneEl = document.getElementById("callPhoneDisplay");
+
+      if (nameEl) nameEl.value = c.name || "";
+      if (ctxEl) ctxEl.value = c.context || "";
+      if (phoneEl) phoneEl.value = c.phone || "";
+
+      if (roleEl) {
+        const matchedOpt = Array.from(roleEl.options).find((o) => c.role.includes(o.value) || o.value.includes(c.role));
+        if (matchedOpt) {
+          roleEl.value = matchedOpt.value;
+        }
+      }
+
+      updateDirectDialLink();
     }
 
     function startQuickCallForRecord(trackingCode, defaultRole = "رابط") {
-      populateCallRecordSelect(trackingCode);
-      const roleEl = document.getElementById("callTargetRole");
-      if (roleEl) roleEl.value = defaultRole;
-      onCallRecordChange();
-      document.getElementById("callRecordSelect")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      populateCallContactSelect();
+      const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
+      if (rec) {
+        const targetName = defaultRole === "مسئول جلسه" ? (rec.hostFullName || "") : (rec.liaisonFullName || "");
+        const targetPhone = defaultRole === "مسئول جلسه" ? (rec.hostPhone || "") : (rec.liaisonPhone || "");
+        const targetRole = defaultRole === "مسئول جلسه" ? "مسئول جلسه" : "رابط قرآنی";
+
+        const match = contactsDirectoryCache.find((c) => c.name === targetName && (!targetPhone || c.phone === normalizePhone(targetPhone)));
+        const sel = document.getElementById("callContactSelect");
+        if (match && sel) {
+          sel.value = match.id;
+          onCallContactSelectChange();
+        } else {
+          document.getElementById("callContactName").value = targetName;
+          document.getElementById("callContactRole").value = targetRole;
+          document.getElementById("callContactContext").value = `${rec.county || "-"} - ${rec.sessionName || ""}`;
+          document.getElementById("callPhoneDisplay").value = targetPhone;
+          updateDirectDialLink();
+        }
+      }
+      document.getElementById("callContactSelect")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     function getPriorityWeight(priority) {
@@ -1567,18 +1755,16 @@
       return { dateStr, timeStr, timestamp: now.getTime() };
     }
 
-    const STORAGE_KEY_SEQ_STATE = "golestan_quran_call_seq_v1";
-
     function getSeqState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_SEQ_STATE);
         const parsed = raw ? JSON.parse(raw) : {};
         return {
-          contactedCodes: Array.isArray(parsed.contactedCodes) ? parsed.contactedCodes : [],
-          activeCode: parsed.activeCode || ""
+          contactedKeys: Array.isArray(parsed.contactedKeys) ? parsed.contactedKeys : [],
+          activeKey: parsed.activeKey || ""
         };
       } catch (e) {
-        return { contactedCodes: [], activeCode: "" };
+        return { contactedKeys: [], activeKey: "" };
       }
     }
 
@@ -1587,37 +1773,22 @@
     }
 
     function computeSequentialQueue() {
-      const records = getSavedRecords();
+      const contacts = buildUnifiedContactsList().filter((c) => c.phone);
       const logs = getCallLogs();
       const seq = getSeqState();
-      const contactedSet = new Set(seq.contactedCodes);
+      const contactedSet = new Set(seq.contactedKeys);
 
-      // مرحله ۱ سير تماس: پرونده‌هایی که هنوز در این دور تماس گرفته نشده‌اند (به ترتیب ثبت)
-      const firstPassPending = records.filter((r) => !contactedSet.has(r.trackingCode));
+      const firstPassPending = contacts.filter((c) => !contactedSet.has(`${c.name}|${c.phone}`));
 
-      // مرحله ۲ سير تماس: پس از اتمام لیست اولیه، پرونده‌هایی که «پاسخگو نبود» یا «تماس در زمان دیگر» داشته‌اند بر اساس اولویت
-      const activeFollowUps = logs
+      const followUpLogs = logs
         .filter((l) => !l.resolved && (l.outcome === "پاسخگو نبود" || l.outcome === "خاموش / در دسترس نبود" || l.outcome === "تماس در زمان دیگر"))
         .sort((a, b) => (getPriorityWeight(a.priority) - getPriorityWeight(b.priority)) || (b.timestamp - a.timestamp));
 
-      const followUpCodesOrdered = [];
-      const seenFollow = new Set();
-      activeFollowUps.forEach((l) => {
-        if (!seenFollow.has(l.trackingCode)) {
-          seenFollow.add(l.trackingCode);
-          followUpCodesOrdered.push(l.trackingCode);
-        }
-      });
-
-      const followUpRecords = followUpCodesOrdered
-        .map((code) => records.find((r) => r.trackingCode === code))
-        .filter(Boolean);
-
       return {
-        totalRecords: records.length,
+        totalContacts: contacts.length,
         firstPassPending,
-        followUpRecords,
-        isFirstPassFinished: records.length > 0 && firstPassPending.length === 0
+        followUpLogs,
+        isFirstPassFinished: contacts.length > 0 && firstPassPending.length === 0
       };
     }
 
@@ -1626,91 +1797,109 @@
       const preview = document.getElementById("sequenceQueuePreview");
       if (!banner || !preview) return;
 
-      const { totalRecords, firstPassPending, followUpRecords, isFirstPassFinished } = computeSequentialQueue();
+      const { totalContacts, firstPassPending, followUpLogs, isFirstPassFinished } = computeSequentialQueue();
       const seq = getSeqState();
 
-      if (totalRecords === 0) {
-        banner.textContent = "هنوز پرونده جلسه‌ای برای شروع سیر تماس ثبت نشده است.";
+      if (totalContacts === 0) {
+        banner.textContent = "هنوز مخاطبی با شماره تماس در لیست ثبت نشده است؛ می‌توانید شماره را مستقیم وارد و تماس بگیرید.";
         preview.innerHTML = "";
         return;
       }
 
       if (!isFirstPassFinished) {
-        const currentRec = firstPassPending.find((r) => r.trackingCode === seq.activeCode) || firstPassPending[0];
-        if (currentRec && seq.activeCode !== currentRec.trackingCode) {
-          saveSeqState({ ...seq, activeCode: currentRec.trackingCode });
+        const current = firstPassPending.find((c) => `${c.name}|${c.phone}` === seq.activeKey) || firstPassPending[0];
+        if (current) {
+          saveSeqState({ ...seq, activeKey: `${current.name}|${current.phone}` });
         }
-        const doneCount = totalRecords - firstPassPending.length;
-        banner.innerHTML = `دور اول تماس ترتیبی (${toPersianDigits(doneCount)} از ${toPersianDigits(totalRecords)} انجام شده) — نوبت فعلی: <span class="text-indigo-800">${currentRec.sessionName} (${currentRec.county})</span>`;
-        preview.innerHTML = firstPassPending.slice(0, 6).map((r, idx) => `
-          <button
-            type="button"
-            onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')"
-            class="px-2.5 py-1 rounded-lg border ${idx === 0 ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-600"}"
+        const doneCount = totalContacts - firstPassPending.length;
+        banner.innerHTML = `دور اول تماس ترتیبی (${toPersianDigits(doneCount)} از ${toPersianDigits(totalContacts)} انجام شده) — نوبت فعلی: <span class="text-indigo-800">${current.name} (${current.role}) — <span dir="ltr">${current.phone}</span></span>`;
+        preview.innerHTML = firstPassPending.slice(0, 6).map((c, idx) => `
+          <a
+            href="${buildTelHref(c.phone)}"
+            class="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 ${idx === 0 ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-600"}"
           >
-            ${toPersianDigits(idx + 1)}. ${r.sessionName}
-          </button>
+            <span>${toPersianDigits(idx + 1)}. ${c.name}</span>
+            <span dir="ltr" class="font-mono">(${c.phone})</span>
+          </a>
         `).join("");
       } else {
-        banner.innerHTML = followUpRecords.length > 0
-          ? `دور اول تماس به پایان رسید! اکنون در <span class="text-amber-700">اولویت پیگیری مجدد</span> (${toPersianDigits(followUpRecords.length)} پرونده عدم پاسخگویی / موکول به بعد)`
-          : `دور اول تماس به پایان رسید و پرونده‌ای در صف پیگیری مجدد باقی نمانده است.`;
+        banner.innerHTML = followUpLogs.length > 0
+          ? `دور اول تماس به پایان رسید! اکنون در <span class="text-amber-700">اولویت پیگیری مجدد</span> (${toPersianDigits(followUpLogs.length)} تماس عدم پاسخگویی / موکول به بعد)`
+          : `دور اول تماس به پایان رسید و موردی در صف پیگیری مجدد باقی نمانده است.`;
 
-        preview.innerHTML = followUpRecords.map((r, idx) => `
-          <button
-            type="button"
-            onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')"
-            class="px-2.5 py-1 rounded-lg border bg-amber-50 border-amber-300 text-amber-950 font-bold"
+        preview.innerHTML = followUpLogs.slice(0, 6).map((item, idx) => `
+          <a
+            href="${buildTelHref(item.phone)}"
+            class="px-2.5 py-1 rounded-lg border bg-amber-50 border-amber-300 text-amber-950 font-bold inline-flex items-center gap-1"
           >
-            اولویت ${toPersianDigits(idx + 1)}: ${r.sessionName} (${r.county})
-          </button>
+            <span>اولویت ${toPersianDigits(idx + 1)}: ${item.targetName}</span>
+            <span dir="ltr" class="font-mono">(${item.phone})</span>
+          </a>
         `).join("");
       }
     }
 
     function selectNextInSequence() {
-      const { firstPassPending, followUpRecords, isFirstPassFinished } = computeSequentialQueue();
-      const pool = !isFirstPassFinished ? firstPassPending : followUpRecords;
-      if (!pool || pool.length === 0) {
-        alert("در حال حاضر موردی در صف سیر تماس باقی نمانده است.");
-        return;
+      const { firstPassPending, followUpLogs, isFirstPassFinished } = computeSequentialQueue();
+      if (!isFirstPassFinished) {
+        if (!firstPassPending.length) {
+          alert("در حال حاضر مخاطبی در دور اول سیر تماس باقی نمانده است.");
+          return;
+        }
+        const nextC = firstPassPending[0];
+        saveSeqState({ ...getSeqState(), activeKey: `${nextC.name}|${nextC.phone}` });
+        document.getElementById("callContactName").value = nextC.name;
+        document.getElementById("callContactContext").value = nextC.context;
+        document.getElementById("callPhoneDisplay").value = nextC.phone;
+        updateDirectDialLink();
+        document.getElementById("callContactName")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        if (!followUpLogs.length) {
+          alert("در حال حاضر موردی در صف پیگیری اولویت‌دار باقی نمانده است.");
+          return;
+        }
+        const topItem = followUpLogs[0];
+        document.getElementById("callContactName").value = topItem.targetName || "";
+        document.getElementById("callContactContext").value = topItem.contextLabel || "";
+        document.getElementById("callPhoneDisplay").value = topItem.phone || "";
+        updateDirectDialLink();
+        document.getElementById("callContactName")?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      const nextRec = pool[0];
-      saveSeqState({ ...getSeqState(), activeCode: nextRec.trackingCode });
-      startQuickCallForRecord(nextRec.trackingCode, "رابط");
     }
 
     function resetSequenceCycle() {
       if (!confirm("وضعیت دور اول سیر تماس بازنشانی شود؟")) return;
-      const firstCode = getSavedRecords()[0]?.trackingCode || "";
-      saveSeqState({ contactedCodes: [], activeCode: firstCode });
+      const first = buildUnifiedContactsList().find((c) => c.phone);
+      saveSeqState({ contactedKeys: [], activeKey: first ? `${first.name}|${first.phone}` : "" });
       renderSequentialCallFlow();
     }
 
     function registerCallLog() {
       const callerName = document.getElementById("callerNameSelect")?.value || "علی اکبر میرزایی";
-      const code = document.getElementById("callRecordSelect")?.value || "";
-      const role = document.getElementById("callTargetRole")?.value || "رابط";
-      const outcome = document.getElementById("callOutcomeSelect")?.value || "پاسخگو نبود";
+      const targetName = (document.getElementById("callContactName")?.value || "").trim();
+      const role = document.getElementById("callContactRole")?.value || "مخاطب";
+      const contextLabel = (document.getElementById("callContactContext")?.value || "").trim() || "-";
+      const phone = normalizePhone(document.getElementById("callPhoneDisplay")?.value || "");
+      const topicCategory = document.getElementById("callTopicCategory")?.value || "هماهنگی و پیگیری";
       const priority = document.getElementById("callPrioritySelect")?.value || "متوسط";
+      const outcome = document.getElementById("callOutcomeSelect")?.value || "پاسخگو نبود";
       const note = (document.getElementById("callNoteInput")?.value || "").trim();
+      const { dateStr, timeStr, timestamp } = formatExactDateTime();
 
-      const rec = getSavedRecords().find((r) => r.trackingCode === code);
-      if (!rec) {
-        alert("لطفاً ابتدا جلسه مورد نظر را از لیست انتخاب کنید.");
+      if (!targetName) {
+        alert("لطفاً نام مخاطب را انتخاب یا وارد کنید.");
         return;
       }
-
-      const targetName = role === "مسئول جلسه" ? (rec.hostFullName || "-") : (rec.liaisonFullName || "-");
-      const phone = role === "مسئول جلسه" ? (rec.hostPhone || "-") : (rec.liaisonPhone || "-");
-      const { dateStr, timeStr, timestamp } = formatExactDateTime();
+      if (!phone || phone.length < 7) {
+        alert("لطفاً شماره تماس معتبر وارد کنید.");
+        return;
+      }
 
       const entry = {
         id: "CALL-" + timestamp + "-" + Math.floor(100 + Math.random() * 900),
         callerName,
-        trackingCode: rec.trackingCode,
-        sessionName: rec.sessionName || "-",
-        county: rec.county || "-",
+        topicCategory,
+        contextLabel,
         role,
         targetName,
         phone,
@@ -1727,14 +1916,15 @@
       logs.unshift(entry);
       saveCallLogs(logs);
 
-      // ثبت اینکه این پرونده در سیر تماس جاری تماس گرفته شده و حرکت به مورد بعدی
       const seq = getSeqState();
-      if (!seq.contactedCodes.includes(rec.trackingCode)) {
-        seq.contactedCodes.push(rec.trackingCode);
+      const k = `${targetName}|${phone}`;
+      if (!seq.contactedKeys.includes(k)) {
+        seq.contactedKeys.push(k);
       }
-      const updatedQueue = computeSequentialQueue();
-      const nextPool = !updatedQueue.isFirstPassFinished ? updatedQueue.firstPassPending : updatedQueue.followUpRecords;
-      seq.activeCode = nextPool[0]?.trackingCode || "";
+      const updated = computeSequentialQueue();
+      seq.activeKey = (!updated.isFirstPassFinished && updated.firstPassPending[0])
+        ? `${updated.firstPassPending[0].name}|${updated.firstPassPending[0].phone}`
+        : "";
       saveSeqState(seq);
 
       document.getElementById("callNoteInput").value = "";
@@ -1748,18 +1938,28 @@
     }
 
     function renderPriorityCard(item, badgeColorClass) {
+      const telHref = buildTelHref(item.phone);
       return `
         <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5 shadow-2xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-slate-800">${item.sessionName} (${item.county})</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-black text-slate-800">${item.targetName} (${item.role})</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColorClass}">اولویت: ${item.priority}</span>
           </div>
-          <div class="text-xs text-slate-700">
-            <strong>${item.role}:</strong> ${item.targetName} — <span dir="ltr" class="font-mono font-bold">${item.phone}</span>
-            <span class="text-slate-500"> | تماس‌گیرنده: <strong>${item.callerName || "-"}</strong></span>
+          <div class="text-xs text-slate-700 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <span>موضوع: <strong>${item.topicCategory || "-"}</strong></span>
+              <span class="text-slate-500"> | ${item.contextLabel || "-"}</span>
+            </div>
+            <a
+              href="${telHref}"
+              class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold inline-flex items-center gap-1"
+              dir="ltr"
+            >
+              <span>📞 ${item.phone}</span>
+            </a>
           </div>
           <div class="text-[11px] text-slate-500">
-            ثبت تماس: <strong class="text-slate-700">${item.dateStr}</strong> ساعت <strong class="text-slate-700" dir="ltr">${item.timeStr}</strong>
+            تماس‌گیرنده: <strong>${item.callerName || "-"}</strong> • ثبت: <strong class="text-slate-700">${item.dateStr}</strong> ساعت <strong class="text-slate-700" dir="ltr">${item.timeStr}</strong>
           </div>
           ${item.note ? `<div class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100">یادداشت: ${item.note}</div>` : ""}
           <div class="pt-1 flex justify-end">
@@ -1819,8 +2019,9 @@
           : logs.map((l) => `
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="space-y-0.5">
-                  <span class="font-extrabold text-slate-800">${l.sessionName}</span>
-                  <span class="text-slate-500">(${l.role}: ${l.targetName} • <span dir="ltr">${l.phone}</span>)</span>
+                  <span class="font-extrabold text-slate-800">${l.targetName || "-"}</span>
+                  <span class="text-slate-500">(${l.role || "-"} • ${l.contextLabel || "-"})</span>
+                  <a href="${buildTelHref(l.phone)}" dir="ltr" class="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono font-bold">📞 ${l.phone}</a>
                   <span class="text-slate-600">• تماس‌گیرنده: <strong>${l.callerName || "-"}</strong></span>
                   <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[11px]">${l.outcome}</span>
                   <span class="text-[11px] font-bold text-slate-600">[اولویت: ${l.priority}]</span>
@@ -1831,8 +2032,6 @@
             `).join("");
       }
     }
-
-
 
     function getAdminPasscode() {
       try {
@@ -2899,7 +3098,7 @@
       document.getElementById("kpiTotalTalents").textContent = toPersianDigits(totalTalents);
 
       renderLiaisonsList();
-      populateCallRecordSelect();
+      populateCallContactSelect();
       renderCallLogsAndQueues();
       applyAnalyticsAndFilter();
     }
@@ -3165,13 +3364,13 @@
         alert("هیچ تماسی برای خروجی اکسل ثبت نشده است.");
         return;
       }
-      const headers = ["شناسه تماس", "تاریخ", "ساعت", "تماس‌گیرنده", "کد رهگیری", "نام جلسه", "شهرستان", "طرف تماس", "نام مخاطب", "شماره تماس", "نتیجه تماس", "اولویت", "یادداشت", "وضعیت پیگیری"];
+      const headers = ["شناسه تماس", "تاریخ", "ساعت", "تماس‌گیرنده", "نام مخاطب", "نقش / گروه", "موضوع تماس", "شهرستان / عنوان جلسه", "شماره تماس", "نتیجه تماس", "اولویت", "یادداشت", "وضعیت پیگیری"];
       const lines = [headers.map(escapeCsvCell).join(",")];
       logs.forEach((l) => {
         lines.push([
           l.id || "", l.dateStr || "", l.timeStr || "", l.callerName || "",
-          l.trackingCode || "", l.sessionName || "", l.county || "", l.role || "",
-          l.targetName || "", l.phone || "", l.outcome || "", l.priority || "",
+          l.targetName || "", l.role || "", l.topicCategory || "", l.contextLabel || "",
+          l.phone || "", l.outcome || "", l.priority || "",
           l.note || "", l.resolved ? "انجام شده" : "در صف پیگیری"
         ].map(escapeCsvCell).join(","));
       });
