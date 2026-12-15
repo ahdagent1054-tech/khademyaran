@@ -119,7 +119,7 @@
         ctx.restore();
       }
 
-      // 2. Tazhib double frame bands (no overlapping tiles on corners)
+      // 2. Tazhib double frame bands
       ctx.save();
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 3;
@@ -162,7 +162,6 @@
       ctx.restore();
 
       // 3. Top-right Logo Badge (نمایندگی آستان قدس رضوی استان گلستان / کانون تخصصی قرآن / دبیرخانه)
-      // In RTL layout: right side = higher X, left side = lower X
       const logoW = 350;
       const logoH = 122;
       const logoX = width - 92 - logoW;
@@ -188,7 +187,6 @@
       ctx.roundRect(logoX + 5, logoY + 5, logoW - 10, logoH - 10, 14);
       ctx.stroke();
 
-      // Emblem icon on the right side of the logo box
       const iconCx = logoX + logoW - 42;
       const iconCy = logoY + logoH / 2;
       ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
@@ -199,7 +197,6 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Dome & finial inside emblem
       ctx.beginPath();
       ctx.arc(iconCx, iconCy + 8, 15, Math.PI, 0);
       ctx.closePath();
@@ -250,14 +247,14 @@
       ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", width / 2, mainTitleY + 46);
       ctx.restore();
 
-      // 5. Top-left Tracking Code Stamp
+      // 5. Top-left Tracking Code Stamp (کد رهگیری سامانه شناسایی جلسات)
       ctx.save();
-      const stampW = 245;
-      const stampH = 74;
-      const stampCx = 92 + stampW / 2;
-      const stampCy = 92 + stampH / 2;
+      const stampW = 280;
+      const stampH = 82;
+      const stampCx = 88 + stampW / 2;
+      const stampCy = 88 + stampH / 2;
       ctx.translate(stampCx, stampCy);
-      ctx.rotate((-5 * Math.PI) / 180);
+      ctx.rotate((-4 * Math.PI) / 180);
 
       ctx.fillStyle = "#fffdf7";
       ctx.beginPath();
@@ -275,17 +272,17 @@
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#92400e";
-      ctx.font = "800 14px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("کد رهگیری:", 0, -8);
+      ctx.font = fitText("کد رهگیری سامانه شناسایی جلسات:", stampW - 22, 13, "800");
+      ctx.fillText("کد رهگیری سامانه شناسایی جلسات:", 0, -10);
 
       ctx.fillStyle = "#0f172a";
       ctx.font = fitText(toFa(rec.trackingCode || "-"), stampW - 24, 19, "900");
-      ctx.fillText(toFa(rec.trackingCode || "-"), 0, 18);
+      ctx.fillText(toFa(rec.trackingCode || "-"), 0, 19);
       ctx.restore();
 
-      // 6. Central Session Name Banner
+      // 6. Central Session Name Banner (اسم جلسه)
       const titleCartW = 1140;
-      const titleCartH = 66;
+      const titleCartH = 68;
       const titleCartX = (width - titleCartW) / 2;
       const titleCartY = 232;
 
@@ -306,41 +303,50 @@
       drawRosette(titleCartX + 26, titleCartY + titleCartH / 2, 17, 8.5, "#fbbf24", "#fffbeb", 1.2);
       drawRosette(titleCartX + titleCartW - 26, titleCartY + titleCartH / 2, 17, 8.5, "#fbbf24", "#fffbeb", 1.2);
 
-      const sessionTitleStr = toFa(`جلسه قرآنی: ${rec.sessionName || "بدون عنوان"}`);
+      const sessionTitleStr = toFa(`اسم جلسه: ${rec.sessionName || "بدون عنوان"}`);
       ctx.textAlign = "center";
       ctx.fillStyle = "#fde68a";
       ctx.font = fitText(sessionTitleStr, titleCartW - 110, 27, "900");
-      ctx.fillText(sessionTitleStr, width / 2, titleCartY + 42);
+      ctx.fillText(sessionTitleStr, width / 2, titleCartY + 43);
       ctx.restore();
 
-      // 7. Six Information Boxes (3 rows x 2 columns in RTL order)
-      const neighborhoodLabel = (rec.neighborhood || "").trim() || (rec.cityOrVillage || "").trim() || "-";
-      const populationLabel = `${toFa(rec.avgAttendeesCount || 0)} نفر (ثابت: ${toFa(rec.fixedMembersCount || 0)})`;
-      const timingLabel = `${rec.activityStatus || "-"}${rec.usualTimeRange ? " • ساعت " + toFa(rec.usualTimeRange) : ""}`;
-      const hostLabel = `${rec.hostFullName || "-"}${rec.hostPhone ? " (" + toFa(rec.hostPhone) + ")" : ""}`;
+      // 7. Requested Items Grid
+      const hostLabel = rec.hostFullName || "-";
+      const totalPop = Number(rec.avgAttendeesCount || 0) || Number(rec.fixedMembersCount || 0);
+      const populationLabel = `${toFa(totalPop)} نفر`;
+      const countyLabel = rec.county || "-";
 
-      const boxes = [
+      const cityVal = (rec.cityOrVillage || "").trim();
+      const neighVal = (rec.neighborhood || "").trim();
+      let neighborhoodVillageLabel = "-";
+      if (cityVal && neighVal && cityVal !== neighVal) {
+        neighborhoodVillageLabel = `${cityVal} (${neighVal})`;
+      } else {
+        neighborhoodVillageLabel = neighVal || cityVal || "-";
+      }
+
+      const daysArr = Array.isArray(rec.meetingDays) ? rec.meetingDays.filter(Boolean) : [];
+      const daysStr = daysArr.length > 0 ? daysArr.join("، ") : (rec.activityStatus || "");
+      const timeStr = (rec.usualTimeRange || "").trim() ? `ساعت ${toFa(rec.usualTimeRange)}` : "";
+      let scheduleLabel = "-";
+      if (daysStr && timeStr) {
+        scheduleLabel = `${daysStr} • ${timeStr}`;
+      } else {
+        scheduleLabel = daysStr || timeStr || "-";
+      }
+
+      const topRowBoxes = [
         { label: "مسئول جلسه", value: hostLabel },
-        { label: "محله / محدوده", value: neighborhoodLabel },
-        { label: "شهرستان", value: rec.county || "-" },
-        { label: "رابط قرآنی", value: rec.liaisonFullName || "-" },
-        { label: "وضعیت و زمان برگزاری", value: timingLabel },
-        { label: "جمعیت جلسه", value: populationLabel }
+        { label: "جمعیت جلسه", value: populationLabel },
+        { label: "شهرستان", value: countyLabel }
       ];
 
-      const gridLeft = 110;
-      const gridTop = 326;
-      const colGap = 36;
-      const rowGap = 24;
-      const boxW = (width - gridLeft * 2 - colGap) / 2;
-      const boxH = 116;
+      const bottomRowBoxes = [
+        { label: "محله / روستا", value: neighborhoodVillageLabel },
+        { label: "زمان برگزاری جلسه (روز و ساعت)", value: scheduleLabel }
+      ];
 
-      boxes.forEach((item, idx) => {
-        const isRightCol = idx % 2 === 0;
-        const row = Math.floor(idx / 2);
-        const x = isRightCol ? gridLeft + boxW + colGap : gridLeft;
-        const y = gridTop + row * (boxH + rowGap);
-
+      function drawInfoCard(x, y, boxW, boxH, label, value) {
         ctx.save();
         ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
         ctx.beginPath();
@@ -379,14 +385,38 @@
 
         ctx.textAlign = "center";
         ctx.fillStyle = "#92400e";
-        ctx.font = fitText(toFa(item.label), boxW - 36, 17, "800");
-        ctx.fillText(toFa(item.label), x + boxW / 2, y + 42);
+        ctx.font = fitText(toFa(label), boxW - 36, 18, "800");
+        ctx.fillText(toFa(label), x + boxW / 2, y + 52);
 
-        const valStr = toFa(item.value);
+        const valStr = toFa(value);
         ctx.fillStyle = "#0f172a";
-        ctx.font = fitText(valStr, boxW - 34, 22, "900");
-        ctx.fillText(valStr, x + boxW / 2, y + 84);
+        ctx.font = fitText(valStr, boxW - 34, 24, "900");
+        ctx.fillText(valStr, x + boxW / 2, y + 105);
         ctx.restore();
+      }
+
+      const gridLeft = 110;
+      const gridWidth = width - gridLeft * 2;
+      const colGap = 32;
+      const rowGap = 34;
+      const cardH = 152;
+
+      // Row 1: 3 cards in RTL order (rightmost = index 0)
+      const topCardW = (gridWidth - colGap * 2) / 3;
+      const row1Y = 342;
+      topRowBoxes.forEach((item, idx) => {
+        const rtlCol = 2 - idx;
+        const x = gridLeft + rtlCol * (topCardW + colGap);
+        drawInfoCard(x, row1Y, topCardW, cardH, item.label, item.value);
+      });
+
+      // Row 2: 2 cards in RTL order (rightmost = index 0)
+      const botCardW = (gridWidth - colGap) / 2;
+      const row2Y = row1Y + cardH + rowGap;
+      bottomRowBoxes.forEach((item, idx) => {
+        const rtlCol = 1 - idx;
+        const x = gridLeft + rtlCol * (botCardW + colGap);
+        drawInfoCard(x, row2Y, botCardW, cardH, item.label, item.value);
       });
 
       const link = document.createElement("a");
