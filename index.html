@@ -253,7 +253,7 @@
           <div class="mb-5">
             <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">اطلاعات رابط قرآنی</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-              شماره همراه را وارد کنید تا در صورت وجود در فهرست رابط‌ها، نام و شهرستان به‌صورت خودکار تکمیل شود.
+              شماره همراه را وارد کنید تا در صورت وجود در فهرست رابطین، نام و شهرستان به‌صورت خودکار تکمیل شود.
             </p>
           </div>
 
@@ -337,6 +337,47 @@
                   <option value="گمیشان">گمیشان</option>
                 </select>
               </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-razavi-emerald">
+                    اطلاعات جانشین رابطین <span class="text-slate-500 font-normal text-xs">(در صورت وجود)</span>
+                  </h3>
+                  <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                    اگر رابطین دارای جانشین هستند، نام و شماره همراه جانشین را ثبت کنید.
+                  </p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="deputyLiaisonName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                    نام و نام خانوادگی جانشین رابط
+                  </label>
+                  <input
+                    type="text"
+                    id="deputyLiaisonName"
+                    placeholder="نام و نام خانوادگی جانشین رابط (اختیاری)"
+                    class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label for="deputyLiaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                    شماره همراه جانشین رابط
+                  </label>
+                  <input
+                    type="tel"
+                    id="deputyLiaisonPhone"
+                    dir="ltr"
+                    inputmode="tel"
+                    maxlength="13"
+                    placeholder="09123456789"
+                    class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-sm font-bold text-slate-800"
+                  />
+                </div>
+              </div>
+            </div>
+
             </div>
           </div>
         </div>
@@ -976,23 +1017,27 @@
           </div>
         </div>
 
-        <!-- کارت‌های شاخص کلیدی (همیشه قابل مشاهده و جمع‌وجور) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- کارت‌های شاخص کلیدی -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <div class="text-xs font-bold text-emerald-800">کل جلسات ثبت‌شده</div>
+            <div class="text-xs font-bold text-emerald-800 leading-snug">جلسات ثبت شده</div>
             <div id="kpiTotalSessions" class="text-xl sm:text-2xl font-black text-emerald-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-sky-50 border border-sky-200">
-            <div class="text-xs font-bold text-sky-800">جلسات ثبت‌شده (فعال)</div>
-            <div id="kpiActiveSessions" class="text-xl sm:text-2xl font-black text-sky-950 mt-1">۰</div>
+            <div class="text-xs font-bold text-sky-800 leading-snug">رابطین</div>
+            <div id="kpiLiaisonsCount" class="text-xl sm:text-2xl font-black text-sky-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200">
-            <div class="text-xs font-bold text-amber-800">مجموع حاضران میانگین</div>
-            <div id="kpiTotalAttendees" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
+            <div class="text-xs font-bold text-amber-800 leading-snug">مسئولین جلسات</div>
+            <div id="kpiHostsCount" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <div class="text-xs font-bold text-purple-800">استعدادهای شناسایی‌شده</div>
-            <div id="kpiTotalTalents" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
+            <div class="text-xs font-bold text-purple-800 leading-snug">فعالین قرآنی و فرهنگی(جانشین رابطین، قاریان، روحانیون، حافظان، استعدادها و...)</div>
+            <div id="kpiCulturalActivistsCount" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
+          </div>
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-teal-50 border border-teal-200">
+            <div class="text-xs font-bold text-teal-800 leading-snug">شهرستان ها</div>
+            <div id="kpiCountiesCount" class="text-xl sm:text-2xl font-black text-teal-950 mt-1">۰</div>
           </div>
         </div>
 
@@ -1091,7 +1136,7 @@
                       class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-indigo-950 outline-none focus:border-indigo-600"
                     >
                       <option value="همه">همه مخاطبین</option>
-                      <option value="رابط قرآنی">رابط‌ها</option>
+                      <option value="رابط قرآنی">رابطین</option>
                       <option value="مسئول جلسه">مسئولین جلسه</option>
                       <option value="مربی و روحانی">مربیان و روحانیون</option>
                       <option value="استعداد">استعدادها</option>
@@ -1281,7 +1326,7 @@
                       class="h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-indigo-600"
                     >
                       <option value="همه">همه مخاطبین</option>
-                      <option value="رابط قرآنی">رابط‌ها</option>
+                      <option value="رابط قرآنی">رابطین</option>
                       <option value="مسئول جلسه">مسئولین جلسه</option>
                       <option value="مربی و روحانی">مربیان و روحانیون</option>
                       <option value="استعداد">استعدادها</option>
@@ -1555,7 +1600,7 @@
           </div>
         </div>
 
-        <!-- ۵. بخش بازشونده: مدیریت فهرست رابط‌های قرآنی -->
+        <!-- ۵. بخش بازشونده: مدیریت فهرست رابطینی قرآنی -->
         <div class="admin-collapsible rounded-2xl bg-emerald-50/50 border border-emerald-200 overflow-hidden">
           <button
             type="button"
@@ -1566,7 +1611,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white text-xs font-black flex items-center justify-center shrink-0">۵</span>
               <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-razavi-emerald truncate">رابط‌ها</h3>
+                <h3 class="text-xs sm:text-base font-extrabold text-razavi-emerald truncate">رابطین</h3>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1584,7 +1629,7 @@
                 onclick="exportLiaisonsToExcel()"
                 class="h-9 px-3 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition"
               >
-                اکسل رابط‌ها
+                اکسل رابطین
               </button>
             </div>
 
@@ -1700,6 +1745,56 @@
         </div>
             </div>
     </section>
+  </div>
+
+  
+  <!-- فرم افزودن مخاطب جدید (گروه‌های آماده + ساخت گروه جدید بدون پاپ‌آپ) -->
+  <div id="addContactFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-indigo-200 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h3 class="text-base font-black text-indigo-950">فرم افزودن مخاطب جدید</h3>
+        <button type="button" onclick="closeAddContactForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="newContactNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی <span class="text-red-500">*</span></label>
+          <input type="text" id="newContactNameInput" placeholder="نام مخاطب" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-indigo-600" />
+        </div>
+
+        <div>
+          <label for="newContactPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس <span class="text-red-500">*</span></label>
+          <input type="tel" id="newContactPhoneInput" dir="ltr" placeholder="09123456789" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-indigo-600 text-left font-bold" />
+        </div>
+
+        <div>
+          <label for="newContactContextInput" class="block text-xs font-bold text-slate-700 mb-1">شهرستان و جلسه</label>
+          <input type="text" id="newContactContextInput" placeholder="مثلاً: گرگان - جلسه نور" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-indigo-600" />
+        </div>
+
+        <div>
+          <label for="newContactGroupSelect" class="block text-xs font-bold text-slate-700 mb-1">گروه مخاطب</label>
+          <select id="newContactGroupSelect" onchange="toggleNewCustomGroupInput()" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-indigo-600 font-bold">
+            <option value="رابطین">رابطین</option>
+            <option value="مسئولین جلسات">مسئولین جلسات</option>
+            <option value="فعالین قرآنی و فرهنگی">فعالین قرآنی و فرهنگی</option>
+            <option value="__NEW_GROUP__">+ ساخت گروه جدید...</option>
+          </select>
+        </div>
+
+        <div id="customGroupCreateBox" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+          <label for="newCustomGroupNameInput" class="block text-xs font-bold text-indigo-950 mb-1">نام گروه جدید</label>
+          <input type="text" id="newCustomGroupNameInput" placeholder="عنوان گروه دلخواه را بنویسید" class="w-full h-10 px-3 rounded-xl border border-indigo-300 bg-white outline-none focus:border-indigo-600" />
+        </div>
+
+        <p id="addContactFormError" class="hidden text-xs font-bold text-red-600"></p>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeAddContactForm()" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
+        <button type="button" onclick="submitAddContactForm()" class="h-10 px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">ذخیره مخاطب</button>
+      </div>
+    </div>
   </div>
 
   <!-- مودال جزئیات کامل پرونده -->
@@ -1827,8 +1922,16 @@
         if (r.liaisonFullName || r.liaisonPhone) {
           pushContact({
             name: r.liaisonFullName,
-            role: "رابط قرآنی",
+            role: "رابطین",
             phone: r.liaisonPhone,
+            context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
+          });
+        }
+        if (r.deputyLiaisonName || r.deputyLiaisonPhone) {
+          pushContact({
+            name: r.deputyLiaisonName,
+            role: "جانشین رابطین",
+            phone: r.deputyLiaisonPhone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
         }
@@ -1873,7 +1976,16 @@
         role: item.role || item.category || "مخاطب"
       }));
       const combined = [...customItems, ...buildUnifiedContactsList()];
-      const all = applyOverridesAndFiltersToContacts(combined).filter((c) => c.phone);
+      const filteredRaw = applyOverridesAndFiltersToContacts(combined).filter((c) => c.phone);
+      const dedupByPhone = [];
+      const seenPhones = new Set();
+      for (const item of filteredRaw) {
+        const pKey = normalizePhone(item.phone);
+        if (!pKey || seenPhones.has(pKey)) continue;
+        seenPhones.add(pKey);
+        dedupByPhone.push({ ...item, phone: pKey });
+      }
+      const all = dedupByPhone;
       if (!category || category === "همه") return all;
       return all.filter((c) => c.category === category);
     }
@@ -2151,46 +2263,141 @@
       localStorage.setItem(STORAGE_KEY_CUSTOM_CONTACTS, JSON.stringify(arr));
     }
 
-    function addDirectoryContact() {
-      const nameRaw = prompt("نام مخاطب:");
-      if (nameRaw === null) return;
-      const name = nameRaw.trim();
+const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
+
+    function getCustomGroups() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_GROUPS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomGroups(arr) {
+      const unique = Array.from(new Set((arr || []).map((g) => String(g || "").trim()).filter(Boolean)));
+      localStorage.setItem(STORAGE_KEY_CUSTOM_GROUPS, JSON.stringify(unique));
+    }
+
+    function getAllAvailableGroups() {
+      const baseGroups = ["رابطین", "مسئولین جلسات", "فعالین قرآنی و فرهنگی"];
+      const customGroups = getCustomGroups();
+      const fromContacts = getCustomContacts().map((c) => c.category || c.role).filter(Boolean);
+      return Array.from(new Set([...baseGroups, ...customGroups, ...fromContacts]));
+    }
+
+    function populateGroupSelects() {
+      const groups = getAllAvailableGroups();
+      const dirSelect = document.getElementById("directoryCategorySelect");
+      const callSelect = document.getElementById("callCategoryFilterSelect");
+      const formSelect = document.getElementById("newContactGroupSelect");
+
+      const optsHtml = `<option value="همه">همه مخاطبین</option>` + groups.map((g) => `<option value="${g}">${g}</option>`).join("");
+      if (dirSelect) {
+        const prev = activeCallCategory || "همه";
+        dirSelect.innerHTML = optsHtml;
+        dirSelect.value = Array.from(dirSelect.options).some((o) => o.value === prev) ? prev : "همه";
+      }
+      if (callSelect) {
+        const prev = activeCallCategory || "همه";
+        callSelect.innerHTML = optsHtml;
+        callSelect.value = Array.from(callSelect.options).some((o) => o.value === prev) ? prev : "همه";
+      }
+      if (formSelect) {
+        const defaultGrp = (activeCallCategory && activeCallCategory !== "همه") ? activeCallCategory : "رابطین";
+        formSelect.innerHTML =
+          groups.map((g) => `<option value="${g}">${g}</option>`).join("") +
+          `<option value="__NEW_GROUP__">+ ساخت گروه جدید...</option>`;
+        formSelect.value = Array.from(formSelect.options).some((o) => o.value === defaultGrp) ? defaultGrp : "رابطین";
+      }
+    }
+
+    function toggleNewCustomGroupInput() {
+      const sel = document.getElementById("newContactGroupSelect");
+      const box = document.getElementById("customGroupCreateBox");
+      if (!sel || !box) return;
+      box.classList.toggle("hidden", sel.value !== "__NEW_GROUP__");
+    }
+
+    function openAddContactForm() {
+      populateGroupSelects();
+      const nameInp = document.getElementById("newContactNameInput");
+      const phoneInp = document.getElementById("newContactPhoneInput");
+      const ctxInp = document.getElementById("newContactContextInput");
+      const errEl = document.getElementById("addContactFormError");
+      const customInp = document.getElementById("newCustomGroupNameInput");
+      if (nameInp) nameInp.value = "";
+      if (phoneInp) phoneInp.value = "";
+      if (ctxInp) ctxInp.value = activeCallCategory && activeCallCategory !== "همه" ? activeCallCategory : "استان گلستان";
+      if (customInp) customInp.value = "";
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+      toggleNewCustomGroupInput();
+      document.getElementById("addContactFormModal")?.classList.remove("hidden");
+    }
+
+    function closeAddContactForm() {
+      document.getElementById("addContactFormModal")?.classList.add("hidden");
+    }
+
+    function submitAddContactForm() {
+      const name = (document.getElementById("newContactNameInput")?.value || "").trim();
+      const phone = normalizePhone(document.getElementById("newContactPhoneInput")?.value || "");
+      const context = (document.getElementById("newContactContextInput")?.value || "").trim() || "استان گلستان";
+      const groupSel = document.getElementById("newContactGroupSelect")?.value || "رابطین";
+      const customGroupName = (document.getElementById("newCustomGroupNameInput")?.value || "").trim();
+      const errEl = document.getElementById("addContactFormError");
+
+      const showFormErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        }
+      };
+
       if (!name) {
-        alert("لطفاً نام مخاطب را وارد کنید.");
+        showFormErr("لطفاً نام و نام خانوادگی مخاطب را وارد کنید.");
+        return;
+      }
+      if (!phone || phone.length < 10) {
+        showFormErr("لطفاً شماره تماس معتبر وارد کنید.");
         return;
       }
 
-      const phoneRaw = prompt("شماره تماس:");
-      if (phoneRaw === null) return;
-      const phone = normalizePhone(phoneRaw);
-      if (!phone) {
-        alert("لطفاً شماره تماس معتبر وارد کنید.");
-        return;
+      let finalGroup = groupSel;
+      if (groupSel === "__NEW_GROUP__") {
+        if (!customGroupName) {
+          showFormErr("لطفاً نام گروه جدید را وارد کنید.");
+          return;
+        }
+        finalGroup = customGroupName;
+        const groups = getCustomGroups();
+        groups.push(finalGroup);
+        saveCustomGroups(groups);
       }
 
-      const contextRaw = prompt("شهرستان و جلسه:", activeCallCategory !== "همه" ? activeCallCategory : "استان گلستان");
-      if (contextRaw === null) return;
-      const context = contextRaw.trim() || "استان گلستان";
-
-      const defaultCat = (activeCallCategory && activeCallCategory !== "همه") ? activeCallCategory : "رابط قرآنی";
-      const catInput = prompt("دسته (رابط قرآنی / مسئول جلسه / مربی و روحانی / استعداد):", defaultCat);
-      if (catInput === null) return;
-      const category = catInput.trim() || defaultCat;
-
-      const customList = getCustomContacts();
-      customList.unshift({
+      // Deduplicate by normalized phone
+      const existingCustom = getCustomContacts().filter((item) => normalizePhone(item.phone) !== phone);
+      existingCustom.unshift({
         id: "CUST_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         name,
-        role: category,
-        category,
+        role: finalGroup,
+        category: finalGroup,
         phone,
         context
       });
-      saveCustomContacts(customList);
+      saveCustomContacts(existingCustom);
 
+      closeAddContactForm();
+      populateGroupSelects();
       renderCategorizedDirectoryList();
       syncContactSelectWithSequence();
     }
+
+    function addDirectoryContact() { openAddContactForm(); }
 
     function renderCategorizedDirectoryList() {
       const container = document.getElementById("categorizedContactsList");
@@ -2298,13 +2505,14 @@
         }
         const doneCount = totalContacts - firstPassPending.length;
         banner.innerHTML = `[${categoryLabel}] دور اول سیر تماس (${toPersianDigits(doneCount)} از ${toPersianDigits(totalContacts)} انجام شده) — نوبت فعلی: <span class="text-indigo-800">${current.name} (${current.role}) — <span dir="ltr">${current.phone}</span></span>`;
+        preview.className = "space-y-1.5 text-xs";
         preview.innerHTML = firstPassPending.slice(0, 6).map((c, idx) => `
           <a
             href="${buildTelHref(c.phone)}"
-            class="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 ${c.id === current.id ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-600"}"
+            class="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${c.id === current.id ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-700"}"
           >
-            <span>${toPersianDigits(idx + 1)}. ${c.name}</span>
-            <span dir="ltr" class="font-mono">(${c.phone})</span>
+            <span>${toPersianDigits(idx + 1)}. ${c.name} <span class="text-[11px] text-slate-500">(${c.role})</span></span>
+            <span dir="ltr" class="font-mono font-bold">${c.phone}</span>
           </a>
         `).join("");
       } else {
@@ -2312,13 +2520,14 @@
           ? `[${categoryLabel}] دور اول به پایان رسید! اکنون در <span class="text-amber-700">اولویت پیگیری مجدد</span> (${toPersianDigits(followUpLogs.length)} تماس)`
           : `[${categoryLabel}] دور اول به پایان رسید و موردی در صف پیگیری مجدد باقی نمانده است.`;
 
+        preview.className = "space-y-1.5 text-xs";
         preview.innerHTML = followUpLogs.slice(0, 6).map((item, idx) => `
           <a
             href="${buildTelHref(item.phone)}"
-            class="px-2.5 py-1 rounded-lg border bg-amber-50 border-amber-300 text-amber-950 font-bold inline-flex items-center gap-1"
+            class="w-full px-3 py-2 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 font-bold flex items-center justify-between gap-2"
           >
             <span>اولویت ${toPersianDigits(idx + 1)}: ${item.targetName}</span>
-            <span dir="ltr" class="font-mono">(${item.phone})</span>
+            <span dir="ltr" class="font-mono font-bold">${item.phone}</span>
           </a>
         `).join("");
       }
@@ -2643,7 +2852,11 @@
         str = str.split(persianDigits[i]).join(String(i));
         str = str.split(arabicDigits[i]).join(String(i));
       }
-      return str.replace(/\D/g, "");
+      let digits = str.replace(/\D/g, "");
+      if (digits.startsWith("0098")) digits = "0" + digits.slice(4);
+      else if (digits.startsWith("98") && digits.length >= 12) digits = "0" + digits.slice(2);
+      else if (digits.length === 10 && digits.startsWith("9")) digits = "0" + digits;
+      return digits;
     }
 
     function toPersianDigits(val) {
@@ -2756,6 +2969,7 @@
     function renderStepperBar() {
       const row = document.getElementById("stepperButtonsRow");
       if (!row) return;
+      row.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100";
       row.innerHTML = "";
 
       WIZARD_STEPS.forEach((item) => {
@@ -2766,17 +2980,29 @@
         const isActive = item.step === currentStep;
         const isDone = item.step < currentStep;
 
-        let cls = "flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[11px] font-bold transition min-h-[48px] ";
+        let cls = "w-full flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl border text-xs font-bold transition min-h-[46px] text-right ";
         if (isActive) {
           cls += "bg-razavi-emerald text-white border-razavi-emerald shadow-md";
         } else if (isDone) {
           cls += "bg-emerald-50 text-razavi-emerald border-emerald-300 hover:bg-emerald-100";
         } else {
-          cls += "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100";
+          cls += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
         }
 
+        const badgeCls = isActive
+          ? "w-6 h-6 rounded-lg bg-white/20 text-white flex items-center justify-center text-xs font-black shrink-0"
+          : (isDone
+            ? "w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0"
+            : "w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-black shrink-0");
+
         btn.className = cls;
-        btn.innerHTML = `<span>${toPersianDigits(item.step)}</span><span class="truncate max-w-full mt-0.5">${item.shortTitle}</span>`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="${badgeCls}">${toPersianDigits(item.step)}</span>
+            <span class="truncate">${item.title}</span>
+          </span>
+          <span class="text-[11px] opacity-80 shrink-0">${isActive ? "جاری" : (isDone ? "✓" : "")}</span>
+        `;
         row.appendChild(btn);
       });
     }
@@ -3010,7 +3236,7 @@
             if (data && data.status === "found" && data.liaison) {
               applyFoundLiaison(data.liaison);
             } else {
-              setLookupBadge("info", "این شماره هنوز در لیست رابط‌ها ثبت نشده است؛ نام و شهرستان را وارد کنید.");
+              setLookupBadge("info", "این شماره هنوز در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
             }
           } catch (err) {
             setLookupBadge("", "");
@@ -3614,10 +3840,53 @@
       const totalAttendees = allRecords.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
       const totalTalents = allRecords.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
 
+      const uniqueLiaisons = new Set();
+      getSavedLiaisons().forEach((l) => {
+        const key = normalizePhone(l.phone) || (l.fullName || "").trim();
+        if (key) uniqueLiaisons.add(key);
+      });
+      allRecords.forEach((r) => {
+        const key = normalizePhone(r.liaisonPhone) || (r.liaisonFullName || "").trim();
+        if (key) uniqueLiaisons.add(key);
+      });
+
+      const uniqueHosts = new Set();
+      allRecords.forEach((r) => {
+        const key = normalizePhone(r.hostPhone) || (r.hostFullName || "").trim();
+        if (key) uniqueHosts.add(key);
+      });
+
+      const uniqueActivists = new Set();
+      allRecords.forEach((r) => {
+        if (r.deputyLiaisonName || r.deputyLiaisonPhone) {
+          uniqueActivists.add("dep|" + (normalizePhone(r.deputyLiaisonPhone) || r.deputyLiaisonName.trim()));
+        }
+        (r.staff || []).forEach((s) => {
+          const k = "staff|" + (normalizePhone(s.phone) || (s.name || "").trim());
+          if ((s.name || "").trim() || normalizePhone(s.phone)) uniqueActivists.add(k);
+        });
+        (r.talents || []).forEach((t) => {
+          const k = "tal|" + (normalizePhone(t.phone) || (t.name || "").trim());
+          if ((t.name || "").trim() || normalizePhone(t.phone)) uniqueActivists.add(k);
+        });
+      });
+
+      const uniqueCounties = new Set();
+      allRecords.forEach((r) => {
+        const c = (r.county || "").trim();
+        if (c) uniqueCounties.add(c);
+      });
+
       document.getElementById("kpiTotalSessions").textContent = toPersianDigits(totalSessions);
-      document.getElementById("kpiActiveSessions").textContent = toPersianDigits(activeSessionsCount);
-      document.getElementById("kpiTotalAttendees").textContent = toPersianDigits(totalAttendees);
-      document.getElementById("kpiTotalTalents").textContent = toPersianDigits(totalTalents);
+      const elL = document.getElementById("kpiLiaisonsCount");
+      const elH = document.getElementById("kpiHostsCount");
+      const elA = document.getElementById("kpiCulturalActivistsCount");
+      const elC = document.getElementById("kpiCountiesCount");
+      if (elL) elL.textContent = toPersianDigits(uniqueLiaisons.size);
+      if (elH) elH.textContent = toPersianDigits(uniqueHosts.size);
+      if (elA) elA.textContent = toPersianDigits(uniqueActivists.size);
+      if (elC) elC.textContent = toPersianDigits(uniqueCounties.size);
+      populateGroupSelects();
 
       renderLiaisonsList();
       syncContactSelectWithSequence();
