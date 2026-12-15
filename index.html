@@ -4702,6 +4702,8 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         liaisonPhone,
         liaisonFullName,
         county,
+        deputyLiaisonName: document.getElementById("deputyLiaisonName")?.value.trim() || "",
+        deputyLiaisonPhone: normalizePhone(document.getElementById("deputyLiaisonPhone")?.value || ""),
         sessionName: document.getElementById("sessionName").value.trim(),
         hostFullName: document.getElementById("hostFullName").value.trim(),
         hostPhone: normalizePhone(document.getElementById("hostPhone").value),
@@ -4755,17 +4757,25 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       syncBadge.textContent = "در حال همگام‌سازی با سامانه مرکزی...";
 
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "saveSession",
             record
           })
         });
-        syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
-        syncBadge.textContent = "ثبت محلی و ارسال به سرور مرکزی انجام شد";
+        let parsedResp = null;
+        try {
+          parsedResp = await res.json();
+        } catch (e) {}
+        if (parsedResp && parsedResp.status === "error") {
+          syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
+          syncBadge.textContent = "در حافظه دستگاه ثبت شد (خطای سرور: " + (parsedResp.message || "بررسی دسترسی") + ")";
+        } else {
+          syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          syncBadge.textContent = "ثبت محلی و ارسال به سرور مرکزی انجام شد";
+        }
       } catch (err) {
         syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
         syncBadge.textContent = "در حافظه دستگاه ثبت شد (ارسال ابری در صورت قطع اینترنت با تأخیر انجام می‌شود)";
