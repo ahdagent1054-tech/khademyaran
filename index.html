@@ -936,7 +936,7 @@
         <div class="space-y-1.5">
           <h2 class="text-lg sm:text-xl font-black text-slate-800 leading-snug">ورود به پنل مدیریت و گزارش‌گیری</h2>
           <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            این بخش به‌صورت مستقل طراحی شده است. رمز عبور مدیر دبیرخانه را وارد کنید.
+            رمز عبور مدیر دبیرخانه را وارد کنید.
           </p>
         </div>
         <div class="space-y-3 text-right">
@@ -1069,8 +1069,7 @@
             onclick="switchAdminMainTab('calls')"
             class="admin-main-tab flex-1 min-w-[130px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
           >
-            <span>مخاطبین و تماس</span>
-            <span id="callLogsTotalBadge" class="px-2 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-black">۰</span>
+            <span>تماس</span>
           </button>
           <button
             type="button"
@@ -1080,7 +1079,6 @@
             class="admin-main-tab flex-1 min-w-[120px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
           >
             <span>گزارش‌ها</span>
-            <span id="filteredCountBadge" class="px-2 py-0.5 rounded-full bg-razavi-emerald text-white text-[10px] font-black">۰</span>
           </button>
           <button
             type="button"
@@ -1367,7 +1365,7 @@
                 </div>
 
                 <div>
-                  <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس (غیرقابل ویرایش)</label>
+                  <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس</label>
                   <input
                     type="tel"
                     id="callPhoneDisplay"
@@ -1984,8 +1982,9 @@
         }
       });
 
+      const deletedLiaisonSet = new Set(getDeletedLiaisonPhones());
       records.forEach((r) => {
-        if (r.liaisonFullName || r.liaisonPhone) {
+        if ((r.liaisonFullName || r.liaisonPhone) && !deletedLiaisonSet.has(normalizePhone(r.liaisonPhone))) {
           pushContact({
             name: r.liaisonFullName,
             role: "رابطین",
@@ -2968,10 +2967,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     function renderCallLogsAndQueues() {
       const logs = getCallLogs();
-      const totalBadge = document.getElementById("callLogsTotalBadge");
-      if (totalBadge) {
-        totalBadge.textContent = `${toPersianDigits(logs.length)} تماس`;
-      }
+
 
       const activeLogs = logs.filter((l) => !l.resolved);
 
@@ -3151,7 +3147,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       try {
         const raw = localStorage.getItem(STORAGE_KEY_LIAISONS);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        const deletedSet = new Set(getDeletedLiaisonPhones());
+        return parsed.filter((item) => !deletedSet.has(normalizePhone(item?.phone)));
       } catch (e) {
         return [];
       }
@@ -3168,6 +3166,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const dName = String(deputyName || "").trim();
       const dPhone = normalizePhone(deputyPhone);
       if (!p || !n) return;
+      unmarkLiaisonDeleted(p);
 
       const list = getSavedLiaisons();
       const idx = list.findIndex((item) => normalizePhone(item.phone) === p);
@@ -3892,7 +3891,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             saveRecordsToLocal(data.records);
           }
           if (Array.isArray(data.liaisons)) {
-            saveLiaisonsToLocal(data.liaisons);
+            const deletedSet = new Set(getDeletedLiaisonPhones());
+            const cleanServerLiaisons = data.liaisons.filter((item) => !deletedSet.has(normalizePhone(item?.phone)));
+            saveLiaisonsToLocal(cleanServerLiaisons);
           }
           renderAdminDashboard();
           infoEl.textContent = `همگام‌سازی انجام شد (${new Date().toLocaleTimeString("fa-IR")})`;
@@ -4073,7 +4074,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
     function applyAnalyticsAndFilter() {
       const filtered = getFilteredRecords();
 
-      document.getElementById("filteredCountBadge").textContent = `${toPersianDigits(filtered.length)} مورد`;
+
 
       const fAttendees = filtered.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
       const fFixed = filtered.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
@@ -4286,13 +4287,55 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       } catch (e) {}
     }
 
+    const STORAGE_KEY_DELETED_LIAISONS = "golestan_quran_deleted_liaisons_v1";
+
+    function getDeletedLiaisonPhones() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DELETED_LIAISONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(normalizePhone).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedLiaisonPhones(arr) {
+      const unique = Array.from(new Set((arr || []).map(normalizePhone).filter(Boolean)));
+      localStorage.setItem(STORAGE_KEY_DELETED_LIAISONS, JSON.stringify(unique));
+    }
+
+    function markLiaisonDeleted(phone) {
+      const clean = normalizePhone(phone);
+      if (!clean) return;
+      const del = getDeletedLiaisonPhones();
+      if (!del.includes(clean)) {
+        del.push(clean);
+        saveDeletedLiaisonPhones(del);
+      }
+    }
+
+    function unmarkLiaisonDeleted(phone) {
+      const clean = normalizePhone(phone);
+      if (!clean) return;
+      const del = getDeletedLiaisonPhones().filter((p) => p !== clean);
+      saveDeletedLiaisonPhones(del);
+    }
+
     async function deleteLiaisonFromAdmin(phone) {
       const clean = normalizePhone(phone);
       if (!confirm("آیا از حذف این رابط از فهرست اطمینان دارید؟")) return;
 
+      markLiaisonDeleted(clean);
       const updated = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== clean);
       saveLiaisonsToLocal(updated);
+
+      // Also remove matching liaison contact overrides/entries so it disappears cleanly
+      const updatedCustom = getCustomContacts().filter((c) => !(c.category === "رابطین" && normalizePhone(c.phone) === clean));
+      saveCustomContacts(updatedCustom);
+
       renderLiaisonsList();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
 
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
