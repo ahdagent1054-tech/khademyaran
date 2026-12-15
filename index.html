@@ -66,32 +66,42 @@
       if (!cName) return "رابط قرآنی ثبت نشده است";
       const matches = [];
       const seen = new Set();
+      const deletedPhones = new Set(typeof getDeletedLiaisonPhones === "function" ? getDeletedLiaisonPhones() : []);
       try {
         const lList = typeof getSavedLiaisons === "function" ? getSavedLiaisons() : [];
         lList.forEach((l) => {
-          if (String(l?.county || "").trim() === cName && (l?.fullName || l?.phone)) {
-            const key = `${l.fullName || ""}|${l.phone || ""}`;
+          const ph = typeof normalizePhone === "function" ? normalizePhone(l?.phone || "") : String(l?.phone || "").trim();
+          if (ph && deletedPhones.has(ph)) return;
+          if (String(l?.county || "").trim() === cName && (l?.fullName || ph)) {
+            const key = `${String(l.fullName || "").trim()}|${ph}`;
             if (!seen.has(key)) {
               seen.add(key);
-              matches.push(`${l.fullName || "بدون نام"}${l.phone ? " (" + l.phone + ")" : ""}`);
+              matches.push(`${String(l.fullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
             }
           }
         });
       } catch (e) {}
-      try {
-        const rList = typeof getSavedRecords === "function" ? getSavedRecords() : [];
-        rList.forEach((r) => {
-          if (String(r?.county || "").trim() === cName && (r?.liaisonFullName || r?.liaisonPhone)) {
-            const key = `${r.liaisonFullName || ""}|${r.liaisonPhone || ""}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              matches.push(`${r.liaisonFullName || "بدون نام"}${r.liaisonPhone ? " (" + r.liaisonPhone + ")" : ""}`);
+      if (matches.length === 0) {
+        try {
+          const rList = typeof getSavedRecords === "function" ? getSavedRecords() : [];
+          rList.forEach((r) => {
+            const ph = typeof normalizePhone === "function" ? normalizePhone(r?.liaisonPhone || "") : String(r?.liaisonPhone || "").trim();
+            if (ph && deletedPhones.has(ph)) return;
+            if (String(r?.county || "").trim() === cName && (r?.liaisonFullName || ph)) {
+              const key = `${String(r.liaisonFullName || "").trim()}|${ph}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                matches.push(`${String(r.liaisonFullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
+              }
             }
-          }
-        });
-      } catch (e) {}
+          });
+        } catch (e) {}
+      }
       if (matches.length === 0 && fallbackRec && (fallbackRec.liaisonFullName || fallbackRec.liaisonPhone)) {
-        matches.push(`${fallbackRec.liaisonFullName || "بدون نام"}${fallbackRec.liaisonPhone ? " (" + fallbackRec.liaisonPhone + ")" : ""}`);
+        const ph = typeof normalizePhone === "function" ? normalizePhone(fallbackRec.liaisonPhone || "") : String(fallbackRec.liaisonPhone || "").trim();
+        if (!ph || !deletedPhones.has(ph)) {
+          matches.push(`${String(fallbackRec.liaisonFullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
+        }
       }
       const fa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
       if (matches.length === 0) return `رابط قرآنی شهرستان ${cName}: ثبت نشده`;
@@ -616,9 +626,25 @@
       }
     }
 
+    #formWizardContainer {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
     #formWizardContainer label {
-      margin-bottom: 0.5rem;
-      line-height: 1.7;
+      display: block;
+      margin-bottom: 0.6rem;
+      padding-right: 0.15rem;
+      line-height: 1.85;
+    }
+    #formWizardContainer label.inline-flex,
+    #formWizardContainer label.option-tile,
+    #formWizardContainer label.skill-pill {
+      display: inline-flex;
+      margin-bottom: 0;
+    }
+    #formWizardContainer label.option-tile {
+      display: flex;
+      margin-bottom: 0;
     }
     #formWizardContainer input[type="text"],
     #formWizardContainer input[type="tel"],
@@ -626,23 +652,29 @@
     #formWizardContainer input[type="time"],
     #formWizardContainer select,
     #formWizardContainer textarea {
-      padding-left: 1.05rem;
-      padding-right: 1.05rem;
-      line-height: 1.7;
+      padding: 0.72rem 1.2rem !important;
+      margin-top: 0.15rem;
+      line-height: 1.85;
+    }
+    #formWizardContainer textarea {
+      padding: 0.85rem 1.25rem !important;
+      min-height: 5.5rem;
     }
     #formWizardContainer .option-tile {
-      padding: 0.85rem 1.15rem;
-      gap: 0.9rem;
-      line-height: 1.7;
+      padding: 0.95rem 1.25rem !important;
+      gap: 0.95rem;
+      line-height: 1.8;
     }
     #formWizardContainer .skill-pill {
-      padding: 0.55rem 0.95rem;
-      gap: 0.55rem;
-      line-height: 1.6;
+      padding: 0.65rem 1.05rem !important;
+      gap: 0.6rem;
+      line-height: 1.7;
     }
     #formWizardContainer .wizard-step > .space-y-4,
-    #formWizardContainer .wizard-step > .space-y-5 {
-      row-gap: 1.25rem;
+    #formWizardContainer .wizard-step > .space-y-5,
+    #formWizardContainer .space-y-4,
+    #formWizardContainer .space-y-5 {
+      row-gap: 1.35rem;
     }
 
   </style>
@@ -5471,7 +5503,19 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       }
     }
 
+    function resetNewLiaisonFormFields() {
+      const chk = document.getElementById("newLiaisonHasDeputyCheck");
+      const box = document.getElementById("newLiaisonDeputyFields");
+      const dName = document.getElementById("newDeputyName");
+      const dPhone = document.getElementById("newDeputyPhone");
+      if (chk) chk.checked = false;
+      if (dName) dName.value = "";
+      if (dPhone) dPhone.value = "";
+      if (box) box.classList.add("hidden");
+    }
+
     function renderLiaisonsList() {
+      resetNewLiaisonFormFields();
       const container = document.getElementById("liaisonsListContainer");
       const badge = document.getElementById("liaisonsCountBadge");
       const liaisons = getSavedLiaisons();
