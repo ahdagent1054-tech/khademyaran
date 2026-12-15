@@ -1032,8 +1032,9 @@
             <div id="kpiHostsCount" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <div class="text-xs font-bold text-purple-800 leading-snug">فعالین قرآنی و فرهنگی(جانشین رابطین، قاریان، روحانیون، حافظان، استعدادها و...)</div>
-            <div id="kpiCulturalActivistsCount" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
+            <div class="text-xs font-bold text-purple-900 leading-snug">جمعیت جلسات</div>
+            <div id="kpiSessionPopulationAvg" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
+            <div id="kpiSessionPopulationBreakdown" class="text-[11px] font-bold text-purple-800 mt-1 leading-snug">ثابت: ۰ | غیرثابت: ۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-teal-50 border border-teal-200">
             <div class="text-xs font-bold text-teal-800 leading-snug">شهرستان ها</div>
@@ -1041,352 +1042,536 @@
           </div>
         </div>
 
-        <!-- ۱. بخش بازشونده: مخاطبین و تماس -->
-        <div class="admin-collapsible rounded-2xl bg-indigo-50/50 border border-indigo-200 overflow-hidden">
+        <!-- نوار سربرگ‌های پنل مدیریت (راست به چپ): رابطین | جلسات | مخاطبین و تماس | گزارش‌ها | تنظیمات -->
+        <div class="rounded-2xl bg-slate-100/90 p-1.5 border border-slate-200 flex flex-wrap items-center gap-1.5" role="tablist" aria-label="بخش‌های مدیریت">
           <button
             type="button"
-            onclick="toggleAdminSection('secCalls')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-indigo-100/40 transition"
+            role="tab"
+            id="adminTabBtn-liaisons"
+            onclick="switchAdminMainTab('liaisons')"
+            class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
           >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-indigo-700 text-white text-xs font-black flex items-center justify-center shrink-0">۱</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-indigo-950 truncate">مخاطبین و تماس</h3>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="callLogsTotalBadge" class="px-2.5 py-1 rounded-full bg-indigo-700 text-white text-[11px] font-extrabold">
-                ۰ تماس
-              </span>
-              <span id="chevron-secCalls" class="text-indigo-800 font-black text-sm transition-transform duration-200">▾</span>
-            </div>
+            <span>رابطین</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            id="adminTabBtn-sessions"
+            onclick="switchAdminMainTab('sessions')"
+            class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+          >
+            <span>جلسات</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="adminTabBtn-calls"
+            onclick="switchAdminMainTab('calls')"
+            class="admin-main-tab flex-1 min-w-[130px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+          >
+            <span>مخاطبین و تماس</span>
+            <span id="callLogsTotalBadge" class="px-2 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-black">۰</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="adminTabBtn-reports"
+            onclick="switchAdminMainTab('reports')"
+            class="admin-main-tab flex-1 min-w-[120px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+          >
+            <span>گزارش‌ها</span>
+            <span id="filteredCountBadge" class="px-2 py-0.5 rounded-full bg-razavi-emerald text-white text-[10px] font-black">۰</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="adminTabBtn-settings"
+            onclick="switchAdminMainTab('settings')"
+            class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+          >
+            <span>تنظیمات</span>
+          </button>
+        </div>
 
-          <div id="body-secCalls" class="hidden p-4 sm:p-5 pt-2 border-t border-indigo-200/70 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  id="callSubTabCallBtn"
-                  onclick="switchCallSubTab('call')"
-                  class="h-10 px-4 rounded-xl bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
-                >
-                  تماس
-                </button>
-                <button
-                  type="button"
-                  id="callSubTabDirectoryBtn"
-                  onclick="switchCallSubTab('directory')"
-                  class="h-10 px-4 rounded-xl bg-white hover:bg-indigo-100 text-slate-700 border border-indigo-200 text-xs sm:text-sm font-extrabold transition"
-                >
-                  مخاطبین
-                </button>
-              </div>
+        <!-- سربرگ ۱: رابطین (افزودن فرمی رابط + جانشین اختیاری + فهرست رابطین و جانشین‌ها) -->
+        <div id="adminMainPanel-liaisons" class="admin-main-panel hidden rounded-2xl bg-emerald-50/40 border border-emerald-200 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-200/80">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-razavi-emerald">مدیریت رابطین قرآنی و جانشین‌ها</h3>
+              <p class="text-xs text-slate-600 mt-0.5">با ثبت رابط، به‌صورت خودکار در لیست مخاطبین گروه «رابطین» قرار می‌گیرد و در صورت داشتن جانشین، در گروه «جانشین» ثبت می‌شود.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="liaisonsCountBadge" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-extrabold">۰ رابط</span>
               <button
                 type="button"
-                onclick="exportCallLogsToExcel()"
-                class="h-9 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition"
+                onclick="exportLiaisonsToExcel()"
+                class="h-9 px-3 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition"
               >
-                اکسل تماس‌ها
+                اکسل رابطین
               </button>
             </div>
+          </div>
 
-            <!-- سربرگ ۱: ثبت تماس، سیر ترتیبی همگام و صف‌های اولویت‌دار -->
-            <div id="callSubTabCallPanel" class="space-y-5">
-              <!-- پنل سیر ترتیبی تماس (همگام با دسته‌بندی و انتخاب مخاطب) -->
-              <div id="sequentialCallFlowBox" class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-extrabold text-indigo-900">سیر تماس</div>
-                    <div id="sequencePhaseBanner" class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">
-                      در حال بارگذاری وضعیت سیر تماس...
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onclick="selectNextInSequence()"
-                      class="h-9 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
-                    >
-                      مخاطب بعدی ←
-                    </button>
-                    <button
-                      type="button"
-                      onclick="resetSequenceCycle()"
-                      class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-                    >
-                      شروع مجدد
-                    </button>
-                  </div>
-                </div>
-                <div id="sequenceQueuePreview" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          <form onsubmit="event.preventDefault(); addLiaisonFromAdmin();" class="p-4 rounded-2xl bg-white border border-emerald-200/90 space-y-4">
+            <div class="text-xs font-black text-emerald-900">فرم ثبت رابط جدید</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="newLiaisonPhone" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه رابط <span class="text-red-500">*</span></label>
+                <input
+                  type="tel"
+                  id="newLiaisonPhone"
+                  dir="ltr"
+                  maxlength="13"
+                  placeholder="0911..."
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-left text-sm font-semibold outline-none focus:border-razavi-emerald"
+                />
               </div>
 
-              <!-- باکس انتخاب مخاطب و شماره تماس (نام و شهرستان غیرقابل ویرایش، همگام با سیر تماس) -->
-              <div class="p-4 rounded-2xl bg-white border border-indigo-200/90 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div>
-                    <label for="callCategoryFilterSelect" class="block text-xs font-bold text-slate-700 mb-1">
-                      دسته
-                    </label>
-                    <select
-                      id="callCategoryFilterSelect"
-                      onchange="onCallCategoryChange()"
-                      class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-indigo-950 outline-none focus:border-indigo-600"
-                    >
-                      <option value="همه">همه مخاطبین</option>
-                      <option value="رابط قرآنی">رابطین</option>
-                      <option value="مسئول جلسه">مسئولین جلسه</option>
-                      <option value="مربی و روحانی">مربیان و روحانیون</option>
-                      <option value="استعداد">استعدادها</option>
-                    </select>
-                  </div>
-
-                  <div class="lg:col-span-2">
-                    <label for="callContactSelect" class="block text-xs font-bold text-slate-700 mb-1">
-                      مخاطب
-                    </label>
-                    <select
-                      id="callContactSelect"
-                      onchange="onCallContactSelectChange()"
-                      class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-600"
-                    >
-                      <option value="">انتخاب مخاطب...</option>
-                    </select>
-                  </div>
-
-                  <div class="flex items-end">
-                    <a
-                      id="directDialActionBtn"
-                      href="tel:"
-                      class="w-full h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2"
-                    >
-                      <span>📞 تماس با مخاطب</span>
-                    </a>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <div>
-                    <label for="callContactName" class="block text-xs font-bold text-slate-700 mb-1">نام</label>
-                    <input
-                      type="text"
-                      id="callContactName"
-                      readonly
-                      aria-readonly="true"
-                      placeholder="با انتخاب مخاطب پر می‌شود"
-                      class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs sm:text-sm font-bold text-slate-700 cursor-not-allowed outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label for="callContactContext" class="block text-xs font-bold text-slate-700 mb-1">شهرستان و جلسه</label>
-                    <input
-                      type="text"
-                      id="callContactContext"
-                      readonly
-                      aria-readonly="true"
-                      placeholder="شهرستان / جلسه"
-                      class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs sm:text-sm text-slate-700 cursor-not-allowed outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس</label>
-                    <div class="flex items-center gap-2">
-                      <input
-                        type="tel"
-                        id="callPhoneDisplay"
-                        dir="ltr"
-                        oninput="updateDirectDialLink()"
-                        placeholder="09123456789"
-                        class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-600"
-                      />
-                      
-                    </div>
-                  </div>
-                </div>
+              <div>
+                <label for="newLiaisonName" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی رابط <span class="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  id="newLiaisonName"
+                  placeholder="نام و نام خانوادگی رابط"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-sm outline-none focus:border-razavi-emerald"
+                />
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label for="callerNameSelect" class="block text-xs font-bold text-slate-700 mb-1">تماس‌گیرنده</label>
-                  <select
-                    id="callerNameSelect"
-                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-                  >
-                    <option value="علی اکبر میرزایی">علی اکبر میرزایی</option>
-                    <option value="حسین زارع بیدکی">حسین زارع بیدکی</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="callTopicCategory" class="block text-xs font-bold text-slate-700 mb-1">موضوع تماس</label>
-                  <select
-                    id="callTopicCategory"
-                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-                  >
-                    <option value="هماهنگی و پیگیری">هماهنگی و پیگیری</option>
-                    <option value="هماهنگی جلسه و تلاوت">هماهنگی جلسه و تلاوت</option>
-                    <option value="دعوت و هماهنگی روحانی / قاری">دعوت و هماهنگی روحانی / قاری</option>
-                    <option value="امور حمایتی و آموزشی">امور حمایتی و آموزشی</option>
-                    <option value="استعدادها و توانمندی‌ها">استعدادها و توانمندی‌ها</option>
-                    <option value="سایر موضوعات">سایر موضوعات</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="callPrioritySelect" class="block text-xs font-bold text-slate-700 mb-1">اولویت پیگیری</label>
-                  <select
-                    id="callPrioritySelect"
-                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-                  >
-                    <option value="فوری">اولویت بالا (فوری)</option>
-                    <option value="متوسط" selected>اولویت متوسط</option>
-                    <option value="عادی">اولویت عادی</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="callOutcomeSelect" class="block text-xs font-bold text-slate-700 mb-1">نتیجه تماس</label>
-                  <select
-                    id="callOutcomeSelect"
-                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
-                  >
-                    <option value="پاسخگو نبود">پاسخگو نبود</option>
-                    <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
-                    <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
-                    <option value="خاموش / در دسترس نبود">خاموش / در دسترس نبود</option>
-                  </select>
-                </div>
+              <div>
+                <label for="newLiaisonCounty" class="block text-xs font-bold text-slate-700 mb-1">شهرستان <span class="text-red-500">*</span></label>
+                <select
+                  id="newLiaisonCounty"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-sm outline-none focus:border-razavi-emerald"
+                >
+                  <option value="">انتخاب شهرستان...</option>
+                  <option value="گرگان">گرگان</option>
+                  <option value="گنبد کاووس">گنبد کاووس</option>
+                  <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+                  <option value="بندر ترکمن">بندر ترکمن</option>
+                  <option value="آزادشهر">آزادشهر</option>
+                  <option value="کردکوی">کردکوی</option>
+                  <option value="کلاله">کلاله</option>
+                  <option value="آق‌قلا">آق‌قلا</option>
+                  <option value="مینودشت">مینودشت</option>
+                  <option value="گالیکش">گالیکش</option>
+                  <option value="رامیان">رامیان</option>
+                  <option value="بندر گز">بندر گز</option>
+                  <option value="مراوه‌تپه">مراوه‌تپه</option>
+                  <option value="گمیشان">گمیشان</option>
+                </select>
               </div>
+            </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div class="sm:col-span-3">
-                  <label for="callNoteInput" class="block text-xs font-bold text-slate-700 mb-1">شرح موضوع یا یادداشت تماس</label>
+            <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="newLiaisonHasDeputyCheck"
+                  onchange="toggleNewLiaisonDeputyFields()"
+                  class="w-4 h-4 accent-emerald-700 rounded cursor-pointer"
+                />
+                <span class="text-xs font-extrabold text-teal-950">این رابط جانشین دارد</span>
+              </label>
+
+              <div id="newLiaisonDeputyFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label for="newDeputyName" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی جانشین</label>
                   <input
                     type="text"
-                    id="callNoteInput"
-                    placeholder="مثال: هماهنگی تلاوت / گفت فردا ساعت ۱۷ تماس بگیرید"
-                    class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                    id="newDeputyName"
+                    placeholder="نام جانشین رابط"
+                    class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-teal-700"
                   />
+                </div>
+                <div>
+                  <label for="newDeputyPhone" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه جانشین</label>
+                  <input
+                    type="tel"
+                    id="newDeputyPhone"
+                    dir="ltr"
+                    maxlength="13"
+                    placeholder="0911..."
+                    class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-sm font-semibold outline-none focus:border-teal-700"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                class="h-11 px-6 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs sm:text-sm font-bold shadow-sm transition"
+              >
+                + ثبت رابط و افزودن به مخاطبین
+              </button>
+            </div>
+          </form>
+
+          <div id="liaisonsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- سربرگ ۲: جلسات -->
+        <div id="adminMainPanel-sessions" class="admin-main-panel hidden rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-slate-800">فهرست جلسات ثبت‌شده</h3>
+              <p class="text-xs text-slate-500 mt-0.5">مسئولین جلسات به‌صورت خودکار در لیست مخاطبین گروه «مسئولین جلسات» قرار می‌گیرند.</p>
+            </div>
+          </div>
+
+          <!-- نمایش موبایلی (کارت‌ها) -->
+          <div id="adminMobileCardsList" class="space-y-3 md:hidden"></div>
+
+          <!-- نمایش دسکتاپ (جدول) -->
+          <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-slate-700 font-extrabold">
+                <tr>
+                  <th class="p-3.5 border-b">کد رهگیری</th>
+                  <th class="p-3.5 border-b">نام جلسه</th>
+                  <th class="p-3.5 border-b">شهرستان</th>
+                  <th class="p-3.5 border-b">مسئول جلسه</th>
+                  <th class="p-3.5 border-b">رابط</th>
+                  <th class="p-3.5 border-b">وضعیت</th>
+                  <th class="p-3.5 border-b">حاضران</th>
+                  <th class="p-3.5 border-b text-center">عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecordsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- سربرگ ۳: مخاطبین و تماس -->
+        <div id="adminMainPanel-calls" class="admin-main-panel hidden rounded-2xl bg-indigo-50/50 border border-indigo-200 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="callSubTabCallBtn"
+                onclick="switchCallSubTab('call')"
+                class="h-10 px-4 rounded-xl bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                تماس
+              </button>
+              <button
+                type="button"
+                id="callSubTabDirectoryBtn"
+                onclick="switchCallSubTab('directory')"
+                class="h-10 px-4 rounded-xl bg-white hover:bg-indigo-100 text-slate-700 border border-indigo-200 text-xs sm:text-sm font-extrabold transition"
+              >
+                مخاطبین و گروه‌ها
+              </button>
+            </div>
+            <button
+              type="button"
+              onclick="exportCallLogsToExcel()"
+              class="h-9 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition"
+            >
+              اکسل تماس‌ها
+            </button>
+          </div>
+
+          <!-- سربرگ فرعی ۱: ثبت تماس -->
+          <div id="callSubTabCallPanel" class="space-y-5">
+            <div id="sequentialCallFlowBox" class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-indigo-900">سیر تماس</div>
+                  <div id="sequencePhaseBanner" class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">
+                    در حال بارگذاری وضعیت سیر تماس...
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="selectNextInSequence()"
+                    class="h-9 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
+                  >
+                    مخاطب بعدی ←
+                  </button>
+                  <button
+                    type="button"
+                    onclick="resetSequenceCycle()"
+                    class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                  >
+                    شروع مجدد
+                  </button>
+                </div>
+              </div>
+              <div id="sequenceQueuePreview" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-indigo-200/90 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label for="callCategoryFilterSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                    گروه مخاطب
+                  </label>
+                  <select
+                    id="callCategoryFilterSelect"
+                    onchange="onCallCategoryChange()"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-indigo-950 outline-none focus:border-indigo-600"
+                  >
+                    <option value="همه">همه مخاطبین</option>
+                  </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                  <label for="callContactSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                    مخاطب
+                  </label>
+                  <select
+                    id="callContactSelect"
+                    onchange="onCallContactSelectChange()"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-600"
+                  >
+                    <option value="">انتخاب مخاطب...</option>
+                  </select>
                 </div>
 
                 <div class="flex items-end">
+                  <a
+                    id="directDialActionBtn"
+                    href="tel:"
+                    class="w-full h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2"
+                  >
+                    <span>📞 تماس با مخاطب</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                  <label for="callContactName" class="block text-xs font-bold text-slate-700 mb-1">نام</label>
+                  <input
+                    type="text"
+                    id="callContactName"
+                    readonly
+                    aria-readonly="true"
+                    placeholder="با انتخاب مخاطب پر می‌شود"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs sm:text-sm font-bold text-slate-700 cursor-not-allowed outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="callContactContext" class="block text-xs font-bold text-slate-700 mb-1">شهرستان و جلسه</label>
+                  <input
+                    type="text"
+                    id="callContactContext"
+                    readonly
+                    aria-readonly="true"
+                    placeholder="شهرستان / جلسه"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs sm:text-sm text-slate-700 cursor-not-allowed outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس (غیرقابل ویرایش)</label>
+                  <input
+                    type="tel"
+                    id="callPhoneDisplay"
+                    dir="ltr"
+                    readonly
+                    aria-readonly="true"
+                    placeholder="09123456789"
+                    class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-left text-xs sm:text-sm font-bold text-slate-700 cursor-not-allowed outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="callerNameSelect" class="block text-xs font-bold text-slate-700 mb-1">تماس‌گیرنده</label>
+                <select
+                  id="callerNameSelect"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                >
+                  <option value="علی اکبر میرزایی">علی اکبر میرزایی</option>
+                  <option value="حسین زارع بیدکی">حسین زارع بیدکی</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="callTopicCategory" class="block text-xs font-bold text-slate-700 mb-1">موضوع تماس</label>
+                <select
+                  id="callTopicCategory"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                >
+                  <option value="هماهنگی و پیگیری">هماهنگی و پیگیری</option>
+                  <option value="هماهنگی جلسه و تلاوت">هماهنگی جلسه و تلاوت</option>
+                  <option value="دعوت و هماهنگی روحانی / قاری">دعوت و هماهنگی روحانی / قاری</option>
+                  <option value="امور حمایتی و آموزشی">امور حمایتی و آموزشی</option>
+                  <option value="استعدادها و توانمندی‌ها">استعدادها و توانمندی‌ها</option>
+                  <option value="سایر موضوعات">سایر موضوعات</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="callPrioritySelect" class="block text-xs font-bold text-slate-700 mb-1">اولویت پیگیری</label>
+                <select
+                  id="callPrioritySelect"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                >
+                  <option value="فوری">اولویت بالا (فوری)</option>
+                  <option value="متوسط" selected>اولویت متوسط</option>
+                  <option value="عادی">اولویت عادی</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="callOutcomeSelect" class="block text-xs font-bold text-slate-700 mb-1">نتیجه تماس</label>
+                <select
+                  id="callOutcomeSelect"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                >
+                  <option value="پاسخگو نبود">پاسخگو نبود</option>
+                  <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
+                  <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
+                  <option value="خاموش / در دسترس نبود">خاموش / در دسترس نبود</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-3">
+                <label for="callNoteInput" class="block text-xs font-bold text-slate-700 mb-1">شرح موضوع یا یادداشت تماس</label>
+                <input
+                  type="text"
+                  id="callNoteInput"
+                  placeholder="مثال: هماهنگی تلاوت / گفت فردا ساعت ۱۷ تماس بگیرید"
+                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+                />
+              </div>
+
+              <div class="flex items-end">
+                <button
+                  type="button"
+                  onclick="registerCallLog()"
+                  class="w-full h-11 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+                >
+                  + ثبت تماس
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+              <div class="p-4 rounded-2xl bg-red-50/70 border border-red-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-xs sm:text-sm font-extrabold text-red-900">پاسخگو نبودند</h4>
+                  <span id="noAnswerQueueCount" class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">۰</span>
+                </div>
+                <div id="noAnswerQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">تماس در زمان دیگر</h4>
+                  <span id="callLaterQueueCount" class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">۰</span>
+                </div>
+                <div id="callLaterQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">تاریخچه تماس‌ها</h4>
+              <div id="allCallLogsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- سربرگ فرعی ۲: لیست مخاطبین و مدیریت گروه‌ها -->
+          <div id="callSubTabDirectoryPanel" class="hidden space-y-4">
+            <div class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">لیست مخاطبین و گروه‌ها</h4>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select
+                    id="directoryCategorySelect"
+                    onchange="onDirectoryCategoryChange()"
+                    class="h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-indigo-600"
+                  >
+                    <option value="همه">همه مخاطبین</option>
+                  </select>
                   <button
                     type="button"
-                    onclick="registerCallLog()"
-                    class="w-full h-11 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+                    onclick="addDirectoryContact()"
+                    class="h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
                   >
-                    + ثبت تماس
+                    + افزودن مخاطب
+                  </button>
+                  <button
+                    type="button"
+                    onclick="startSequenceForCurrentCategory()"
+                    class="h-10 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
+                  >
+                    شروع سیر ←
                   </button>
                 </div>
               </div>
 
-              <!-- دو لیست جداگانه اولویت‌دار -->
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-                <!-- لیست ۱: پاسخگو نبودند -->
-                <div class="p-4 rounded-2xl bg-red-50/70 border border-red-200 space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-xs sm:text-sm font-extrabold text-red-900">پاسخگو نبودند</h4>
-                    <span id="noAnswerQueueCount" class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">۰</span>
-                  </div>
-                  <div id="noAnswerQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
-                </div>
-
-                <!-- لیست ۲: گفته‌اند بعداً تماس گرفته شود -->
-                <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">تماس در زمان دیگر</h4>
-                    <span id="callLaterQueueCount" class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">۰</span>
-                  </div>
-                  <div id="callLaterQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
-                </div>
-              </div>
-
-              <!-- تاریخچه کامل تماس‌های ثبت‌شده با دکمه حذف هر مورد -->
-              <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">تاریخچه تماس‌ها</h4>
-                <div id="allCallLogsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
-              </div>
-            </div>
-
-            <!-- سربرگ ۲: لیست مخاطبین با دسته‌بندی و شروع سیر تماس روی دسته دلخواه -->
-            <div id="callSubTabDirectoryPanel" class="hidden space-y-4">
-              <div class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">لیست مخاطبین</h4>
-                    </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <select
-                      id="directoryCategorySelect"
-                      onchange="onDirectoryCategoryChange()"
-                      class="h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-indigo-600"
-                    >
-                      <option value="همه">همه مخاطبین</option>
-                      <option value="رابط قرآنی">رابطین</option>
-                      <option value="مسئول جلسه">مسئولین جلسه</option>
-                      <option value="مربی و روحانی">مربیان و روحانیون</option>
-                      <option value="استعداد">استعدادها</option>
-                    </select>
+              <!-- مدیریت گروه‌های مخاطبین (ایجاد، تغییر نام، حذف گروه) -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">مدیریت گروه‌های مخاطبین</span>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      id="quickNewGroupNameInput"
+                      placeholder="نام گروه جدید..."
+                      class="h-9 px-3 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-indigo-600"
+                    />
                     <button
                       type="button"
-                      onclick="addDirectoryContact()"
-                      class="h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                      onclick="createGroupFromBar()"
+                      class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0"
                     >
-                      + افزودن مخاطب
-                    </button>
-                    <button
-                      type="button"
-                      onclick="startSequenceForCurrentCategory()"
-                      class="h-10 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
-                    >
-                      شروع سیر ←
+                      + ساخت گروه
                     </button>
                   </div>
                 </div>
-
-                <div id="categorizedContactsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1"></div>
+                <div id="groupsManagementBadges" class="flex flex-wrap gap-2"></div>
               </div>
+
+              <div id="categorizedContactsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1"></div>
             </div>
           </div>
         </div>
 
-        <!-- ۲. بخش بازشونده: فیلتر پیشرفته و آمارگیری چندبعدی -->
-        <div class="admin-collapsible rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
-          <button
-            type="button"
-            onclick="toggleAdminSection('secFilter')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-slate-100/80 transition"
-          >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-black flex items-center justify-center shrink-0">۲</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-slate-800 truncate">فیلتر و آمار</h3>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="filteredCountBadge" class="px-2.5 py-1 rounded-full bg-razavi-emerald text-white text-[11px] font-extrabold">
-                ۰ مورد
-              </span>
-              <span id="chevron-secFilter" class="text-slate-700 font-black text-sm transition-transform duration-200">▾</span>
-            </div>
-          </button>
-
-          <div id="body-secFilter" class="hidden p-4 sm:p-5 pt-2 border-t border-slate-200 space-y-4">
-            <div class="flex justify-end">
+        <!-- سربرگ ۴: گزارش‌ها (داخلش دو قسمت: فیلتر و آمار + نمودارها) -->
+        <div id="adminMainPanel-reports" class="admin-main-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onclick="resetAdvancedFilters()"
-                class="h-9 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition"
+                id="reportSubTabFilterBtn"
+                onclick="switchReportSubTab('filter')"
+                class="h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
               >
-                حذف فیلتر
+                فیلتر و آمار
+              </button>
+              <button
+                type="button"
+                id="reportSubTabChartsBtn"
+                onclick="switchReportSubTab('charts')"
+                class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition"
+              >
+                نمودارها
               </button>
             </div>
+            <button
+              type="button"
+              onclick="resetAdvancedFilters()"
+              class="h-9 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition"
+            >
+              حذف فیلتر
+            </button>
+          </div>
 
+          <!-- قسمت اول گزارش‌ها: فیلتر و آمار -->
+          <div id="reportSubTabFilterPanel" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input
                 type="text"
@@ -1484,72 +1669,16 @@
               </select>
             </div>
 
-            <!-- خلاصه آمار عددی دقیق زیر فیلتر -->
             <div id="filteredStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
-          </div>
-        </div>
 
-        <!-- ۳. بخش بازشونده: فهرست جلسات ثبت‌شده -->
-        <div class="admin-collapsible rounded-2xl bg-white border border-slate-200 overflow-hidden">
-          <button
-            type="button"
-            onclick="toggleAdminSection('secRecords')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-slate-50 transition"
-          >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-razavi-emerald text-white text-xs font-black flex items-center justify-center shrink-0">۳</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-slate-800 truncate">جلسات</h3>
-                </div>
-            </div>
-            <span id="chevron-secRecords" class="text-slate-700 font-black text-sm transition-transform duration-200 shrink-0">▾</span>
-          </button>
-
-          <div id="body-secRecords" class="hidden p-4 sm:p-5 pt-2 border-t border-slate-100 space-y-4">
-            <!-- نمایش موبایلی (کارت‌ها) -->
-            <div id="adminMobileCardsList" class="space-y-3 md:hidden"></div>
-
-            <!-- نمایش دسکتاپ (جدول) -->
-            <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
-              <table class="w-full text-right border-collapse text-xs sm:text-sm">
-                <thead class="bg-slate-100 text-slate-700 font-extrabold">
-                  <tr>
-                    <th class="p-3.5 border-b">کد رهگیری</th>
-                    <th class="p-3.5 border-b">نام جلسه</th>
-                    <th class="p-3.5 border-b">شهرستان</th>
-                    <th class="p-3.5 border-b">مسئول جلسه</th>
-                    <th class="p-3.5 border-b">رابط</th>
-                    <th class="p-3.5 border-b">وضعیت</th>
-                    <th class="p-3.5 border-b">حاضران</th>
-                    <th class="p-3.5 border-b text-center">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody id="adminRecordsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-              </table>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">تفکیک جلسات بر اساس شهرستان (در بازه فیلترشده)</h4>
+              <div id="countyBreakdownContainer" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
-        </div>
 
-        <!-- ۴. بخش بازشونده: نمودارها و شهرستان‌ها -->
-        <div class="admin-collapsible rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
-          <button
-            type="button"
-            onclick="toggleAdminSection('secCharts')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-slate-100/80 transition"
-          >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-razavi-azure text-white text-xs font-black flex items-center justify-center shrink-0">۴</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-slate-800 truncate">نمودارها و شهرستان‌ها</h3>
-                </div>
-            </div>
-            <span id="chevron-secCharts" class="text-slate-700 font-black text-sm transition-transform duration-200 shrink-0">▾</span>
-          </button>
-
-          <div id="body-secCharts" class="hidden p-4 sm:p-5 pt-2 border-t border-slate-200 space-y-4">
-            <!-- نمودارهای دایره‌ای و ستونی -->
+          <!-- قسمت دوم گزارش‌ها: نمودارها -->
+          <div id="reportSubTabChartsPanel" class="hidden space-y-4">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1591,157 +1720,39 @@
                 </div>
               </div>
             </div>
-
-            <!-- تفکیک شهرستانی -->
-            <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
-              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">تفکیک جلسات بر اساس شهرستان (در بازه فیلترشده)</h4>
-              <div id="countyBreakdownContainer" class="flex flex-wrap gap-2"></div>
-            </div>
           </div>
         </div>
 
-        <!-- ۵. بخش بازشونده: مدیریت فهرست رابطینی قرآنی -->
-        <div class="admin-collapsible rounded-2xl bg-emerald-50/50 border border-emerald-200 overflow-hidden">
-          <button
-            type="button"
-            onclick="toggleAdminSection('secLiaisons')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-emerald-100/40 transition"
-          >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white text-xs font-black flex items-center justify-center shrink-0">۵</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-razavi-emerald truncate">رابطین</h3>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="liaisonsCountBadge" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold">
-                ۰ رابط
-              </span>
-              <span id="chevron-secLiaisons" class="text-emerald-800 font-black text-sm transition-transform duration-200">▾</span>
-            </div>
-          </button>
-
-          <div id="body-secLiaisons" class="hidden p-4 sm:p-5 pt-2 border-t border-emerald-200/70 space-y-4">
-            <div class="flex justify-end">
-              <button
-                type="button"
-                onclick="exportLiaisonsToExcel()"
-                class="h-9 px-3 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition"
-              >
-                اکسل رابطین
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div>
-                <label for="newLiaisonPhone" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه</label>
-                <input
-                  type="tel"
-                  id="newLiaisonPhone"
-                  dir="ltr"
-                  maxlength="13"
-                  placeholder="0911..."
-                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-sm font-semibold outline-none focus:border-razavi-emerald"
-                />
-              </div>
-
-              <div>
-                <label for="newLiaisonName" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label>
-                <input
-                  type="text"
-                  id="newLiaisonName"
-                  placeholder="نام رابط"
-                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-razavi-emerald"
-                />
-              </div>
-
-              <div>
-                <label for="newLiaisonCounty" class="block text-xs font-bold text-slate-700 mb-1">شهرستان</label>
-                <select
-                  id="newLiaisonCounty"
-                  class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-razavi-emerald"
-                >
-                  <option value="">انتخاب شهرستان...</option>
-                  <option value="گرگان">گرگان</option>
-                  <option value="گنبد کاووس">گنبد کاووس</option>
-                  <option value="علی‌آباد کتول">علی‌آباد کتول</option>
-                  <option value="بندر ترکمن">بندر ترکمن</option>
-                  <option value="آزادشهر">آزادشهر</option>
-                  <option value="کردکوی">کردکوی</option>
-                  <option value="کلاله">کلاله</option>
-                  <option value="آق‌قلا">آق‌قلا</option>
-                  <option value="مینودشت">مینودشت</option>
-                  <option value="گالیکش">گالیکش</option>
-                  <option value="رامیان">رامیان</option>
-                  <option value="بندر گز">بندر گز</option>
-                  <option value="مراوه‌تپه">مراوه‌تپه</option>
-                  <option value="گمیشان">گمیشان</option>
-                </select>
-              </div>
-
-              <div class="flex items-end">
-                <button
-                  type="button"
-                  onclick="addLiaisonFromAdmin()"
-                  class="w-full h-11 px-4 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs sm:text-sm font-bold shadow-sm transition"
-                >
-                  + افزودن رابط
-                </button>
-              </div>
-            </div>
-
-            <div id="liaisonsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
+        <!-- سربرگ ۵: تنظیمات -->
+        <div id="adminMainPanel-settings" class="admin-main-panel hidden rounded-2xl bg-amber-50/70 border border-amber-200/90 p-4 sm:p-6 space-y-4">
+          <h3 class="text-sm sm:text-base font-black text-amber-950">تغییر رمز ورود به پنل مدیریت</h3>
+          <p class="text-[11px] sm:text-xs text-slate-600">
+            رمز جدید بلافاصله جایگزین رمز فعلی در این مرورگر می‌شود (رمز پیش‌فرض اولیه: <span dir="ltr" class="font-mono font-bold">1405</span>).
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              type="password"
+              id="currentAdminPassInput"
+              dir="ltr"
+              placeholder="رمز فعلی"
+              class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
+            />
+            <input
+              type="password"
+              id="newAdminPassInput"
+              dir="ltr"
+              placeholder="رمز جدید (حداقل ۴ کاراکتر)"
+              class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
+            />
+            <button
+              type="button"
+              onclick="changeAdminPasscode()"
+              class="h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition"
+            >
+              ذخیره رمز جدید
+            </button>
           </div>
-        </div>
-
-        <!-- ۶. بخش بازشونده: تغییر رمز -->
-        <div class="admin-collapsible rounded-2xl bg-amber-50/70 border border-amber-200/90 overflow-hidden">
-          <button
-            type="button"
-            onclick="toggleAdminSection('secPass')"
-            aria-expanded="false"
-            class="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-amber-100/50 transition"
-          >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-amber-600 text-white text-xs font-black flex items-center justify-center shrink-0">۶</span>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-base font-extrabold text-amber-950 truncate">تغییر رمز</h3>
-                <p class="text-[11px] text-slate-600 truncate"></p>
-              </div>
-            </div>
-            <span id="chevron-secPass" class="text-amber-900 font-black text-sm transition-transform duration-200 shrink-0">▾</span>
-          </button>
-
-          <div id="body-secPass" class="hidden p-4 sm:p-5 pt-2 border-t border-amber-200/80 space-y-3">
-            <p class="text-[11px] sm:text-xs text-slate-600">
-              رمز جدید بلافاصله جایگزین رمز فعلی در این مرورگر می‌شود (رمز پیش‌فرض اولیه: <span dir="ltr" class="font-mono font-bold">1405</span>).
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input
-                type="password"
-                id="currentAdminPassInput"
-                dir="ltr"
-                placeholder="رمز فعلی"
-                class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
-              />
-              <input
-                type="password"
-                id="newAdminPassInput"
-                dir="ltr"
-                placeholder="رمز جدید (حداقل ۴ کاراکتر)"
-                class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
-              />
-              <button
-                type="button"
-                onclick="changeAdminPasscode()"
-                class="h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition"
-              >
-                ذخیره رمز جدید
-              </button>
-            </div>
-            <p id="changePassFeedback" class="hidden text-xs font-bold"></p>
-          </div>
+          <p id="changePassFeedback" class="hidden text-xs font-bold"></p>
         </div>
             </div>
     </section>
@@ -1793,6 +1804,51 @@
       <div class="pt-2 flex items-center justify-end gap-2">
         <button type="button" onclick="closeAddContactForm()" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
         <button type="button" onclick="submitAddContactForm()" class="h-10 px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">ذخیره مخاطب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- فرم ویرایش مخاطب (حالت فرمی مانند افزودن مخاطب + انتخاب یا ساخت گروه) -->
+  <div id="editContactFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-300 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h3 class="text-base font-black text-slate-900">فرم ویرایش مخاطب</h3>
+        <button type="button" onclick="closeEditContactForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="editContactIdInput" />
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="editContactNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی <span class="text-red-500">*</span></label>
+          <input type="text" id="editContactNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-amber-600" />
+        </div>
+
+        <div>
+          <label for="editContactPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس <span class="text-red-500">*</span></label>
+          <input type="tel" id="editContactPhoneInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-amber-600 text-left font-bold" />
+        </div>
+
+        <div>
+          <label for="editContactContextInput" class="block text-xs font-bold text-slate-700 mb-1">شهرستان و توضیح</label>
+          <input type="text" id="editContactContextInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-amber-600" />
+        </div>
+
+        <div>
+          <label for="editContactGroupSelect" class="block text-xs font-bold text-slate-700 mb-1">گروه مخاطب</label>
+          <select id="editContactGroupSelect" onchange="toggleEditCustomGroupInput()" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-amber-600 font-bold"></select>
+        </div>
+
+        <div id="editCustomGroupCreateBox" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+          <label for="editCustomGroupNameInput" class="block text-xs font-bold text-amber-950 mb-1">نام گروه جدید</label>
+          <input type="text" id="editCustomGroupNameInput" placeholder="نام گروه جدید را وارد کنید" class="w-full h-10 px-3 rounded-xl border border-amber-300 bg-white outline-none focus:border-amber-600" />
+        </div>
+
+        <p id="editContactFormError" class="hidden text-xs font-bold text-red-600"></p>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditContactForm()" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
+        <button type="button" onclick="submitEditContactForm()" class="h-10 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">ذخیره تغییرات</button>
       </div>
     </div>
   </div>
@@ -1880,11 +1936,10 @@
 
     function mapRoleToMainCategory(roleStr) {
       const r = String(roleStr || "");
-      if (r.includes("رابط")) return "رابط قرآنی";
-      if (r.includes("مسئول جلسه")) return "مسئول جلسه";
-      if (r.includes("استعداد")) return "استعداد";
-      if (r.includes("روحانی") || r.includes("مربی") || r.includes("قاری") || r.includes("استاد")) return "مربی و روحانی";
-      return "سایر";
+      if (r.includes("جانشین")) return "جانشین";
+      if (r.includes("رابط")) return "رابطین";
+      if (r.includes("مسئول جلسه")) return "مسئولین جلسات";
+      return "فعالین قرآنی و فرهنگی";
     }
 
     function buildUnifiedContactsList() {
@@ -1895,15 +1950,16 @@
 
       const pushContact = (c) => {
         const cleanPhone = normalizePhone(c.phone);
-        const key = `${c.role}|${c.name}|${cleanPhone}|${c.context}`;
+        const grp = c.category || mapRoleToMainCategory(c.role);
+        const key = `${grp}|${c.name}|${cleanPhone}|${c.context}`;
         if (!c.name && !cleanPhone) return;
         if (seen.has(key)) return;
         seen.add(key);
         items.push({
           id: "CNT_" + (items.length + 1),
           name: c.name || "بدون نام",
-          role: c.role || "مخاطب",
-          category: mapRoleToMainCategory(c.role),
+          role: c.role || grp,
+          category: grp,
           phone: cleanPhone,
           context: c.context || "-"
         });
@@ -1912,10 +1968,20 @@
       liaisons.forEach((l) => {
         pushContact({
           name: l.fullName,
-          role: "رابط قرآنی",
+          role: "رابطین",
+          category: "رابطین",
           phone: l.phone,
           context: l.county || "استان گلستان"
         });
+        if (l.deputyName || l.deputyPhone) {
+          pushContact({
+            name: l.deputyName || ("جانشین " + (l.fullName || "")),
+            role: "جانشین",
+            category: "جانشین",
+            phone: l.deputyPhone || "",
+            context: `جانشین رابط ${l.fullName || ""} • ${l.county || "استان گلستان"}`
+          });
+        }
       });
 
       records.forEach((r) => {
@@ -1923,6 +1989,7 @@
           pushContact({
             name: r.liaisonFullName,
             role: "رابطین",
+            category: "رابطین",
             phone: r.liaisonPhone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
@@ -1930,7 +1997,8 @@
         if (r.deputyLiaisonName || r.deputyLiaisonPhone) {
           pushContact({
             name: r.deputyLiaisonName,
-            role: "جانشین رابطین",
+            role: "جانشین",
+            category: "جانشین",
             phone: r.deputyLiaisonPhone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
@@ -1938,7 +2006,8 @@
         if (r.hostFullName || r.hostPhone) {
           pushContact({
             name: r.hostFullName,
-            role: "مسئول جلسه",
+            role: "مسئولین جلسات",
+            category: "مسئولین جلسات",
             phone: r.hostPhone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
@@ -1946,7 +2015,8 @@
         (r.staff || []).forEach((s) => {
           pushContact({
             name: s.name,
-            role: s.role || "مربی و روحانی",
+            role: s.role || "فعالین قرآنی و فرهنگی",
+            category: "فعالین قرآنی و فرهنگی",
             phone: s.phone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
@@ -1956,7 +2026,8 @@
           if (t.otherSkill) sk.push(t.otherSkill);
           pushContact({
             name: t.name,
-            role: sk.length ? `استعداد (${sk.slice(0, 2).join("، ")})` : "استعداد / توانمند",
+            role: sk.length ? `فعال قرآنی (${sk.slice(0, 2).join("، ")})` : "فعال قرآنی و فرهنگی",
+            category: "فعالین قرآنی و فرهنگی",
             phone: t.phone,
             context: `${r.county || "-"} - ${r.sessionName || "جلسه"}`
           });
@@ -2184,11 +2255,14 @@
           const k = contactStableKey(c);
           if (deleted.has(k)) return null;
           if (overrides[k]) {
+            const nextCat = overrides[k].category ?? c.category;
             return {
               ...c,
               name: overrides[k].name ?? c.name,
               phone: normalizePhone(overrides[k].phone ?? c.phone),
-              context: overrides[k].context ?? c.context
+              context: overrides[k].context ?? c.context,
+              category: nextCat,
+              role: overrides[k].role ?? nextCat
             };
           }
           return c;
@@ -2196,26 +2270,122 @@
         .filter(Boolean);
     }
 
-    function editDirectoryContact(contactId) {
-      const all = buildUnifiedContactsList();
-      const c = all.find((item) => item.id === contactId);
-      if (!c) return;
-      const newName = prompt("نام مخاطب:", c.name || "");
-      if (newName === null) return;
-      const newPhoneRaw = prompt("شماره تماس:", c.phone || "");
-      if (newPhoneRaw === null) return;
-      const newContext = prompt("شهرستان و جلسه:", c.context || "");
-      if (newContext === null) return;
+    function toggleEditCustomGroupInput() {
+      const sel = document.getElementById("editContactGroupSelect");
+      const box = document.getElementById("editCustomGroupCreateBox");
+      if (!sel || !box) return;
+      box.classList.toggle("hidden", sel.value !== "__NEW_GROUP__");
+    }
 
-      const overrides = getContactOverrides();
-      overrides[contactStableKey(c)] = {
-        name: newName.trim() || c.name,
-        phone: normalizePhone(newPhoneRaw) || c.phone,
-        context: newContext.trim()
+    function openEditContactForm(contactId) {
+      const customList = getCustomContacts();
+      const customMatch = customList.find((item) => item.id === contactId);
+      const unifiedMatch = !customMatch ? getContactsForCategory("همه").find((item) => item.id === contactId) : null;
+      const c = customMatch || unifiedMatch;
+      if (!c) return;
+
+      populateGroupSelects();
+      const groups = getAllAvailableGroups();
+      const grpSel = document.getElementById("editContactGroupSelect");
+      if (grpSel) {
+        grpSel.innerHTML =
+          groups.map((g) => `<option value="${g}">${g}</option>`).join("") +
+          `<option value="__NEW_GROUP__">+ ساخت گروه جدید...</option>`;
+        const currentGrp = c.category || c.role || "رابطین";
+        grpSel.value = Array.from(grpSel.options).some((o) => o.value === currentGrp) ? currentGrp : "رابطین";
+      }
+
+      document.getElementById("editContactIdInput").value = c.id;
+      document.getElementById("editContactNameInput").value = c.name || "";
+      document.getElementById("editContactPhoneInput").value = c.phone || "";
+      document.getElementById("editContactContextInput").value = c.context || "";
+      document.getElementById("editCustomGroupNameInput").value = "";
+      const errEl = document.getElementById("editContactFormError");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+      toggleEditCustomGroupInput();
+      document.getElementById("editContactFormModal")?.classList.remove("hidden");
+    }
+
+    function closeEditContactForm() {
+      document.getElementById("editContactFormModal")?.classList.add("hidden");
+    }
+
+    function submitEditContactForm() {
+      const id = document.getElementById("editContactIdInput")?.value || "";
+      const name = (document.getElementById("editContactNameInput")?.value || "").trim();
+      const phone = normalizePhone(document.getElementById("editContactPhoneInput")?.value || "");
+      const context = (document.getElementById("editContactContextInput")?.value || "").trim();
+      const grpSel = document.getElementById("editContactGroupSelect")?.value || "رابطین";
+      const customGrp = (document.getElementById("editCustomGroupNameInput")?.value || "").trim();
+      const errEl = document.getElementById("editContactFormError");
+
+      const showErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        }
       };
-      saveContactOverrides(overrides);
+
+      if (!name) {
+        showErr("لطفاً نام و نام خانوادگی را وارد کنید.");
+        return;
+      }
+      if (!phone || phone.length < 10) {
+        showErr("لطفاً شماره تماس معتبر وارد کنید.");
+        return;
+      }
+
+      let finalGroup = grpSel;
+      if (grpSel === "__NEW_GROUP__") {
+        if (!customGrp) {
+          showErr("لطفاً نام گروه جدید را وارد کنید.");
+          return;
+        }
+        finalGroup = customGrp;
+        const groups = getCustomGroups();
+        groups.push(finalGroup);
+        saveCustomGroups(groups);
+      }
+
+      const customList = getCustomContacts();
+      const cIdx = customList.findIndex((item) => item.id === id);
+      if (cIdx >= 0) {
+        customList[cIdx] = {
+          ...customList[cIdx],
+          name,
+          phone,
+          context,
+          category: finalGroup,
+          role: finalGroup
+        };
+        saveCustomContacts(customList);
+      } else {
+        const unified = buildUnifiedContactsList();
+        const orig = unified.find((item) => item.id === id);
+        if (orig) {
+          const overrides = getContactOverrides();
+          overrides[contactStableKey(orig)] = {
+            name,
+            phone,
+            context,
+            category: finalGroup,
+            role: finalGroup
+          };
+          saveContactOverrides(overrides);
+        }
+      }
+
+      closeEditContactForm();
+      populateGroupSelects();
       renderCategorizedDirectoryList();
       syncContactSelectWithSequence();
+    }
+
+    function editDirectoryContact(contactId) {
+      openEditContactForm(contactId);
     }
 
     function deleteDirectoryContact(contactId) {
@@ -2281,10 +2451,108 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
     }
 
     function getAllAvailableGroups() {
-      const baseGroups = ["رابطین", "مسئولین جلسات", "فعالین قرآنی و فرهنگی"];
+      const baseGroups = ["رابطین", "مسئولین جلسات", "جانشین", "فعالین قرآنی و فرهنگی"];
       const customGroups = getCustomGroups();
       const fromContacts = getCustomContacts().map((c) => c.category || c.role).filter(Boolean);
       return Array.from(new Set([...baseGroups, ...customGroups, ...fromContacts]));
+    }
+
+    function createGroupFromBar() {
+      const inp = document.getElementById("quickNewGroupNameInput");
+      const name = (inp?.value || "").trim();
+      if (!name) {
+        alert("لطفاً نام گروه جدید را وارد کنید.");
+        return;
+      }
+      const groups = getCustomGroups();
+      groups.push(name);
+      saveCustomGroups(groups);
+      if (inp) inp.value = "";
+      activeCallCategory = name;
+      populateGroupSelects();
+      renderCategorizedDirectoryList();
+    }
+
+    function renameContactGroup(oldGroup) {
+      const nextName = prompt(`نام جدید برای گروه «${oldGroup}» را وارد کنید:`, oldGroup);
+      if (nextName === null) return;
+      const cleanNext = nextName.trim();
+      if (!cleanNext || cleanNext === oldGroup) return;
+
+      const updatedCustomGroups = getCustomGroups().map((g) => (g === oldGroup ? cleanNext : g));
+      if (!updatedCustomGroups.includes(cleanNext) && !["رابطین", "مسئولین جلسات", "جانشین", "فعالین قرآنی و فرهنگی"].includes(cleanNext)) {
+        updatedCustomGroups.push(cleanNext);
+      }
+      saveCustomGroups(updatedCustomGroups);
+
+      const customContacts = getCustomContacts().map((c) => {
+        if ((c.category || c.role) === oldGroup) {
+          return { ...c, category: cleanNext, role: cleanNext };
+        }
+        return c;
+      });
+      saveCustomContacts(customContacts);
+
+      const allUnified = buildUnifiedContactsList();
+      const overrides = getContactOverrides();
+      allUnified.forEach((c) => {
+        if ((c.category || c.role) === oldGroup) {
+          overrides[contactStableKey(c)] = {
+            name: c.name,
+            phone: c.phone,
+            context: c.context,
+            category: cleanNext,
+            role: cleanNext
+          };
+        }
+      });
+      saveContactOverrides(overrides);
+
+      if (activeCallCategory === oldGroup) {
+        activeCallCategory = cleanNext;
+      }
+      populateGroupSelects();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
+    }
+
+    function deleteContactGroup(groupName) {
+      if (!confirm(`گروه «${groupName}» حذف شود؟ مخاطبین آن به گروه «فعالین قرآنی و فرهنگی» منتقل می‌شوند.`)) return;
+      const fallback = "فعالین قرآنی و فرهنگی";
+      const filteredCustom = getCustomGroups().filter((g) => g !== groupName);
+      saveCustomGroups(filteredCustom);
+
+      const customContacts = getCustomContacts().map((c) => {
+        if ((c.category || c.role) === groupName) {
+          return { ...c, category: fallback, role: fallback };
+        }
+        return c;
+      });
+      saveCustomContacts(customContacts);
+
+      if (activeCallCategory === groupName) {
+        activeCallCategory = "همه";
+      }
+      populateGroupSelects();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
+    }
+
+    function renderGroupsManagementBar() {
+      const box = document.getElementById("groupsManagementBadges");
+      if (!box) return;
+      const groups = getAllAvailableGroups();
+      box.innerHTML = groups.map((g) => {
+        const isBase = ["رابطین", "مسئولین جلسات", "جانشین", "فعالین قرآنی و فرهنگی"].includes(g);
+        const isSelected = activeCallCategory === g;
+        return `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs ${isSelected ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-extrabold" : "bg-white border-slate-200 text-slate-700 font-bold"}">
+            <button type="button" onclick="activeCallCategory='${g.replace(/'/g, "\'")}'; populateGroupSelects(); renderCategorizedDirectoryList();" class="hover:underline">${g}</button>
+            <button type="button" onclick="renameContactGroup('${g.replace(/'/g, "\'")}')" title="ویرایش گروه" class="text-[11px] text-amber-700 hover:text-amber-900 px-1">✏</button>
+            ${!isBase ? `<button type="button" onclick="deleteContactGroup('${g.replace(/'/g, "\'")}')" title="حذف گروه" class="text-[11px] text-red-600 hover:text-red-800 px-0.5">✕</button>` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     function populateGroupSelects() {
@@ -2413,6 +2681,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         return;
       }
 
+      renderGroupsManagementBar();
       container.innerHTML = list.map((c) => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
           <div class="min-w-0 space-y-0.5">
@@ -2892,24 +3161,36 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(list));
     }
 
-    function upsertLocalLiaison(phone, fullName, county) {
+    function upsertLocalLiaison(phone, fullName, county, deputyName = "", deputyPhone = "") {
       const p = normalizePhone(phone);
       const n = String(fullName || "").trim();
       const c = String(county || "").trim();
+      const dName = String(deputyName || "").trim();
+      const dPhone = normalizePhone(deputyPhone);
       if (!p || !n) return;
 
       const list = getSavedLiaisons();
       const idx = list.findIndex((item) => normalizePhone(item.phone) === p);
+      const itemObj = {
+        phone: p,
+        fullName: n,
+        county: c || (idx >= 0 ? list[idx].county || "" : ""),
+        deputyName: dName || (idx >= 0 ? list[idx].deputyName || "" : ""),
+        deputyPhone: dPhone || (idx >= 0 ? list[idx].deputyPhone || "" : "")
+      };
       if (idx >= 0) {
-        list[idx] = {
-          phone: p,
-          fullName: n,
-          county: c || list[idx].county || ""
-        };
+        list[idx] = itemObj;
       } else {
-        list.unshift({ phone: p, fullName: n, county: c });
+        list.unshift(itemObj);
       }
       saveLiaisonsToLocal(list);
+    }
+
+    function toggleNewLiaisonDeputyFields() {
+      const chk = document.getElementById("newLiaisonHasDeputyCheck");
+      const box = document.getElementById("newLiaisonDeputyFields");
+      if (!chk || !box) return;
+      box.classList.toggle("hidden", !chk.checked);
     }
 
     function renderOptionTiles(containerId, options, inputName, inputType) {
@@ -3877,14 +4158,27 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         if (c) uniqueCounties.add(c);
       });
 
+      const sumFixed = allRecords.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
+      const sumAvg = allRecords.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
+      const sumNonFixed = allRecords.reduce((sum, r) => {
+        const fixed = Number(r.fixedMembersCount || 0);
+        const avg = Number(r.avgAttendeesCount || 0);
+        return sum + Math.max(0, avg - fixed);
+      }, 0);
+      const avgPopulationPerSession = totalSessions > 0 ? Math.round((sumAvg / totalSessions) * 10) / 10 : 0;
+
       document.getElementById("kpiTotalSessions").textContent = toPersianDigits(totalSessions);
       const elL = document.getElementById("kpiLiaisonsCount");
       const elH = document.getElementById("kpiHostsCount");
-      const elA = document.getElementById("kpiCulturalActivistsCount");
+      const elPopAvg = document.getElementById("kpiSessionPopulationAvg");
+      const elPopBrk = document.getElementById("kpiSessionPopulationBreakdown");
       const elC = document.getElementById("kpiCountiesCount");
       if (elL) elL.textContent = toPersianDigits(uniqueLiaisons.size);
       if (elH) elH.textContent = toPersianDigits(uniqueHosts.size);
-      if (elA) elA.textContent = toPersianDigits(uniqueActivists.size);
+      if (elPopAvg) elPopAvg.textContent = toPersianDigits(avgPopulationPerSession);
+      if (elPopBrk) {
+        elPopBrk.textContent = `ثابت: ${toPersianDigits(sumFixed)} | غیرثابت: ${toPersianDigits(sumNonFixed)}`;
+      }
       if (elC) elC.textContent = toPersianDigits(uniqueCounties.size);
       populateGroupSelects();
 
@@ -3892,6 +4186,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       syncContactSelectWithSequence();
       renderCallLogsAndQueues();
       applyAnalyticsAndFilter();
+      switchAdminMainTab(activeAdminMainTab);
     }
 
     function renderLiaisonsList() {
@@ -3907,9 +4202,10 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       container.innerHTML = list
         .map((l) => `
           <div class="p-3 rounded-xl bg-white border border-emerald-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
+            <div class="min-w-0 space-y-0.5">
               <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${l.fullName}</div>
               <div class="text-[11px] text-slate-500 truncate">${l.county || "بدون شهرستان"} • <span dir="ltr">${l.phone}</span></div>
+              ${l.deputyName ? `<div class="text-[11px] font-bold text-teal-800 truncate">جانشین: ${l.deputyName} ${l.deputyPhone ? `(<span dir="ltr">${l.deputyPhone}</span>)` : ""}</div>` : ""}
             </div>
             <button
               type="button"
@@ -3927,6 +4223,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const phone = normalizePhone(document.getElementById("newLiaisonPhone").value);
       const fullName = document.getElementById("newLiaisonName").value.trim();
       const county = document.getElementById("newLiaisonCounty").value.trim();
+      const hasDeputy = Boolean(document.getElementById("newLiaisonHasDeputyCheck")?.checked);
+      const deputyName = hasDeputy ? (document.getElementById("newDeputyName")?.value.trim() || "") : "";
+      const deputyPhone = hasDeputy ? normalizePhone(document.getElementById("newDeputyPhone")?.value || "") : "";
 
       if (!phone || phone.length < 10) {
         alert("لطفاً شماره همراه معتبر (حداقل ۱۰ رقم) وارد کنید.");
@@ -3936,12 +4235,42 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         alert("لطفاً نام و نام خانوادگی رابط را وارد کنید.");
         return;
       }
+      if (!county) {
+        alert("لطفاً شهرستان را انتخاب کنید.");
+        return;
+      }
+      if (hasDeputy && (!deputyName || !deputyPhone || deputyPhone.length < 10)) {
+        alert("لطفاً نام و شماره همراه معتبر جانشین را وارد کنید.");
+        return;
+      }
 
-      upsertLocalLiaison(phone, fullName, county);
+      upsertLocalLiaison(phone, fullName, county, deputyName, deputyPhone);
+      if (hasDeputy) {
+        const existingCustom = getCustomContacts().filter((item) => normalizePhone(item.phone) !== deputyPhone);
+        existingCustom.unshift({
+          id: "DEP_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name: deputyName,
+          role: "جانشین",
+          category: "جانشین",
+          phone: deputyPhone,
+          context: `جانشین رابط ${fullName} • ${county}`
+        });
+        saveCustomContacts(existingCustom);
+      }
+
       document.getElementById("newLiaisonPhone").value = "";
       document.getElementById("newLiaisonName").value = "";
       document.getElementById("newLiaisonCounty").value = "";
+      if (document.getElementById("newLiaisonHasDeputyCheck")) {
+        document.getElementById("newLiaisonHasDeputyCheck").checked = false;
+      }
+      if (document.getElementById("newDeputyName")) document.getElementById("newDeputyName").value = "";
+      if (document.getElementById("newDeputyPhone")) document.getElementById("newDeputyPhone").value = "";
+      toggleNewLiaisonDeputyFields();
+
       renderLiaisonsList();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
 
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
@@ -4285,17 +4614,28 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       URL.revokeObjectURL(url);
     }
 
-    const ADMIN_SECTION_IDS = ["secCalls", "secFilter", "secRecords", "secCharts", "secLiaisons", "secPass"];
+    const ADMIN_MAIN_TABS = ["liaisons", "sessions", "calls", "reports", "settings"];
+    let activeAdminMainTab = "liaisons";
+    let activeReportSubTab = "filter";
 
-    function setAdminSectionOpen(secId, open) {
-      const body = document.getElementById("body-" + secId);
-      const chev = document.getElementById("chevron-" + secId);
-      if (!body) return;
-      body.classList.toggle("hidden", !open);
-      if (chev) {
-        chev.style.transform = open ? "rotate(180deg)" : "rotate(0deg)";
-      }
-      if (open && secId === "secCharts") {
+    function switchAdminMainTab(tabKey) {
+      activeAdminMainTab = ADMIN_MAIN_TABS.includes(tabKey) ? tabKey : "liaisons";
+
+      ADMIN_MAIN_TABS.forEach((k) => {
+        const btn = document.getElementById("adminTabBtn-" + k);
+        const panel = document.getElementById("adminMainPanel-" + k);
+        const active = k === activeAdminMainTab;
+        if (btn) {
+          btn.className = active
+            ? "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5"
+            : "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5";
+        }
+        if (panel) {
+          panel.classList.toggle("hidden", !active);
+        }
+      });
+
+      if (activeAdminMainTab === "reports" && activeReportSubTab === "charts") {
         setTimeout(() => {
           Object.values(adminCharts).forEach((ch) => {
             if (ch && typeof ch.resize === "function") ch.resize();
@@ -4304,19 +4644,47 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       }
     }
 
-    function toggleAdminSection(secId) {
-      const body = document.getElementById("body-" + secId);
-      if (!body) return;
-      const willOpen = body.classList.contains("hidden");
-      setAdminSectionOpen(secId, willOpen);
-    }
+    function switchReportSubTab(subKey) {
+      activeReportSubTab = subKey === "charts" ? "charts" : "filter";
+      const filterPanel = document.getElementById("reportSubTabFilterPanel");
+      const chartsPanel = document.getElementById("reportSubTabChartsPanel");
+      const filterBtn = document.getElementById("reportSubTabFilterBtn");
+      const chartsBtn = document.getElementById("reportSubTabChartsBtn");
 
-    function toggleAllAdminSections(open) {
-      ADMIN_SECTION_IDS.forEach((id) => setAdminSectionOpen(id, open));
+      if (filterPanel) filterPanel.classList.toggle("hidden", activeReportSubTab !== "filter");
+      if (chartsPanel) chartsPanel.classList.toggle("hidden", activeReportSubTab !== "charts");
+
+      if (filterBtn) {
+        filterBtn.className = activeReportSubTab === "filter"
+          ? "h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
+          : "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
+      }
+      if (chartsBtn) {
+        chartsBtn.className = activeReportSubTab === "charts"
+          ? "h-10 px-4 rounded-xl bg-razavi-azure text-white text-xs sm:text-sm font-extrabold transition"
+          : "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
+      }
+
+      if (activeReportSubTab === "charts") {
+        setTimeout(() => {
+          Object.values(adminCharts).forEach((ch) => {
+            if (ch && typeof ch.resize === "function") ch.resize();
+          });
+        }, 60);
+      }
     }
 
     function openAdminSection(secId) {
-      setAdminSectionOpen(secId, true);
+      if (secId === "secCalls") switchAdminMainTab("calls");
+      else if (secId === "secCharts") {
+        switchAdminMainTab("reports");
+        switchReportSubTab("charts");
+      } else if (secId === "secFilter") {
+        switchAdminMainTab("reports");
+        switchReportSubTab("filter");
+      } else if (secId === "secRecords") switchAdminMainTab("sessions");
+      else if (secId === "secLiaisons") switchAdminMainTab("liaisons");
+      else if (secId === "secPass") switchAdminMainTab("settings");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
