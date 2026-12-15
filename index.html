@@ -37,120 +37,374 @@
       }
 
       const canvas = document.createElement("canvas");
-      const width = 1280;
-      const height = 760;
+      const width = 1360;
+      const height = 800;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
 
-      // Razavi Emerald + Azure + Gold background gradient
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-      bgGrad.addColorStop(0, "#042b23");
-      bgGrad.addColorStop(0.5, "#064e3b");
-      bgGrad.addColorStop(1, "#0c3b66");
-      ctx.fillStyle = bgGrad;
+      const toFa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
+
+      // 1. Parchment / ivory base background
+      const baseGrad = ctx.createRadialGradient(width / 2, height / 2, 120, width / 2, height / 2, width * 0.72);
+      baseGrad.addColorStop(0, "#fdfaf2");
+      baseGrad.addColorStop(0.65, "#f5efe0");
+      baseGrad.addColorStop(1, "#e7dcc3");
+      ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle golden shamsa / dome decorative lines
+      // Subtle inner paper tint & filigree border lines
       ctx.save();
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(width / 2, 115, 220, Math.PI, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(width / 2, 115, 250, Math.PI, 0);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(180, 125, 32, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(86, 86, width - 172, height - 172);
       ctx.restore();
 
-      // Outer gold frame
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 6;
+      // Helper: draw 8-point Razavi rosette / star ornament
+      function drawRosette(cx, cy, rOuter, rInner, fillStyle, strokeStyle, lineWidth = 1.5) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const ang = (i * Math.PI) / 8;
+          const rad = i % 2 === 0 ? rOuter : rInner;
+          const x = Math.cos(ang) * rad;
+          const y = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, rInner * 0.52, 0, Math.PI * 2);
+        ctx.fillStyle = "#fef3c7";
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Helper: draw ornamental tazhib tile unit along borders
+      function drawTazhibTile(x, y, size, alt = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = alt ? "#065f46" : "#0f4c5c";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.45);
+        ctx.lineTo(size * 0.45, 0);
+        ctx.lineTo(0, size * 0.45);
+        ctx.lineTo(-size * 0.45, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Outer & inner Tazhib frame bands
+      ctx.save();
+      ctx.strokeStyle = "#064e3b";
+      ctx.lineWidth = 16;
       ctx.strokeRect(24, 24, width - 48, height - 48);
 
-      // Inner cream/ivory ID card panel
-      ctx.fillStyle = "#fffdf7";
-      ctx.fillRect(48, 185, width - 96, height - 233);
-      ctx.strokeStyle = "rgba(217, 119, 6, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(48, 185, width - 96, height - 233);
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, width - 28, height - 28);
+      ctx.strokeRect(34, 34, width - 68, height - 68);
 
-      // Top Razavi Hierarchical Header:
-      // نمایندگی آستان قدس رضوی استان گلستان
-      // کانون تخصصی قرآن
-      // دبیرخانه
+      ctx.strokeStyle = "#065f46";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(56, 56, width - 112, height - 112);
+
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(63, 63, width - 126, height - 126);
+
+      // Repeating tiles along top, bottom, left, right bands
+      for (let x = 112; x <= width - 112; x += 48) {
+        drawTazhibTile(x, 56, 18, Math.floor(x / 48) % 2 === 0);
+        drawTazhibTile(x, height - 56, 18, Math.floor(x / 48) % 2 === 1);
+      }
+      for (let y = 112; y <= height - 112; y += 48) {
+        drawTazhibTile(56, y, 18, Math.floor(y / 48) % 2 === 0);
+        drawTazhibTile(width - 56, y, 18, Math.floor(y / 48) % 2 === 1);
+      }
+
+      // Four corner rosettes
+      const corners = [
+        [56, 56],
+        [width - 56, 56],
+        [56, height - 56],
+        [width - 56, height - 56]
+      ];
+      corners.forEach(([cx, cy]) => {
+        drawRosette(cx, cy, 34, 17, "#064e3b", "#f59e0b", 2);
+      });
+      ctx.restore();
+
+      // 2. Top arch / mihrab cartouche header
+      const archCx = width / 2;
+      const archTopY = 74;
+      ctx.save();
+      const archGrad = ctx.createLinearGradient(archCx, archTopY, archCx, archTopY + 195);
+      archGrad.addColorStop(0, "#043b2e");
+      archGrad.addColorStop(0.65, "#065f46");
+      archGrad.addColorStop(1, "#084c61");
+
+      ctx.beginPath();
+      ctx.moveTo(archCx - 295, archTopY + 188);
+      ctx.lineTo(archCx - 295, archTopY + 95);
+      ctx.quadraticCurveTo(archCx - 295, archTopY + 18, archCx - 165, archTopY + 8);
+      ctx.quadraticCurveTo(archCx - 65, archTopY + 2, archCx, archTopY - 6);
+      ctx.quadraticCurveTo(archCx + 65, archTopY + 2, archCx + 165, archTopY + 8);
+      ctx.quadraticCurveTo(archCx + 295, archTopY + 18, archCx + 295, archTopY + 95);
+      ctx.lineTo(archCx + 295, archTopY + 188);
+      ctx.closePath();
+      ctx.fillStyle = archGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#d97706";
+      ctx.stroke();
+
+      // Inner gold filigree inside arch
+      ctx.beginPath();
+      ctx.moveTo(archCx - 283, archTopY + 180);
+      ctx.lineTo(archCx - 283, archTopY + 96);
+      ctx.quadraticCurveTo(archCx - 283, archTopY + 26, archCx - 158, archTopY + 16);
+      ctx.quadraticCurveTo(archCx - 60, archTopY + 10, archCx, archTopY + 3);
+      ctx.quadraticCurveTo(archCx + 60, archTopY + 10, archCx + 158, archTopY + 16);
+      ctx.quadraticCurveTo(archCx + 283, archTopY + 26, archCx + 283, archTopY + 96);
+      ctx.lineTo(archCx + 283, archTopY + 180);
+      ctx.strokeStyle = "rgba(253, 230, 138, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Mini Razavi dome emblem at top of arch
+      ctx.beginPath();
+      ctx.arc(archCx, archTopY + 24, 15, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#fbbf24";
+      ctx.fill();
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillRect(archCx - 1.5, archTopY + 2, 3, 8);
+
       ctx.textAlign = "center";
       ctx.fillStyle = "#fde68a";
-      ctx.font = "800 22px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("نمایندگی آستان قدس رضوی استان گلستان", width / 2, 64);
+      ctx.font = "800 20px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("نمایندگی آستان قدس رضوی استان گلستان", archCx, archTopY + 64);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 26px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("کانون تخصصی قرآن", width / 2, 102);
+      ctx.font = "900 23px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("کانون تخصصی قرآن — دبیرخانه", archCx, archTopY + 96);
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "700 20px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("دبیرخانه", width / 2, 134);
+      // Ribbon banner for "شناسنامه رسمی جلسه خانگی قرآن"
+      const ribW = 390;
+      const ribH = 42;
+      const ribX = archCx - ribW / 2;
+      const ribY = archTopY + 114;
+      const ribGrad = ctx.createLinearGradient(ribX, ribY, ribX + ribW, ribY);
+      ribGrad.addColorStop(0, "#92400e");
+      ribGrad.addColorStop(0.5, "#d97706");
+      ribGrad.addColorStop(1, "#92400e");
 
-      ctx.fillStyle = "#d1fae5";
-      ctx.font = "800 18px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", width / 2, 166);
+      ctx.fillStyle = ribGrad;
+      ctx.beginPath();
+      ctx.roundRect(ribX, ribY, ribW, ribH, 21);
+      ctx.fill();
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
-      // Session title banner inside card
-      ctx.fillStyle = "#064e3b";
-      ctx.fillRect(82, 212, width - 164, 68);
+      ctx.fillStyle = "#fffbeb";
+      ctx.font = "900 19px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", archCx, ribY + 27);
+      ctx.restore();
+
+      // 3. Tilted tracking code stamp on left above left column
+      ctx.save();
+      const stampCx = 235;
+      const stampCy = 228;
+      ctx.translate(stampCx, stampCy);
+      ctx.rotate((-8 * Math.PI) / 180);
+
+      const stW = 240;
+      const stH = 68;
+      ctx.fillStyle = "#fffdf7";
+      ctx.beginPath();
+      ctx.roundRect(-stW / 2, -stH / 2, stW, stH, 10);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#b45309";
+      ctx.stroke();
+
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-stW / 2 + 5, -stH / 2 + 5, stW - 10, stH - 10);
+      ctx.setLineDash([]);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#92400e";
+      ctx.font = "800 14px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("کد رهگیری:", 0, -8);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 18px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText(toFa(rec.trackingCode || "-"), 0, 17);
+      ctx.restore();
+
+      // 4. Central Session Title Cartouche
+      const titleCartW = 860;
+      const titleCartH = 66;
+      const titleCartX = (width - titleCartW) / 2;
+      const titleCartY = 278;
+
+      ctx.save();
+      const titleGrad = ctx.createLinearGradient(titleCartX, titleCartY, titleCartX + titleCartW, titleCartY);
+      titleGrad.addColorStop(0, "#043b2e");
+      titleGrad.addColorStop(0.5, "#065f46");
+      titleGrad.addColorStop(1, "#043b2e");
+
+      ctx.fillStyle = titleGrad;
+      ctx.beginPath();
+      ctx.roundRect(titleCartX, titleCartY, titleCartW, titleCartH, 16);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#d97706";
+      ctx.stroke();
+
+      // Side medallions on title banner
+      drawRosette(titleCartX + 24, titleCartY + titleCartH / 2, 18, 9, "#fbbf24", "#fffbeb", 1.2);
+      drawRosette(titleCartX + titleCartW - 24, titleCartY + titleCartH / 2, 18, 9, "#fbbf24", "#fffbeb", 1.2);
+
+      const sessionTitleStr = `جلسه قرآنی: ${rec.sessionName || "بدون عنوان"}`;
+      ctx.textAlign = "center";
       ctx.fillStyle = "#fde68a";
-      ctx.font = "900 30px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText(`جلسه قرآنی: ${rec.sessionName || "بدون عنوان"}`, width / 2, 256);
+      ctx.font = sessionTitleStr.length > 34 ? "900 24px Vazirmatn, Tahoma, sans-serif" : "900 28px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText(toFa(sessionTitleStr), width / 2, titleCartY + 42);
+      ctx.restore();
 
-      // Info cards grid (2x3)
+      // 5. Six ornamental information boxes (3 rows x 2 columns in RTL order)
       const neighborhoodLabel = (rec.neighborhood || "").trim() || (rec.cityOrVillage || "").trim() || "-";
-      const populationLabel = `${toPersianDigits(rec.avgAttendeesCount || 0)} نفر (ثابت: ${toPersianDigits(rec.fixedMembersCount || 0)})`;
-      const fields = [
-        { label: "شهرستان", value: rec.county || "-" },
+      const populationLabel = `${toFa(rec.avgAttendeesCount || 0)} نفر (ثابت: ${toFa(rec.fixedMembersCount || 0)})`;
+      const timingLabel = `${rec.activityStatus || "-"}${rec.usualTimeRange ? " • ساعت " + toFa(rec.usualTimeRange) : ""}`;
+      const hostLabel = `${rec.hostFullName || "-"}${rec.hostPhone ? " (" + toFa(rec.hostPhone) + ")" : ""}`;
+
+      // Arranged so idx 0..5 map cleanly to RTL grid (right col = even, left col = odd)
+      const boxes = [
+        { label: "مسئول جلسه", value: hostLabel },
         { label: "محله / محدوده", value: neighborhoodLabel },
-        { label: "مسئول جلسه", value: `${rec.hostFullName || "-"}${rec.hostPhone ? " (" + toPersianDigits(rec.hostPhone) + ")" : ""}` },
-        { label: "جمعیت جلسه", value: populationLabel },
-        { label: "وضعیت و زمان برگزاری", value: `${rec.activityStatus || "-"}${rec.usualTimeRange ? " • " + rec.usualTimeRange : ""}` },
-        { label: "رابط قرآنی و کد رهگیری", value: `${rec.liaisonFullName || "-"} | ${rec.trackingCode || "-"}` }
+        { label: "شهرستان", value: rec.county || "-" },
+        { label: "رابط قرآنی", value: rec.liaisonFullName || "-" },
+        { label: "وضعیت و زمان برگزاری", value: timingLabel },
+        { label: "جمعیت جلسه", value: populationLabel }
       ];
 
-      const startX = 82;
-      const startY = 305;
-      const boxW = 544;
-      const boxH = 104;
-      const gapX = 28;
-      const gapY = 20;
+      const gridLeft = 112;
+      const gridTop = 368;
+      const colGap = 36;
+      const rowGap = 22;
+      const boxW = (width - gridLeft * 2 - colGap) / 2;
+      const boxH = 98;
 
-      fields.forEach((f, idx) => {
-        const col = idx % 2;
+      boxes.forEach((item, idx) => {
+        const isRightCol = idx % 2 === 0;
         const row = Math.floor(idx / 2);
-        // RTL order: col 0 on right, col 1 on left
-        const x = col === 0 ? startX + boxW + gapX : startX;
-        const y = startY + row * (boxH + gapY);
+        const x = isRightCol ? gridLeft + boxW + colGap : gridLeft;
+        const y = gridTop + row * (boxH + rowGap);
 
-        ctx.fillStyle = idx % 2 === 0 ? "#f0fdf4" : "#eff6ff";
-        ctx.fillRect(x, y, boxW, boxH);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(x, y, boxW, boxH);
+        ctx.save();
+        // Soft drop shadow
+        ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 4, boxW, boxH, 12);
+        ctx.fill();
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#047857";
-        ctx.font = "700 18px Vazirmatn, Tahoma, sans-serif";
-        ctx.fillText(f.label, x + boxW - 22, y + 34);
+        // Cream card fill
+        ctx.fillStyle = "#fffdf8";
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxW, boxH, 12);
+        ctx.fill();
 
+        // Double gold/emerald border
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#c58b2a";
+        ctx.stroke();
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(6, 95, 70, 0.35)";
+        ctx.beginPath();
+        ctx.roundRect(x + 5, y + 5, boxW - 10, boxH - 10, 9);
+        ctx.stroke();
+
+        // Small corner accents inside each box
+        const acc = 10;
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.6;
+        // Top-right corner
+        ctx.beginPath();
+        ctx.moveTo(x + boxW - 12, y + 12 + acc);
+        ctx.lineTo(x + boxW - 12, y + 12);
+        ctx.lineTo(x + boxW - 12 - acc, y + 12);
+        ctx.stroke();
+        // Bottom-left corner
+        ctx.beginPath();
+        ctx.moveTo(x + 12, y + boxH - 12 - acc);
+        ctx.lineTo(x + 12, y + boxH - 12);
+        ctx.lineTo(x + 12 + acc, y + boxH - 12);
+        ctx.stroke();
+
+        // Centered label & value
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#92400e";
+        ctx.font = "800 17px Vazirmatn, Tahoma, sans-serif";
+        ctx.fillText(toFa(item.label), x + boxW / 2, y + 36);
+
+        const valStr = toFa(item.value);
         ctx.fillStyle = "#0f172a";
-        ctx.font = "900 22px Vazirmatn, Tahoma, sans-serif";
-        const textVal = String(f.value);
-        ctx.fillText(textVal.length > 44 ? textVal.slice(0, 44) + "..." : textVal, x + boxW - 22, y + 74);
+        ctx.font = valStr.length > 34 ? "900 19px Vazirmatn, Tahoma, sans-serif" : "900 22px Vazirmatn, Tahoma, sans-serif";
+        const displayVal = valStr.length > 46 ? valStr.slice(0, 46) + "…" : valStr;
+        ctx.fillText(displayVal, x + boxW / 2, y + 72);
+        ctx.restore();
       });
 
-      // Footer note
+      // 6. Bottom footer pill banner
+      const footW = 670;
+      const footH = 44;
+      const footX = (width - footW) / 2;
+      const footY = height - 124;
+
+      ctx.save();
+      ctx.fillStyle = "#fffdf7";
+      ctx.beginPath();
+      ctx.roundRect(footX, footY, footW, footH, 22);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#d97706";
+      ctx.stroke();
+
       ctx.textAlign = "center";
-      ctx.fillStyle = "#475569";
-      ctx.font = "700 17px Vazirmatn, Tahoma, sans-serif";
-      ctx.fillText("سامانه شناسایی و ساماندهی جلسات خانگی قرآن — استان گلستان", width / 2, height - 64);
+      ctx.fillStyle = "#064e3b";
+      ctx.font = "800 16px Vazirmatn, Tahoma, sans-serif";
+      ctx.fillText("سامانه شناسایی و ساماندهی جلسات خانگی قرآن — استان گلستان", width / 2, footY + 28);
+      ctx.restore();
 
       const link = document.createElement("a");
       link.download = `shenasnameh-jalaseh-${rec.trackingCode || "session"}.png`;
