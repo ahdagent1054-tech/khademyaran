@@ -1028,8 +1028,8 @@
             <div id="kpiLiaisonsCount" class="text-xl sm:text-2xl font-black text-sky-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200">
-            <div class="text-xs font-bold text-amber-800 leading-snug">مسئولین جلسات</div>
-            <div id="kpiHostsCount" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
+            <div class="text-xs font-bold text-amber-800 leading-snug">تعداد محلات</div>
+            <div id="kpiNeighborhoodsCount" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
           </div>
           <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="text-xs font-bold text-purple-900 leading-snug">جمعیت جلسات</div>
@@ -1352,13 +1352,13 @@
                 </div>
 
                 <div>
-                  <label for="callContactContext" class="block text-xs font-bold text-slate-700 mb-1">شهرستان و جلسه</label>
+                  <label for="callContactContext" class="block text-xs font-bold text-slate-700 mb-1">شهرستان</label>
                   <input
                     type="text"
                     id="callContactContext"
                     readonly
                     aria-readonly="true"
-                    placeholder="شهرستان / جلسه"
+                    placeholder="شهرستان"
                     class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs sm:text-sm text-slate-700 cursor-not-allowed outline-none"
                   />
                 </div>
@@ -2153,6 +2153,24 @@
       localStorage.setItem(STORAGE_KEY_SEQ_STATE, JSON.stringify(state));
     }
 
+    function formatCallContextDisplay(rawContext, roleOrCategory = "") {
+      const ctx = String(rawContext || "").trim();
+      const roleStr = String(roleOrCategory || activeCallCategory || "").trim();
+      if (!ctx || ctx === "-") return "";
+      const isSessionHost = roleStr.includes("مسئولین جلسات") || roleStr.includes("مسئول جلسه");
+      if (isSessionHost) {
+        return ctx;
+      }
+      // Strip trailing " - ..." or " • ..." session suffix when not مسئولین جلسات
+      if (ctx.includes(" - ")) {
+        return ctx.split(" - ")[0].trim();
+      }
+      if (ctx.includes(" • ")) {
+        return ctx.split(" • ")[0].trim();
+      }
+      return ctx;
+    }
+
     function applyContactToLockedInputs(contact) {
       const nameEl = document.getElementById("callContactName");
       const ctxEl = document.getElementById("callContactContext");
@@ -2164,8 +2182,9 @@
         updateDirectDialLink();
         return;
       }
+      const roleHint = contact.role || contact.category || activeCallCategory || "";
       if (nameEl) nameEl.value = contact.name || "";
-      if (ctxEl) ctxEl.value = contact.context || "";
+      if (ctxEl) ctxEl.value = formatCallContextDisplay(contact.context || "", roleHint);
       if (phoneEl) phoneEl.value = contact.phone || "";
       updateDirectDialLink();
     }
@@ -4207,10 +4226,11 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         if (key) uniqueLiaisons.add(key);
       });
 
-      const uniqueHosts = new Set();
+      const uniqueNeighborhoods = new Set();
       allRecords.forEach((r) => {
-        const key = normalizePhone(r.hostPhone) || (r.hostFullName || "").trim();
-        if (key) uniqueHosts.add(key);
+        const nb = (r.neighborhood || "").trim();
+        const locFallback = nb || (r.cityOrVillage || "").trim();
+        if (locFallback) uniqueNeighborhoods.add(locFallback);
       });
 
       const uniqueActivists = new Set();
@@ -4245,12 +4265,12 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
       document.getElementById("kpiTotalSessions").textContent = toPersianDigits(totalSessions);
       const elL = document.getElementById("kpiLiaisonsCount");
-      const elH = document.getElementById("kpiHostsCount");
+      const elH = document.getElementById("kpiNeighborhoodsCount");
       const elPopAvg = document.getElementById("kpiSessionPopulationAvg");
       const elPopBrk = document.getElementById("kpiSessionPopulationBreakdown");
       const elC = document.getElementById("kpiCountiesCount");
       if (elL) elL.textContent = toPersianDigits(uniqueLiaisons.size);
-      if (elH) elH.textContent = toPersianDigits(uniqueHosts.size);
+      if (elH) elH.textContent = toPersianDigits(uniqueNeighborhoods.size);
       if (elPopAvg) elPopAvg.textContent = toPersianDigits(avgPopulationPerSession);
 
       if (elC) elC.textContent = toPersianDigits(uniqueCounties.size);
