@@ -4901,7 +4901,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
         if (data && data.status === "success") {
           if (Array.isArray(data.records)) {
-            saveRecordsToLocal(data.records);
+            const deletedSessionSet = new Set(getDeletedSessionCodes());
+            const cleanServerRecords = data.records.filter((r) => !deletedSessionSet.has(String(r?.trackingCode || "").trim()));
+            saveRecordsToLocal(cleanServerRecords);
           }
           if (Array.isArray(data.liaisons)) {
             const deletedSet = new Set(getDeletedLiaisonPhones());
@@ -5411,9 +5413,21 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
       closeEditLiaisonForm();
       renderAdminDashboard();
+      postToAppsScript({
+        action: "saveLiaison",
+        pass: getAdminPasscode(),
+        liaison: {
+          originalPhone: origPhone,
+          phone,
+          fullName,
+          county,
+          deputyName,
+          deputyPhone
+        }
+      });
     }
 
-    function deleteLiaisonFromAdmin(phone, fullName = "") {
+    async function deleteLiaisonFromAdmin(phone, fullName = "") {
       const p = normalizePhone(phone);
       const n = String(fullName || "").trim();
       if (!confirm(`آیا از حذف رابط «${n || p}» اطمینان دارید؟`)) return;
@@ -5435,6 +5449,16 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       });
       saveCustomContacts(nextCustom);
       renderAdminDashboard();
+      if (p) {
+        const resp = await postToAppsScript({
+          action: "deleteLiaison",
+          pass: getAdminPasscode(),
+          phone: p
+        });
+        if (resp && resp.status === "error") {
+          alert("خطا در حذف رابط از گوگل شیت: " + (resp.message || "رمز یا دسترسی را بررسی کنید"));
+        }
+      }
     }
 
     function renderLiaisonsList() {
@@ -5686,13 +5710,22 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("recordDetailModal").classList.add("hidden");
     }
 
-    function deleteSessionRecord(trackingCode) {
+    async function deleteSessionRecord(trackingCode) {
       const code = String(trackingCode || "").trim();
+      if (!code) return;
       if (!confirm(`آیا از حذف جلسه با کد رهگیری ${code} اطمینان دارید؟`)) return;
       markSessionDeleted(code);
       const updated = getSavedRecords().filter((r) => String(r?.trackingCode || "").trim() !== code);
       saveRecordsToLocal(updated);
       renderAdminDashboard();
+      const resp = await postToAppsScript({
+        action: "deleteSession",
+        pass: getAdminPasscode(),
+        trackingCode: code
+      });
+      if (resp && resp.status === "error") {
+        alert("خطا در حذف از گوگل شیت: " + (resp.message || "رمز یا دسترسی را بررسی کنید"));
+      }
     }
 
     function escapeCsvCell(val) {
@@ -6342,9 +6375,15 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         extraNotesText
       };
 
+      const updatedRec = records[idx];
       saveRecordsToLocal(records);
       closeEditSessionForm();
       renderAdminDashboard();
+      postToAppsScript({
+        action: "updateSession",
+        pass: getAdminPasscode(),
+        record: updatedRec
+      });
     }
 
     document.addEventListener("DOMContentLoaded", initApp);
