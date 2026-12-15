@@ -507,6 +507,22 @@
       background-image: url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M42 2 L52 32 L82 42 L52 52 L42 82 L32 52 L2 42 L32 32 Z'/%3E%3Ccircle cx='42' cy='42' r='15'/%3E%3Ccircle cx='42' cy='42' r='6'/%3E%3C/g%3E%3C/svg%3E");
     }
 
+    body.admin-clean-bg {
+      background-image: linear-gradient(155deg, #0b2520 0%, #0f3d33 45%, #113454 100%) !important;
+    }
+    body.admin-clean-bg .razavi-decor-bg {
+      display: none !important;
+    }
+    body.admin-clean-bg .glass-card {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28) !important;
+    }
+    .admin-main-tab {
+      color: #1e293b;
+      background-color: #ffffff;
+    }
+
     .glass-card {
       background: #ffffff;
       border: 1px solid rgba(217, 119, 6, 0.35);
@@ -599,12 +615,42 @@
         border: 1px solid #cbd5e1 !important;
       }
     }
+
+    #formWizardContainer label {
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    #formWizardContainer input[type="text"],
+    #formWizardContainer input[type="tel"],
+    #formWizardContainer input[type="number"],
+    #formWizardContainer input[type="time"],
+    #formWizardContainer select,
+    #formWizardContainer textarea {
+      padding-left: 1.05rem;
+      padding-right: 1.05rem;
+      line-height: 1.7;
+    }
+    #formWizardContainer .option-tile {
+      padding: 0.85rem 1.15rem;
+      gap: 0.9rem;
+      line-height: 1.7;
+    }
+    #formWizardContainer .skill-pill {
+      padding: 0.55rem 0.95rem;
+      gap: 0.55rem;
+      line-height: 1.6;
+    }
+    #formWizardContainer .wizard-step > .space-y-4,
+    #formWizardContainer .wizard-step > .space-y-5 {
+      row-gap: 1.25rem;
+    }
+
   </style>
 </head>
 <body class="razavi-pattern antialiased selection:bg-amber-200 selection:text-emerald-950">
 
   <!-- پس‌زمینه تزئینی گنبد و شمسه حرم مطهر رضوی -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
+  <div class="razavi-decor-bg pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
     <svg class="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] text-amber-400 opacity-15" viewBox="0 0 200 200" fill="none">
       <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 3" />
       <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1.1" />
@@ -2383,115 +2429,236 @@
     </div>
   </div>
 
-  <!-- فرم ویرایش فرم جلسه -->
-  <div id="editSessionFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-sky-300 space-y-4">
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-        <h3 class="text-base font-black text-sky-950">ویرایش اطلاعات جلسه</h3>
-        <button type="button" onclick="closeEditSessionForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+  <!-- فرم ویرایش کامل جزئیات جلسه -->
+  <div id="editSessionFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-sky-300 space-y-5">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-sky-950">ویرایش کامل جزئیات جلسه</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">تمامی بخش‌های اطلاعات رابط، مشخصات جلسه، زمان‌بندی، اعضا، فعالیت‌های قرآنی، نیازها، استعدادها و کنشگری اجتماعی قابل ویرایش است.</p>
+        </div>
+        <button type="button" onclick="closeEditSessionForm()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold shrink-0">✕</button>
       </div>
 
       <input type="hidden" id="editSessionTrackingCodeInput" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+
+      <!-- بخش ۱: اطلاعات رابط قرآنی و تکمیل‌کننده -->
+      <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+        <div class="text-xs sm:text-sm font-black text-razavi-emerald">۱. اطلاعات رابط و تکمیل‌کننده فرم</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div>
+            <label for="editSessionSubmitterRoleInput" class="block text-xs font-bold text-slate-700 mb-1">سمت تکمیل‌کننده</label>
+            <select id="editSessionSubmitterRoleInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب سمت...</option>
+              <option value="رابط قرآنی">رابط قرآنی</option>
+              <option value="جانشین رابط">جانشین رابط</option>
+              <option value="مسئول جلسات">مسئول جلسات</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSessionLiaisonNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام رابط قرآنی</label>
+            <input type="text" id="editSessionLiaisonNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionLiaisonPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره همراه رابط</label>
+            <input type="tel" id="editSessionLiaisonPhoneInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600 text-left font-bold" />
+          </div>
+          <div>
+            <label for="editSessionCountyInput" class="block text-xs font-bold text-slate-700 mb-1">شهرستان <span class="text-red-500">*</span></label>
+            <select id="editSessionCountyInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب شهرستان...</option>
+              <option value="گرگان">گرگان</option>
+              <option value="گنبد کاووس">گنبد کاووس</option>
+              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+              <option value="بندر ترکمن">بندر ترکمن</option>
+              <option value="آزادشهر">آزادشهر</option>
+              <option value="کردکوی">کردکوی</option>
+              <option value="کلاله">کلاله</option>
+              <option value="آق‌قلا">آق‌قلا</option>
+              <option value="مینودشت">مینودشت</option>
+              <option value="گالیکش">گالیکش</option>
+              <option value="رامیان">رامیان</option>
+              <option value="بندر گز">بندر گز</option>
+              <option value="مراوه‌تپه">مراوه‌تپه</option>
+              <option value="گمیشان">گمیشان</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- بخش ۲: مشخصات جلسه و محل برگزاری -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="text-xs sm:text-sm font-black text-slate-800">۲. مشخصات جلسه و محل برگزاری</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div>
+            <label for="editSessionNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام جلسه <span class="text-red-500">*</span></label>
+            <input type="text" id="editSessionNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionHostNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام مسئول جلسه <span class="text-red-500">*</span></label>
+            <input type="text" id="editSessionHostNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionHostPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس مسئول جلسه <span class="text-red-500">*</span></label>
+            <input type="tel" id="editSessionHostPhoneInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600 text-left font-bold" />
+          </div>
+          <div>
+            <label for="editSessionCityVillageInput" class="block text-xs font-bold text-slate-700 mb-1">شهر یا روستا <span class="text-red-500">*</span></label>
+            <input type="text" id="editSessionCityVillageInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionNeighborhoodInput" class="block text-xs font-bold text-slate-700 mb-1">محله یا محدوده <span class="text-red-500">*</span></label>
+            <input type="text" id="editSessionNeighborhoodInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionVenueTypeInput" class="block text-xs font-bold text-slate-700 mb-1">نحوه محل برگزاری</label>
+            <select id="editSessionVenueTypeInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب کنید...</option>
+              <option value="منزل شخصی">منزل شخصی</option>
+              <option value="مسجد">مسجد</option>
+              <option value="حسینیه">حسینیه</option>
+              <option value="دارالقرآن">دارالقرآن</option>
+              <option value="فضای مجازی">فضای مجازی</option>
+              <option value="سایر">سایر</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label for="editSessionVenueNotesInput" class="block text-xs font-bold text-slate-700 mb-1">توضیح درباره محل برگزاری</label>
+            <input type="text" id="editSessionVenueNotesInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- بخش ۳: وضعیت فعالیت و زمان‌بندی -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="text-xs sm:text-sm font-black text-slate-800">۳. وضعیت فعالیت و زمان‌بندی</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
+          <div>
+            <label for="editSessionActivityStatusInput" class="block text-xs font-bold text-slate-700 mb-1">وضعیت فعالیت</label>
+            <select id="editSessionActivityStatusInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب کنید...</option>
+              <option value="هفتگی">هفتگی</option>
+              <option value="ماهانه">ماهانه</option>
+              <option value="مناسبتی">مناسبتی</option>
+              <option value="متناوب">متناوب</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSessionStartYearInput" class="block text-xs font-bold text-slate-700 mb-1">سال شروع فعالیت</label>
+            <input type="text" id="editSessionStartYearInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionMonthlyCountInput" class="block text-xs font-bold text-slate-700 mb-1">دفعات در ماه</label>
+            <input type="text" id="editSessionMonthlyCountInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionStartTimeInput" class="block text-xs font-bold text-slate-700 mb-1">ساعت شروع</label>
+            <input type="time" id="editSessionStartTimeInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600 text-left font-bold" />
+          </div>
+          <div>
+            <label for="editSessionEndTimeInput" class="block text-xs font-bold text-slate-700 mb-1">ساعت پایان</label>
+            <input type="time" id="editSessionEndTimeInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600 text-left font-bold" />
+          </div>
+        </div>
         <div>
-          <label for="editSessionNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام جلسه <span class="text-red-500">*</span></label>
-          <input type="text" id="editSessionNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">روزهای برگزاری</label>
+          <div id="editSessionMeetingDaysContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- بخش ۴: اعضا و گروه‌های سنی -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="text-xs sm:text-sm font-black text-slate-800">۴. اعضا و گروه‌های سنی</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div>
+            <label for="editSessionFixedMembersInput" class="block text-xs font-bold text-slate-700 mb-1">تعداد اعضای ثابت</label>
+            <input type="number" min="0" id="editSessionFixedMembersInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionAvgAttendeesInput" class="block text-xs font-bold text-slate-700 mb-1">میانگین حاضران</label>
+            <input type="number" min="0" id="editSessionAvgAttendeesInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionKhademyarInput" class="block text-xs font-bold text-slate-700 mb-1">خادمیار رضوی</label>
+            <input type="number" min="0" id="editSessionKhademyarInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <div>
+            <label for="editSessionYavarInput" class="block text-xs font-bold text-slate-700 mb-1">یاور رضوی</label>
+            <input type="number" min="0" id="editSessionYavarInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">گروه‌های سنی</label>
+          <div id="editSessionAgeGroupsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- بخش ۵ و ۶: فعالیت‌های قرآنی، همکاری، نیازهای حمایتی و کنشگری اجتماعی -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs sm:text-sm">
+        <div class="text-xs sm:text-sm font-black text-slate-800">۵. فعالیت‌های قرآنی، حمایتی و کنشگری اجتماعی</div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">فعالیت‌های قرآنی</label>
+          <div id="editSessionQuranActivitiesContainer" class="flex flex-wrap gap-2"></div>
+          <input type="text" id="editSessionOtherQuranInput" placeholder="شرح سایر فعالیت‌های قرآنی" class="mt-2 w-full h-10 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="editSessionCoopStatusInput" class="block text-xs font-bold text-slate-700 mb-1">همکاری با مؤسسه قرآنی</label>
+            <select id="editSessionCoopStatusInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب کنید...</option>
+              <option value="بله">بله</option>
+              <option value="خیر">خیر</option>
+              <option value="در حال هماهنگی">در حال هماهنگی</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSessionCanSolveSocialInput" class="block text-xs font-bold text-slate-700 mb-1">نقش در حل مسائل اجتماعی محله</label>
+            <select id="editSessionCanSolveSocialInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب کنید...</option>
+              <option value="بله">بله</option>
+              <option value="تا حدودی">تا حدودی</option>
+              <option value="خیر">خیر</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSessionHasNearbyInput" class="block text-xs font-bold text-slate-700 mb-1">جلسات قرآن دیگر در محله</label>
+            <select id="editSessionHasNearbyInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+              <option value="">انتخاب کنید...</option>
+              <option value="بله">بله</option>
+              <option value="خیر">خیر</option>
+              <option value="اطلاع ندارم">اطلاع ندارم</option>
+            </select>
+          </div>
         </div>
 
         <div>
-          <label for="editSessionHostNameInput" class="block text-xs font-bold text-slate-700 mb-1">نام مسئول جلسه <span class="text-red-500">*</span></label>
-          <input type="text" id="editSessionHostNameInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">نیازهای حمایتی جلسه</label>
+          <div id="editSessionSupportNeedsContainer" class="flex flex-wrap gap-2"></div>
+          <input type="text" id="editSessionOtherSupportInput" placeholder="توضیح سایر نیازهای حمایتی" class="mt-2 w-full h-10 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
         </div>
 
         <div>
-          <label for="editSessionHostPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس مسئول جلسه <span class="text-red-500">*</span></label>
-          <input type="tel" id="editSessionHostPhoneInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600 text-left font-bold" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">فعالیت‌های اجتماعی</label>
+          <div id="editSessionSocialActivitiesContainer" class="flex flex-wrap gap-2"></div>
+          <input type="text" id="editSessionOtherSocialInput" placeholder="توضیح سایر فعالیت‌های اجتماعی" class="mt-2 w-full h-10 px-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600" />
         </div>
 
         <div>
-          <label for="editSessionCountyInput" class="block text-xs font-bold text-slate-700 mb-1">شهرستان <span class="text-red-500">*</span></label>
-          <select id="editSessionCountyInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600">
-            <option value="">انتخاب شهرستان...</option>
-            <option value="گرگان">گرگان</option>
-            <option value="گنبد کاووس">گنبد کاووس</option>
-            <option value="علی‌آباد کتول">علی‌آباد کتول</option>
-            <option value="بندر ترکمن">بندر ترکمن</option>
-            <option value="آزادشهر">آزادشهر</option>
-            <option value="کردکوی">کردکوی</option>
-            <option value="کلاله">کلاله</option>
-            <option value="آق‌قلا">آق‌قلا</option>
-            <option value="مینودشت">مینودشت</option>
-            <option value="گالیکش">گالیکش</option>
-            <option value="رامیان">رامیان</option>
-            <option value="بندر گز">بندر گز</option>
-            <option value="مراوه‌تپه">مراوه‌تپه</option>
-            <option value="گمیشان">گمیشان</option>
-          </select>
+          <label for="editSessionTalentsSummaryInput" class="block text-xs font-bold text-slate-700 mb-1">استعدادها و توانمندی‌ها (هر فرد در یک خط: نام | شماره | توضیح | توانمندی‌ها)</label>
+          <textarea id="editSessionTalentsSummaryInput" rows="2" placeholder="مثال: علی رضایی | 0912... | نوجوان | تلاوت قرآن، حفظ قرآن" class="w-full p-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600"></textarea>
         </div>
 
         <div>
-          <label for="editSessionCityVillageInput" class="block text-xs font-bold text-slate-700 mb-1">شهر یا روستا <span class="text-red-500">*</span></label>
-          <input type="text" id="editSessionCityVillageInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
-        </div>
-
-        <div>
-          <label for="editSessionNeighborhoodInput" class="block text-xs font-bold text-slate-700 mb-1">محله یا محدوده <span class="text-red-500">*</span></label>
-          <input type="text" id="editSessionNeighborhoodInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
-        </div>
-
-        <div>
-          <label for="editSessionVenueTypeInput" class="block text-xs font-bold text-slate-700 mb-1">نحوه محل برگزاری</label>
-          <select id="editSessionVenueTypeInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600">
-            <option value="">انتخاب کنید...</option>
-            <option value="منزل شخصی">منزل شخصی</option>
-            <option value="مسجد">مسجد</option>
-            <option value="حسینیه">حسینیه</option>
-            <option value="دارالقرآن">دارالقرآن</option>
-            <option value="فضای مجازی">فضای مجازی</option>
-            <option value="سایر">سایر</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="editSessionActivityStatusInput" class="block text-xs font-bold text-slate-700 mb-1">وضعیت فعالیت</label>
-          <select id="editSessionActivityStatusInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600">
-            <option value="">انتخاب کنید...</option>
-            <option value="هفتگی">هفتگی</option>
-            <option value="ماهانه">ماهانه</option>
-            <option value="مناسبتی">مناسبتی</option>
-            <option value="متناوب">متناوب</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="editSessionFixedMembersInput" class="block text-xs font-bold text-slate-700 mb-1">تعداد اعضای ثابت</label>
-          <input type="number" min="0" id="editSessionFixedMembersInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
-        </div>
-
-        <div>
-          <label for="editSessionAvgAttendeesInput" class="block text-xs font-bold text-slate-700 mb-1">میانگین حاضران در هر جلسه</label>
-          <input type="number" min="0" id="editSessionAvgAttendeesInput" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600" />
-        </div>
-
-        <div>
-          <label for="editSessionStartTimeInput" class="block text-xs font-bold text-slate-700 mb-1">ساعت شروع</label>
-          <input type="time" id="editSessionStartTimeInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600 text-left font-bold" />
-        </div>
-
-        <div>
-          <label for="editSessionEndTimeInput" class="block text-xs font-bold text-slate-700 mb-1">ساعت پایان</label>
-          <input type="time" id="editSessionEndTimeInput" dir="ltr" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600 text-left font-bold" />
-        </div>
-
-        <div class="sm:col-span-2">
           <label for="editSessionExtraNotesInput" class="block text-xs font-bold text-slate-700 mb-1">توضیحات تکمیلی</label>
-          <textarea id="editSessionExtraNotesInput" rows="2" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:border-sky-600"></textarea>
+          <textarea id="editSessionExtraNotesInput" rows="2" class="w-full p-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600"></textarea>
         </div>
       </div>
 
       <p id="editSessionFormError" class="hidden text-xs font-bold text-red-600"></p>
 
-      <div class="pt-2 flex items-center justify-end gap-2">
+      <div class="pt-2 flex items-center justify-end gap-2 sticky bottom-0 bg-white py-2 border-t border-slate-100">
         <button type="button" onclick="closeEditSessionForm()" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
         <button type="button" onclick="submitEditSessionForm()" class="h-10 px-5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">ذخیره تغییرات</button>
       </div>
@@ -2516,7 +2683,22 @@
   </div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec"
+;
+async function postToAppsScript(payload) {
+  if (!GOOGLE_SCRIPT_URL) return null;
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return null;
+  }
+}
+
     const DEFAULT_ADMIN_PASSCODE = "1405";
     const STORAGE_KEY_PASSCODE = "golestan_quran_admin_pass_v1";
     const STORAGE_KEY_SESSIONS = "golestan_quran_sessions_v3";
@@ -5941,11 +6123,13 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       updateWizardUI();
 
       if (isAdminPageMode()) {
+        document.body.classList.add("admin-clean-bg");
         document.getElementById("formWizardContainer").classList.add("hidden");
         document.getElementById("adminPageContainer").classList.remove("hidden");
         switchAdminMainTab("liaisons");
         switchReportSubTab("filter");
       } else {
+        document.body.classList.remove("admin-clean-bg");
         document.getElementById("adminPageContainer").classList.add("hidden");
         document.getElementById("formWizardContainer").classList.remove("hidden");
       }
@@ -5953,13 +6137,30 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     window.addEventListener("hashchange", () => {
       if (isAdminPageMode()) {
+        document.body.classList.add("admin-clean-bg");
         document.getElementById("formWizardContainer").classList.add("hidden");
         document.getElementById("adminPageContainer").classList.remove("hidden");
       } else {
+        document.body.classList.remove("admin-clean-bg");
         document.getElementById("adminPageContainer").classList.add("hidden");
         document.getElementById("formWizardContainer").classList.remove("hidden");
       }
     });
+
+    function renderEditSessionCheckboxes(containerId, options, groupName, selectedValues) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const selSet = new Set(Array.isArray(selectedValues) ? selectedValues : []);
+      box.innerHTML = options.map((opt) => {
+        const checked = selSet.has(opt) ? "checked" : "";
+        return `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer hover:border-sky-400">
+            <input type="checkbox" name="${groupName}" value="${opt}" ${checked} class="w-4 h-4 accent-sky-700 rounded cursor-pointer" />
+            <span>${opt}</span>
+          </label>
+        `;
+      }).join("");
+    }
 
     function openEditSessionForm(trackingCode) {
       const code = String(trackingCode || "").trim();
@@ -5967,18 +6168,49 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (!rec) return;
 
       document.getElementById("editSessionTrackingCodeInput").value = rec.trackingCode || "";
+      document.getElementById("editSessionSubmitterRoleInput").value = rec.submitterRole || "";
+      document.getElementById("editSessionLiaisonNameInput").value = rec.liaisonFullName || "";
+      document.getElementById("editSessionLiaisonPhoneInput").value = rec.liaisonPhone || "";
+      document.getElementById("editSessionCountyInput").value = rec.county || "";
+
       document.getElementById("editSessionNameInput").value = rec.sessionName || "";
       document.getElementById("editSessionHostNameInput").value = rec.hostFullName || "";
       document.getElementById("editSessionHostPhoneInput").value = rec.hostPhone || "";
-      document.getElementById("editSessionCountyInput").value = rec.county || "";
       document.getElementById("editSessionCityVillageInput").value = rec.cityOrVillage || "";
       document.getElementById("editSessionNeighborhoodInput").value = rec.neighborhood || "";
       document.getElementById("editSessionVenueTypeInput").value = rec.venueType || "";
+      document.getElementById("editSessionVenueNotesInput").value = rec.venueNotes || "";
+
       document.getElementById("editSessionActivityStatusInput").value = rec.activityStatus || "";
-      document.getElementById("editSessionFixedMembersInput").value = rec.fixedMembersCount ?? 0;
-      document.getElementById("editSessionAvgAttendeesInput").value = rec.avgAttendeesCount ?? 0;
+      document.getElementById("editSessionStartYearInput").value = rec.startYear || "";
+      document.getElementById("editSessionMonthlyCountInput").value = rec.monthlySessionsCount || "";
       document.getElementById("editSessionStartTimeInput").value = rec.sessionStartTime || "";
       document.getElementById("editSessionEndTimeInput").value = rec.sessionEndTime || "";
+
+      renderEditSessionCheckboxes("editSessionMeetingDaysContainer", MEETING_DAYS_OPTIONS, "editMeetingDays", rec.meetingDays || []);
+      renderEditSessionCheckboxes("editSessionAgeGroupsContainer", AGE_GROUPS_OPTIONS, "editAgeGroups", rec.ageGroups || []);
+      renderEditSessionCheckboxes("editSessionQuranActivitiesContainer", QURAN_ACTIVITIES_OPTIONS, "editQuranActivities", rec.quranActivities || []);
+      renderEditSessionCheckboxes("editSessionSupportNeedsContainer", SUPPORT_NEEDS_OPTIONS, "editSupportNeeds", rec.supportNeeds || []);
+      renderEditSessionCheckboxes("editSessionSocialActivitiesContainer", SOCIAL_ACTIVITIES_OPTIONS, "editSocialActivities", rec.socialActivities || []);
+
+      document.getElementById("editSessionFixedMembersInput").value = rec.fixedMembersCount ?? 0;
+      document.getElementById("editSessionAvgAttendeesInput").value = rec.avgAttendeesCount ?? 0;
+      document.getElementById("editSessionKhademyarInput").value = rec.khademyarCount ?? 0;
+      document.getElementById("editSessionYavarInput").value = rec.yavarRazaviCount ?? 0;
+
+      document.getElementById("editSessionOtherQuranInput").value = rec.otherQuranActivityText || "";
+      document.getElementById("editSessionCoopStatusInput").value = rec.institutionCoopStatus || "";
+      document.getElementById("editSessionCanSolveSocialInput").value = rec.canSolveSocialIssues || "";
+      document.getElementById("editSessionHasNearbyInput").value = rec.hasNearbySessions || "";
+      document.getElementById("editSessionOtherSupportInput").value = rec.otherSupportNeedsText || "";
+      document.getElementById("editSessionOtherSocialInput").value = rec.otherSocialActivityText || "";
+
+      const talentsLines = (rec.talents || []).map((t) => {
+        const sk = [...(t.skills || [])];
+        if (t.otherSkill) sk.push(t.otherSkill);
+        return [t.name || "", t.phone || "", t.notes || "", sk.join("، ")].join(" | ");
+      }).join("\n");
+      document.getElementById("editSessionTalentsSummaryInput").value = talentsLines;
       document.getElementById("editSessionExtraNotesInput").value = rec.extraNotesText || "";
 
       const errEl = document.getElementById("editSessionFormError");
@@ -5995,18 +6227,60 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     function submitEditSessionForm() {
       const code = String(document.getElementById("editSessionTrackingCodeInput")?.value || "").trim();
+      const submitterRole = (document.getElementById("editSessionSubmitterRoleInput")?.value || "").trim();
+      const liaisonFullName = (document.getElementById("editSessionLiaisonNameInput")?.value || "").trim();
+      const liaisonPhone = normalizePhone(document.getElementById("editSessionLiaisonPhoneInput")?.value || "");
+      const county = (document.getElementById("editSessionCountyInput")?.value || "").trim();
+
       const sessionName = (document.getElementById("editSessionNameInput")?.value || "").trim();
       const hostFullName = (document.getElementById("editSessionHostNameInput")?.value || "").trim();
       const hostPhone = normalizePhone(document.getElementById("editSessionHostPhoneInput")?.value || "");
-      const county = (document.getElementById("editSessionCountyInput")?.value || "").trim();
       const cityOrVillage = (document.getElementById("editSessionCityVillageInput")?.value || "").trim();
       const neighborhood = (document.getElementById("editSessionNeighborhoodInput")?.value || "").trim();
       const venueType = (document.getElementById("editSessionVenueTypeInput")?.value || "").trim();
+      const venueNotes = (document.getElementById("editSessionVenueNotesInput")?.value || "").trim();
+
       const activityStatus = (document.getElementById("editSessionActivityStatusInput")?.value || "").trim();
-      const fixedMembersCount = Number(document.getElementById("editSessionFixedMembersInput")?.value || 0);
-      const avgAttendeesCount = Number(document.getElementById("editSessionAvgAttendeesInput")?.value || 0);
+      const startYear = (document.getElementById("editSessionStartYearInput")?.value || "").trim();
+      const monthlySessionsCount = (document.getElementById("editSessionMonthlyCountInput")?.value || "").trim();
       const sessionStartTime = (document.getElementById("editSessionStartTimeInput")?.value || "").trim();
       const sessionEndTime = (document.getElementById("editSessionEndTimeInput")?.value || "").trim();
+
+      const meetingDays = Array.from(document.querySelectorAll('input[name="editMeetingDays"]:checked')).map((el) => el.value);
+      const ageGroups = Array.from(document.querySelectorAll('input[name="editAgeGroups"]:checked')).map((el) => el.value);
+      const quranActivities = Array.from(document.querySelectorAll('input[name="editQuranActivities"]:checked')).map((el) => el.value);
+      const supportNeeds = Array.from(document.querySelectorAll('input[name="editSupportNeeds"]:checked')).map((el) => el.value);
+      const socialActivities = Array.from(document.querySelectorAll('input[name="editSocialActivities"]:checked')).map((el) => el.value);
+
+      const fixedMembersCount = Number(document.getElementById("editSessionFixedMembersInput")?.value || 0);
+      const avgAttendeesCount = Number(document.getElementById("editSessionAvgAttendeesInput")?.value || 0);
+      const khademyarCount = Number(document.getElementById("editSessionKhademyarInput")?.value || 0);
+      const yavarRazaviCount = Number(document.getElementById("editSessionYavarInput")?.value || 0);
+
+      const otherQuranActivityText = (document.getElementById("editSessionOtherQuranInput")?.value || "").trim();
+      const institutionCoopStatus = (document.getElementById("editSessionCoopStatusInput")?.value || "").trim();
+      const canSolveSocialIssues = (document.getElementById("editSessionCanSolveSocialInput")?.value || "").trim();
+      const hasNearbySessions = (document.getElementById("editSessionHasNearbyInput")?.value || "").trim();
+      const otherSupportNeedsText = (document.getElementById("editSessionOtherSupportInput")?.value || "").trim();
+      const otherSocialActivityText = (document.getElementById("editSessionOtherSocialInput")?.value || "").trim();
+
+      const rawTalentsText = document.getElementById("editSessionTalentsSummaryInput")?.value || "";
+      const talents = rawTalentsText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split("|").map((p) => p.trim());
+          const skills = (parts[3] || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
+          return {
+            name: parts[0] || "",
+            phone: normalizePhone(parts[1] || ""),
+            notes: parts[2] || "",
+            skills,
+            otherSkill: ""
+          };
+        });
+
       const extraNotesText = (document.getElementById("editSessionExtraNotesInput")?.value || "").trim();
       const errEl = document.getElementById("editSessionFormError");
 
@@ -6032,19 +6306,39 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
       records[idx] = {
         ...records[idx],
+        submitterRole,
+        liaisonFullName,
+        liaisonPhone,
+        county,
         sessionName,
         hostFullName,
         hostPhone,
-        county,
         cityOrVillage,
         neighborhood,
         venueType,
+        venueNotes,
         activityStatus,
-        fixedMembersCount: Math.max(0, fixedMembersCount),
-        avgAttendeesCount: Math.max(0, avgAttendeesCount),
+        startYear,
+        monthlySessionsCount,
         sessionStartTime,
         sessionEndTime,
         usualTimeRange,
+        meetingDays,
+        ageGroups,
+        quranActivities,
+        supportNeeds,
+        socialActivities,
+        fixedMembersCount: Math.max(0, fixedMembersCount),
+        avgAttendeesCount: Math.max(0, avgAttendeesCount),
+        khademyarCount: Math.max(0, khademyarCount),
+        yavarRazaviCount: Math.max(0, yavarRazaviCount),
+        otherQuranActivityText,
+        institutionCoopStatus,
+        canSolveSocialIssues,
+        hasNearbySessions,
+        otherSupportNeedsText,
+        otherSocialActivityText,
+        talents,
         extraNotesText
       };
 
