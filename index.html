@@ -29,6 +29,75 @@
       }
     };
 
+
+    function formatSessionScheduleLabel(rec) {
+      const daysArr = Array.isArray(rec?.meetingDays) ? rec.meetingDays.filter(Boolean) : [];
+      const daysStr = daysArr.length > 0 ? daysArr.join("، ") : (rec?.activityStatus || "");
+      const startT = (rec?.sessionStartTime || "").trim();
+      const endT = (rec?.sessionEndTime || "").trim();
+      let timeStr = "";
+      if (startT && endT) {
+        timeStr = `ساعت ${startT} تا ${endT}`;
+      } else if (startT || endT) {
+        timeStr = `ساعت ${startT || endT}`;
+      } else if ((rec?.usualTimeRange || "").trim()) {
+        const rawRange = String(rec.usualTimeRange).trim();
+        timeStr = rawRange.startsWith("ساعت") ? rawRange : `ساعت ${rawRange}`;
+      }
+      if (daysStr && timeStr) return `${daysStr} • ${timeStr}`;
+      return daysStr || timeStr || "-";
+    }
+
+    function formatSessionNeighborhoodVillageLabel(rec) {
+      const cityVal = (rec?.cityOrVillage || "").trim();
+      const neighVal = (rec?.neighborhood || "").trim();
+      if (cityVal && neighVal && cityVal !== neighVal) return `${cityVal} (${neighVal})`;
+      return neighVal || cityVal || "-";
+    }
+
+    function formatSessionPopulationLabel(rec) {
+      const totalPop = Number(rec?.avgAttendeesCount || 0) || Number(rec?.fixedMembersCount || 0);
+      const fa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
+      return `${fa(totalPop)} نفر`;
+    }
+
+    function getCountyLiaisonTooltipText(countyName, fallbackRec = null) {
+      const cName = String(countyName || "").trim();
+      if (!cName) return "رابط قرآنی ثبت نشده است";
+      const matches = [];
+      const seen = new Set();
+      try {
+        const lList = typeof getSavedLiaisons === "function" ? getSavedLiaisons() : [];
+        lList.forEach((l) => {
+          if (String(l?.county || "").trim() === cName && (l?.fullName || l?.phone)) {
+            const key = `${l.fullName || ""}|${l.phone || ""}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              matches.push(`${l.fullName || "بدون نام"}${l.phone ? " (" + l.phone + ")" : ""}`);
+            }
+          }
+        });
+      } catch (e) {}
+      try {
+        const rList = typeof getSavedRecords === "function" ? getSavedRecords() : [];
+        rList.forEach((r) => {
+          if (String(r?.county || "").trim() === cName && (r?.liaisonFullName || r?.liaisonPhone)) {
+            const key = `${r.liaisonFullName || ""}|${r.liaisonPhone || ""}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              matches.push(`${r.liaisonFullName || "بدون نام"}${r.liaisonPhone ? " (" + r.liaisonPhone + ")" : ""}`);
+            }
+          }
+        });
+      } catch (e) {}
+      if (matches.length === 0 && fallbackRec && (fallbackRec.liaisonFullName || fallbackRec.liaisonPhone)) {
+        matches.push(`${fallbackRec.liaisonFullName || "بدون نام"}${fallbackRec.liaisonPhone ? " (" + fallbackRec.liaisonPhone + ")" : ""}`);
+      }
+      const fa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
+      if (matches.length === 0) return `رابط قرآنی شهرستان ${cName}: ثبت نشده`;
+      return `رابط قرآنی شهرستان ${cName}: ${fa(matches.join("، "))}`;
+    }
+
     function downloadSessionIdCardPng(trackingCode) {
       const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
       if (!rec) {
@@ -325,15 +394,7 @@
         neighborhoodVillageLabel = neighVal || cityVal || "-";
       }
 
-      const daysArr = Array.isArray(rec.meetingDays) ? rec.meetingDays.filter(Boolean) : [];
-      const daysStr = daysArr.length > 0 ? daysArr.join("، ") : (rec.activityStatus || "");
-      const timeStr = (rec.usualTimeRange || "").trim() ? `ساعت ${toFa(rec.usualTimeRange)}` : "";
-      let scheduleLabel = "-";
-      if (daysStr && timeStr) {
-        scheduleLabel = `${daysStr} • ${timeStr}`;
-      } else {
-        scheduleLabel = daysStr || timeStr || "-";
-      }
+      const scheduleLabel = formatSessionScheduleLabel(rec);
 
       const topRowBoxes = [
         { label: "مسئول جلسه", value: hostLabel },
@@ -617,26 +678,12 @@
       <div class="h-1.5 w-full bg-gradient-to-l from-razavi-emerald via-amber-500 to-razavi-azure"></div>
 
       <div class="p-4 sm:p-8">
-        <!-- سربرگ مرحله و درصد پیشرفت -->
-        <div id="wizardProgressHeader">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span id="currentStepTitleBadge" class="text-xs sm:text-base font-extrabold text-razavi-emerald leading-snug">
-              مرحله ۱: اطلاعات رابط قرآنی
-            </span>
-            <span id="currentStepCounterBadge" class="text-[11px] sm:text-sm font-bold text-slate-600 bg-slate-100 px-2.5 sm:px-3 py-1 rounded-full shrink-0">
-              مرحله ۱ از ۸
-            </span>
-          </div>
-
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4 sm:mb-5">
-            <div
-              id="linearProgressBar"
-              class="h-full rounded-full transition-all duration-300 bg-gradient-to-l from-razavi-emerald via-teal-600 to-amber-500"
-              style="width: 12.5%"
-            ></div>
-          </div>
-
-          <div id="stepperButtonsRow" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100"></div>
+        <!-- تایم‌لاین مراحل -->
+        <div id="wizardProgressHeader" class="pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100">
+          <div id="stepperButtonsRow" class="relative flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto py-1.5 px-1"></div>
+          <span id="currentStepTitleBadge" class="sr-only">مرحله ۱: اطلاعات رابط قرآنی</span>
+          <span id="currentStepCounterBadge" class="sr-only">مرحله ۱ از ۸</span>
+          <div id="linearProgressBar" class="hidden" style="width: 12.5%"></div>
         </div>
 
         <!-- کادر نمایش خطای اعتبارسنجی -->
@@ -969,15 +1016,32 @@
               </div>
 
               <div>
-                <label for="usualTimeRange" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  ساعت معمول برگزاری
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                  ساعت برگزاری جلسه (از ساعت - تا ساعت)
                 </label>
-                <input
-                  type="text"
-                  id="usualTimeRange"
-                  placeholder="مثلاً: 16 تا 18"
-                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm"
-                />
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="relative">
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1">از ساعت</span>
+                    <input
+                      type="time"
+                      id="sessionStartTime"
+                      dir="ltr"
+                      oninput="syncSessionTimeRangeFromInputs()"
+                      class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-sm font-bold text-slate-800"
+                    />
+                  </div>
+                  <div class="relative">
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1">تا ساعت</span>
+                    <input
+                      type="time"
+                      id="sessionEndTime"
+                      dir="ltr"
+                      oninput="syncSessionTimeRangeFromInputs()"
+                      class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-sm font-bold text-slate-800"
+                    />
+                  </div>
+                </div>
+                <input type="hidden" id="usualTimeRange" value="" />
               </div>
             </div>
 
@@ -1618,18 +1682,18 @@
           <!-- نمایش موبایلی (کارت‌ها) -->
           <div id="adminMobileCardsList" class="space-y-3 md:hidden"></div>
 
-          <!-- نمایش دسکتاپ (جدول) -->
+          <!-- نمایش دسکتاپ (جدول مطابق شناسنامه جلسه) -->
           <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
             <table class="w-full text-right border-collapse text-xs sm:text-sm">
               <thead class="bg-slate-100 text-slate-700 font-extrabold">
                 <tr>
                   <th class="p-3.5 border-b">کد رهگیری</th>
                   <th class="p-3.5 border-b">نام جلسه</th>
-                  <th class="p-3.5 border-b">شهرستان</th>
                   <th class="p-3.5 border-b">مسئول جلسه</th>
-                  <th class="p-3.5 border-b">رابط</th>
-                  <th class="p-3.5 border-b">وضعیت</th>
-                  <th class="p-3.5 border-b">حاضران</th>
+                  <th class="p-3.5 border-b">جمعیت جلسه</th>
+                  <th class="p-3.5 border-b">شهرستان</th>
+                  <th class="p-3.5 border-b">محله / روستا</th>
+                  <th class="p-3.5 border-b">زمان برگزاری جلسه (روز و ساعت)</th>
                   <th class="p-3.5 border-b text-center">عملیات</th>
                 </tr>
               </thead>
@@ -3768,44 +3832,62 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       });
     }
 
+    function syncSessionTimeRangeFromInputs() {
+      const startVal = (document.getElementById("sessionStartTime")?.value || "").trim();
+      const endVal = (document.getElementById("sessionEndTime")?.value || "").trim();
+      const hiddenRange = document.getElementById("usualTimeRange");
+      if (!hiddenRange) return;
+      if (startVal && endVal) {
+        hiddenRange.value = `${startVal} تا ${endVal}`;
+      } else if (startVal || endVal) {
+        hiddenRange.value = startVal || endVal;
+      } else {
+        hiddenRange.value = "";
+      }
+    }
+
     function renderStepperBar() {
       const row = document.getElementById("stepperButtonsRow");
       if (!row) return;
-      row.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100";
+      row.className = "relative flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto py-1.5 px-1";
       row.innerHTML = "";
 
-      WIZARD_STEPS.forEach((item) => {
+      WIZARD_STEPS.forEach((item, idx) => {
+        const stepWrapper = document.createElement("div");
+        stepWrapper.className = "flex items-center flex-1 min-w-[42px]";
+
         const btn = document.createElement("button");
         btn.type = "button";
+        btn.title = item.title;
+        btn.setAttribute("aria-label", item.title);
         btn.onclick = () => jumpToStep(item.step);
 
         const isActive = item.step === currentStep;
         const isDone = item.step < currentStep;
 
-        let cls = "w-full flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl border text-xs font-bold transition min-h-[46px] text-right ";
+        let circleCls = "w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-black transition shrink-0 border-2 ";
         if (isActive) {
-          cls += "bg-razavi-emerald text-white border-razavi-emerald shadow-md";
+          circleCls += "bg-razavi-emerald text-white border-amber-500 ring-4 ring-emerald-500/20 scale-105 shadow-md";
         } else if (isDone) {
-          cls += "bg-emerald-50 text-razavi-emerald border-emerald-300 hover:bg-emerald-100";
+          circleCls += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700";
         } else {
-          cls += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+          circleCls += "bg-slate-100 text-slate-600 border-slate-300 hover:border-razavi-emerald hover:bg-emerald-50";
         }
 
-        const badgeCls = isActive
-          ? "w-6 h-6 rounded-lg bg-white/20 text-white flex items-center justify-center text-xs font-black shrink-0"
-          : (isDone
-            ? "w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0"
-            : "w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-black shrink-0");
+        btn.className = circleCls;
+        btn.textContent = isDone ? "✓" : toPersianDigits(item.step);
 
-        btn.className = cls;
-        btn.innerHTML = `
-          <span class="flex items-center gap-2.5 min-w-0">
-            <span class="${badgeCls}">${toPersianDigits(item.step)}</span>
-            <span class="truncate">${item.title}</span>
-          </span>
-          <span class="text-[11px] opacity-80 shrink-0">${isActive ? "جاری" : (isDone ? "✓" : "")}</span>
-        `;
-        row.appendChild(btn);
+        stepWrapper.appendChild(btn);
+
+        if (idx < WIZARD_STEPS.length - 1) {
+          const connector = document.createElement("div");
+          connector.className = `h-1 flex-1 mx-1 rounded-full transition-colors duration-300 ${
+            item.step < currentStep ? "bg-emerald-600" : "bg-slate-200"
+          }`;
+          stepWrapper.appendChild(connector);
+        }
+
+        row.appendChild(stepWrapper);
       });
     }
 
@@ -4248,7 +4330,12 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         activityStatus: document.getElementById("activityStatus").value.trim(),
         startYear: document.getElementById("startYear").value.trim(),
         monthlySessionsCount: document.getElementById("monthlySessionsCount").value.trim(),
-        usualTimeRange: document.getElementById("usualTimeRange").value.trim(),
+        sessionStartTime: document.getElementById("sessionStartTime")?.value.trim() || "",
+        sessionEndTime: document.getElementById("sessionEndTime")?.value.trim() || "",
+        usualTimeRange: (() => {
+          syncSessionTimeRangeFromInputs();
+          return document.getElementById("usualTimeRange").value.trim();
+        })(),
         meetingDays: getCheckedValues("meetingDays"),
         fixedMembersCount: Number(document.getElementById("fixedMembersCount").value || 0),
         avgAttendeesCount: Number(document.getElementById("avgAttendeesCount").value || 0),
@@ -4327,7 +4414,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
     }
 
     function resetWizardForNewSession() {
-      document.querySelectorAll("input[type='text'], input[type='tel'], input[type='number'], textarea").forEach((el) => {
+      document.querySelectorAll("input[type='text'], input[type='tel'], input[type='number'], input[type='time'], textarea").forEach((el) => {
         if (el.id === "khademyarCount" || el.id === "yavarRazaviCount") {
           el.value = "0";
         } else {
@@ -4942,19 +5029,24 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         return;
       }
 
-      tbody.innerHTML = records.map((r) => `
+      tbody.innerHTML = records.map((r) => {
+        const countyTooltip = getCountyLiaisonTooltipText(r.county, r).replace(/"/g, "&quot;");
+        const popLabel = formatSessionPopulationLabel(r);
+        const locLabel = formatSessionNeighborhoodVillageLabel(r);
+        const schedLabel = formatSessionScheduleLabel(r);
+        return `
         <tr class="hover:bg-slate-50/80 transition">
           <td class="p-3.5 font-mono font-bold text-xs text-slate-700" dir="ltr">${r.trackingCode || "-"}</td>
           <td class="p-3.5 font-extrabold text-slate-800">${r.sessionName || "-"}</td>
-          <td class="p-3.5 text-slate-700">${r.county || "-"}</td>
-          <td class="p-3.5 text-slate-700">${r.hostFullName || "-"}</td>
-          <td class="p-3.5 text-slate-600 text-xs">${r.liaisonFullName || "-"}</td>
+          <td class="p-3.5 text-slate-700 font-semibold">${r.hostFullName || "-"}</td>
+          <td class="p-3.5 font-bold text-emerald-900">${popLabel}</td>
           <td class="p-3.5">
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              ${r.activityStatus || "-"}
+            <span title="${countyTooltip}" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-950 font-bold text-xs cursor-help transition">
+              ${r.county || "-"}
             </span>
           </td>
-          <td class="p-3.5 font-bold text-slate-800">${toPersianDigits(r.avgAttendeesCount || 0)}</td>
+          <td class="p-3.5 text-slate-700">${locLabel}</td>
+          <td class="p-3.5 text-slate-700 text-xs font-semibold">${toPersianDigits(schedLabel)}</td>
           <td class="p-3.5 text-center">
             <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
               <button
@@ -4981,18 +5073,30 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             </div>
           </td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
 
-      mobileList.innerHTML = records.map((r) => `
+      mobileList.innerHTML = records.map((r) => {
+        const countyTooltip = getCountyLiaisonTooltipText(r.county, r).replace(/"/g, "&quot;");
+        const popLabel = formatSessionPopulationLabel(r);
+        const locLabel = formatSessionNeighborhoodVillageLabel(r);
+        const schedLabel = formatSessionScheduleLabel(r);
+        return `
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-extrabold text-sm text-slate-800">${r.sessionName || "-"}</span>
             <span class="font-mono text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg" dir="ltr">${r.trackingCode || "-"}</span>
           </div>
           <div class="text-xs text-slate-600 space-y-1">
-            <div><strong>شهرستان:</strong> ${r.county || "-"} | <strong>وضعیت:</strong> ${r.activityStatus || "-"}</div>
-            <div><strong>مسئول:</strong> ${r.hostFullName || "-"} | <strong>رابط:</strong> ${r.liaisonFullName || "-"}</div>
-            <div><strong>میانگین حاضران:</strong> ${toPersianDigits(r.avgAttendeesCount || 0)} نفر</div>
+            <div><strong>مسئول جلسه:</strong> ${r.hostFullName || "-"} | <strong>جمعیت جلسه:</strong> ${popLabel}</div>
+            <div>
+              <strong>شهرستان:</strong>
+              <span title="${countyTooltip}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-950 font-bold cursor-help">
+                ${r.county || "-"}
+              </span>
+              | <strong>محله / روستا:</strong> ${locLabel}
+            </div>
+            <div><strong>زمان برگزاری جلسه (روز و ساعت):</strong> ${toPersianDigits(schedLabel)}</div>
           </div>
           <div class="pt-2 flex items-center gap-2 flex-wrap">
             <button
@@ -5018,7 +5122,8 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             </button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function deleteSessionRecord(trackingCode) {
