@@ -6,6 +6,7 @@
   <title>سامانه شناسایی و ساماندهی جلسات خانگی قرآن - استان گلستان</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -257,6 +258,24 @@
           </div>
 
           <div class="space-y-4 sm:space-y-5">
+            <div>
+              <label for="submitterRoleSelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                سمت فرد تکمیل‌کننده فرم <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="submitterRoleSelect"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
+              >
+                <option value="">انتخاب سمت...</option>
+                <option value="رابط قرآنی">رابط قرآنی</option>
+                <option value="جانشین رابط">جانشین رابط</option>
+                <option value="مسئول جلسات">مسئول جلسات</option>
+              </select>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-1">
+                مشخص می‌کند این فرم توسط رابط قرآنی، جانشین رابط یا مسئول جلسات ثبت شده است.
+              </p>
+            </div>
+
             <div>
               <label for="liaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
                 شماره همراه رابط <span class="text-red-500">*</span>
@@ -942,6 +961,42 @@
           </div>
         </div>
 
+        <!-- تغییر رمز عبور مدیر (ذخیره در مرورگر) -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">تغییر رمز عبور پنل مدیریت</h3>
+              <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                رمز جدید بلافاصله جایگزین رمز فعلی در این مرورگر می‌شود (رمز پیش‌فرض اولیه: <span dir="ltr" class="font-mono font-bold">1405</span>).
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              type="password"
+              id="currentAdminPassInput"
+              dir="ltr"
+              placeholder="رمز فعلی"
+              class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
+            />
+            <input
+              type="password"
+              id="newAdminPassInput"
+              dir="ltr"
+              placeholder="رمز جدید (حداقل ۴ کاراکتر)"
+              class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald"
+            />
+            <button
+              type="button"
+              onclick="changeAdminPasscode()"
+              class="h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition"
+            >
+              ذخیره رمز جدید
+            </button>
+          </div>
+          <p id="changePassFeedback" class="hidden text-xs font-bold"></p>
+        </div>
+
         <!-- کارت‌های شاخص کلیدی -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
@@ -949,7 +1004,7 @@
             <div id="kpiTotalSessions" class="text-xl sm:text-2xl font-black text-emerald-950 mt-1">۰</div>
           </div>
           <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
-            <div class="text-xs font-bold text-sky-800">جلسات فعال</div>
+            <div class="text-xs font-bold text-sky-800">جلسات ثبت‌شده (فعال)</div>
             <div id="kpiActiveSessions" class="text-xl sm:text-2xl font-black text-sky-950 mt-1">۰</div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -973,9 +1028,18 @@
                 هر رابطی که اینجا اضافه کنید، در فرم ثبت‌نام با وارد کردن شماره همراهش نام و شهرستان خودکار پر می‌شود.
               </p>
             </div>
-            <span id="liaisonsCountBadge" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-extrabold self-start sm:self-auto">
-              ۰ رابط
-            </span>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <span id="liaisonsCountBadge" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-extrabold">
+                ۰ رابط
+              </span>
+              <button
+                type="button"
+                onclick="exportLiaisonsToExcel()"
+                class="h-8 px-3 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition"
+              >
+                اکسل رابط‌ها
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1039,42 +1103,350 @@
           <div id="liaisonsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
         </div>
 
+        <!-- فیلتر پیشرفته و آمارگیری چندبعدی -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">فیلتر پیشرفته اطلاعات و آمارگیری</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                هر فیلتر را به تنهایی یا ترکیبی اعمال کنید تا آمار و نمودارها بر اساس داده‌های فیلترشده به‌روز شوند.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="filteredCountBadge" class="px-3 py-1 rounded-full bg-razavi-emerald text-white text-xs font-extrabold">
+                ۰ مورد فیلترشده
+              </span>
+              <button
+                type="button"
+                onclick="resetAdvancedFilters()"
+                class="h-9 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition"
+              >
+                پاکسازی فیلترها
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              id="adminSearchInput"
+              oninput="applyAnalyticsAndFilter()"
+              placeholder="جستجو (نام جلسه، مسئول، رابط، کد...)"
+              class="sm:col-span-2 h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            />
+            <select
+              id="adminCountyFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه شهرستان‌ها</option>
+              <option value="گرگان">گرگان</option>
+              <option value="گنبد کاووس">گنبد کاووس</option>
+              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+              <option value="بندر ترکمن">بندر ترکمن</option>
+              <option value="آزادشهر">آزادشهر</option>
+              <option value="کردکوی">کردکوی</option>
+              <option value="کلاله">کلاله</option>
+              <option value="آق‌قلا">آق‌قلا</option>
+              <option value="مینودشت">مینودشت</option>
+              <option value="گالیکش">گالیکش</option>
+              <option value="رامیان">رامیان</option>
+              <option value="بندر گز">بندر گز</option>
+              <option value="مراوه‌تپه">مراوه‌تپه</option>
+              <option value="گمیشان">گمیشان</option>
+            </select>
+            <select
+              id="adminStatusFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه وضعیت‌های فعالیت</option>
+              <option value="هفتگی">هفتگی</option>
+              <option value="ماهانه">ماهانه</option>
+              <option value="مناسبتی">مناسبتی</option>
+              <option value="متناوب">متناوب</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <select
+              id="adminVenueFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه محل‌های برگزاری</option>
+              <option value="منزل شخصی">منزل شخصی</option>
+              <option value="مسجد">مسجد</option>
+              <option value="حسینیه">حسینیه</option>
+              <option value="دارالقرآن">دارالقرآن</option>
+              <option value="فضای مجازی">فضای مجازی</option>
+              <option value="سایر">سایر</option>
+            </select>
+            <select
+              id="adminQuranFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه فعالیت‌های قرآنی</option>
+              <option value="روخوانی و روان‌خوانی">روخوانی و روان‌خوانی</option>
+              <option value="تجوید و صوت و لحن">تجوید و صوت و لحن</option>
+              <option value="حفظ قرآن کریم">حفظ قرآن کریم</option>
+              <option value="فهم و تفسیر قرآن">فهم و تفسیر قرآن</option>
+              <option value="تدبر و مفاهیم کاربردی">تدبر و مفاهیم کاربردی</option>
+              <option value="محافل انس و جزءخوانی">محافل انس و جزءخوانی</option>
+              <option value="نهج‌البلاغه و صحیفه سجادیه">نهج‌البلاغه و صحیفه سجادیه</option>
+              <option value="سایر">سایر</option>
+            </select>
+            <select
+              id="adminSocialFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه فعالیت‌های اجتماعی</option>
+              <option value="کمک‌مؤمنانه و بسته‌های معیشتی">کمک‌مؤمنانه و بسته‌های معیشتی</option>
+              <option value="مشاوره خانواده و تربیتی">مشاوره خانواده و تربیتی</option>
+              <option value="حمایت تحصیلی و آموزشی دانش‌آموزان">حمایت تحصیلی و آموزشی دانش‌آموزان</option>
+              <option value="فعالیت‌های سلامت، درمان و پیشگیری">فعالیت‌های سلامت، درمان و پیشگیری</option>
+              <option value="اشتغال‌آفرینی و مهارت‌آموزی">اشتغال‌آفرینی و مهارت‌آموزی</option>
+              <option value="پایش و رفع آسیب‌های اجتماعی محله">پایش و رفع آسیب‌های اجتماعی محله</option>
+              <option value="برگزاری مناسبت‌های ملی و مذهبی محله">برگزاری مناسبت‌های ملی و مذهبی محله</option>
+              <option value="سایر">سایر</option>
+            </select>
+            <select
+              id="adminTalentFilter"
+              onchange="applyAnalyticsAndFilter()"
+              class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
+            >
+              <option value="">همه وضعیت‌های استعداد</option>
+              <option value="with_talents">دارای استعداد ثبت‌شده</option>
+              <option value="without_talents">بدون استعداد ثبت‌شده</option>
+            </select>
+          </div>
+
+          <!-- خلاصه آمار عددی دقیق زیر فیلتر -->
+          <div id="filteredStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+        </div>
+
+        <!-- نمودارهای دایره‌ای و ستونی -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نمودار دایره‌ای وضعیت فعالیت</h4>
+              <span class="text-[11px] text-slate-400">تعداد جلسه</span>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="statusPieChart"></canvas>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نمودار دایره‌ای محل برگزاری</h4>
+              <span class="text-[11px] text-slate-400">تعداد جلسه</span>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="venuePieChart"></canvas>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نمودار دایره‌ای فعالیت‌های قرآنی</h4>
+              <span class="text-[11px] text-slate-400">فراوانی انتخاب</span>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="quranPieChart"></canvas>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نمودار ستونی تفکیک شهرستان</h4>
+              <span class="text-[11px] text-slate-400">تعداد جلسه</span>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="countyBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
         <!-- تفکیک شهرستانی -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تفکیک جلسات بر اساس شهرستان</h3>
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تفکیک جلسات بر اساس شهرستان (در بازه فیلترشده)</h3>
           <div id="countyBreakdownContainer" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- فیلتر و جستجو -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input
-            type="text"
-            id="adminSearchInput"
-            oninput="renderAdminRecords()"
-            placeholder="جستجو بر اساس نام جلسه، مسئول، رابط یا کد رهگیری..."
-            class="sm:col-span-2 h-11 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
-          />
-          <select
-            id="adminCountyFilter"
-            onchange="renderAdminRecords()"
-            class="h-11 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
-          >
-            <option value="">همه شهرستان‌ها</option>
-            <option value="گرگان">گرگان</option>
-            <option value="گنبد کاووس">گنبد کاووس</option>
-            <option value="علی‌آباد کتول">علی‌آباد کتول</option>
-            <option value="بندر ترکمن">بندر ترکمن</option>
-            <option value="آزادشهر">آزادشهر</option>
-            <option value="کردکوی">کردکوی</option>
-            <option value="کلاله">کلاله</option>
-            <option value="آق‌قلا">آق‌قلا</option>
-            <option value="مینودشت">مینودشت</option>
-            <option value="گالیکش">گالیکش</option>
-            <option value="رامیان">رامیان</option>
-            <option value="بندر گز">بندر گز</option>
-            <option value="مراوه‌تپه">مراوه‌تپه</option>
-            <option value="گمیشان">گمیشان</option>
-          </select>
+        <!-- ثبت تماس با رابط یا مسئول جلسه و صف‌های اولویت‌دار پیگیری -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">ثبت تماس، سیر ترتیبی تماس‌ها و پیگیری‌های اولویت‌دار</h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                تماس‌ها به‌ترتیب در سیر تماس پیش می‌روند؛ پس از اتمام دور اول، موارد «پاسخگو نبود» و «تماس در زمان دیگر» برای پیگیری در اولویت قرار می‌گیرند.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="callLogsTotalBadge" class="px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-extrabold">
+                ۰ تماس ثبت‌شده
+              </span>
+              <button
+                type="button"
+                onclick="exportCallLogsToExcel()"
+                class="h-9 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition"
+              >
+                خروجی اکسل تماس‌ها
+              </button>
+            </div>
+          </div>
+
+          <!-- پنل سیر ترتیبی تماس (Sequential Call Flow) -->
+          <div id="sequentialCallFlowBox" class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-indigo-900">سیر ترتیبی تماس (Call Sequence)</div>
+                <div id="sequencePhaseBanner" class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">
+                  در حال بارگذاری وضعیت سیر تماس...
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="selectNextInSequence()"
+                  class="h-9 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition"
+                >
+                  مورد بعدی در سیر تماس ←
+                </button>
+                <button
+                  type="button"
+                  onclick="resetSequenceCycle()"
+                  class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                >
+                  شروع مجدد دور تماس
+                </button>
+              </div>
+            </div>
+            <div id="sequenceQueuePreview" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label for="callerNameSelect" class="block text-xs font-bold text-slate-700 mb-1">تماس‌گیرنده</label>
+              <select
+                id="callerNameSelect"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="علی اکبر میرزایی">علی اکبر میرزایی</option>
+                <option value="حسین زارع بیدکی">حسین زارع بیدکی</option>
+              </select>
+            </div>
+            <div>
+              <label for="callRecordSelect" class="block text-xs font-bold text-slate-700 mb-1">انتخاب پرونده جلسه</label>
+              <select
+                id="callRecordSelect"
+                onchange="onCallRecordChange()"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="">انتخاب جلسه...</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="callTargetRole" class="block text-xs font-bold text-slate-700 mb-1">طرف تماس</label>
+              <select
+                id="callTargetRole"
+                onchange="onCallRecordChange()"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="رابط">رابط قرآنی</option>
+                <option value="مسئول جلسه">مسئول جلسه</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="callOutcomeSelect" class="block text-xs font-bold text-slate-700 mb-1">نتیجه تماس</label>
+              <select
+                id="callOutcomeSelect"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="پاسخگو نبود">پاسخگو نبود</option>
+                <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
+                <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
+                <option value="خاموش / در دسترس نبود">خاموش / در دسترس نبود</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="callPrioritySelect" class="block text-xs font-bold text-slate-700 mb-1">اولویت پیگیری</label>
+              <select
+                id="callPrioritySelect"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              >
+                <option value="فوری">اولویت بالا (فوری)</option>
+                <option value="متوسط" selected>اولویت متوسط</option>
+                <option value="عادی">اولویت عادی</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="callPhoneDisplay" class="block text-xs font-bold text-slate-700 mb-1">شماره تماس</label>
+              <input
+                type="text"
+                id="callPhoneDisplay"
+                dir="ltr"
+                readonly
+                placeholder="09..."
+                class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-slate-100 text-left text-xs sm:text-sm font-bold text-slate-700 outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-3">
+              <label for="callNoteInput" class="block text-xs font-bold text-slate-700 mb-1">یادداشت تماس (مثلاً زمان پیشنهادی تماس مجدد یا توضیح)</label>
+              <input
+                type="text"
+                id="callNoteInput"
+                placeholder="مثال: گفت فردا ساعت ۱۷ تماس بگیرید / زنگ خورد پاسخ نداد"
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-indigo-600"
+              />
+            </div>
+            <div class="flex items-end">
+              <button
+                type="button"
+                onclick="registerCallLog()"
+                class="w-full h-11 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+              >
+                + ثبت تماس
+              </button>
+            </div>
+          </div>
+
+          <!-- دو لیست جداگانه اولویت‌دار -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+            <!-- لیست ۱: پاسخگو نبودند -->
+            <div class="p-4 rounded-2xl bg-red-50/70 border border-red-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-extrabold text-red-900">لیست اولویت‌دار: پاسخگو نبودند / در دسترس نبودند</h4>
+                <span id="noAnswerQueueCount" class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">۰</span>
+              </div>
+              <div id="noAnswerQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <!-- لیست ۲: گفته‌اند بعداً تماس گرفته شود -->
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">لیست اولویت‌دار: تماس در زمان دیگر (بعداً تماس گرفته شود)</h4>
+                <span id="callLaterQueueCount" class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">۰</span>
+              </div>
+              <div id="callLaterQueueList" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+            </div>
+          </div>
+
+          <!-- تاریخچه کامل تماس‌های ثبت‌شده -->
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
+            <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">تاریخچه کامل تماس‌ها با تاریخ و ساعت دقیق</h4>
+            <div id="allCallLogsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
         </div>
 
         <!-- نمایش موبایلی (کارت‌ها) -->
@@ -1121,9 +1493,359 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec";
-    const ADMIN_PASSCODE = "1405";
+    const DEFAULT_ADMIN_PASSCODE = "1405";
+    const STORAGE_KEY_PASSCODE = "golestan_quran_admin_pass_v1";
     const STORAGE_KEY_SESSIONS = "golestan_quran_sessions_v3";
     const STORAGE_KEY_LIAISONS = "golestan_quran_liaisons_v3";
+
+    let adminCharts = {};
+
+    const STORAGE_KEY_CALL_LOGS = "golestan_quran_call_logs_v1";
+
+    function getCallLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CALL_LOGS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCallLogs(logs) {
+      localStorage.setItem(STORAGE_KEY_CALL_LOGS, JSON.stringify(logs));
+    }
+
+    function populateCallRecordSelect(selectedCode = "") {
+      const select = document.getElementById("callRecordSelect");
+      if (!select) return;
+      const records = getSavedRecords();
+      const prevVal = selectedCode || select.value;
+
+      select.innerHTML = `<option value="">انتخاب جلسه...</option>` + records
+        .map((r) => `<option value="${r.trackingCode}">${r.sessionName || "بدون نام"} (${r.county || "-"}) — ${r.trackingCode}</option>`)
+        .join("");
+
+      if (prevVal && records.some((r) => r.trackingCode === prevVal)) {
+        select.value = prevVal;
+      }
+      onCallRecordChange();
+    }
+
+    function onCallRecordChange() {
+      const code = document.getElementById("callRecordSelect")?.value || "";
+      const role = document.getElementById("callTargetRole")?.value || "رابط";
+      const phoneInput = document.getElementById("callPhoneDisplay");
+      if (!phoneInput) return;
+
+      const rec = getSavedRecords().find((r) => r.trackingCode === code);
+      if (!rec) {
+        phoneInput.value = "";
+        return;
+      }
+      phoneInput.value = role === "مسئول جلسه" ? (rec.hostPhone || "") : (rec.liaisonPhone || "");
+    }
+
+    function startQuickCallForRecord(trackingCode, defaultRole = "رابط") {
+      populateCallRecordSelect(trackingCode);
+      const roleEl = document.getElementById("callTargetRole");
+      if (roleEl) roleEl.value = defaultRole;
+      onCallRecordChange();
+      document.getElementById("callRecordSelect")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function getPriorityWeight(priority) {
+      if (priority === "فوری") return 1;
+      if (priority === "متوسط") return 2;
+      return 3;
+    }
+
+    function formatExactDateTime() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("fa-IR", { year: "numeric", month: "2-digit", day: "2-digit" });
+      const timeStr = now.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return { dateStr, timeStr, timestamp: now.getTime() };
+    }
+
+    const STORAGE_KEY_SEQ_STATE = "golestan_quran_call_seq_v1";
+
+    function getSeqState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SEQ_STATE);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          contactedCodes: Array.isArray(parsed.contactedCodes) ? parsed.contactedCodes : [],
+          activeCode: parsed.activeCode || ""
+        };
+      } catch (e) {
+        return { contactedCodes: [], activeCode: "" };
+      }
+    }
+
+    function saveSeqState(state) {
+      localStorage.setItem(STORAGE_KEY_SEQ_STATE, JSON.stringify(state));
+    }
+
+    function computeSequentialQueue() {
+      const records = getSavedRecords();
+      const logs = getCallLogs();
+      const seq = getSeqState();
+      const contactedSet = new Set(seq.contactedCodes);
+
+      // مرحله ۱ سير تماس: پرونده‌هایی که هنوز در این دور تماس گرفته نشده‌اند (به ترتیب ثبت)
+      const firstPassPending = records.filter((r) => !contactedSet.has(r.trackingCode));
+
+      // مرحله ۲ سير تماس: پس از اتمام لیست اولیه، پرونده‌هایی که «پاسخگو نبود» یا «تماس در زمان دیگر» داشته‌اند بر اساس اولویت
+      const activeFollowUps = logs
+        .filter((l) => !l.resolved && (l.outcome === "پاسخگو نبود" || l.outcome === "خاموش / در دسترس نبود" || l.outcome === "تماس در زمان دیگر"))
+        .sort((a, b) => (getPriorityWeight(a.priority) - getPriorityWeight(b.priority)) || (b.timestamp - a.timestamp));
+
+      const followUpCodesOrdered = [];
+      const seenFollow = new Set();
+      activeFollowUps.forEach((l) => {
+        if (!seenFollow.has(l.trackingCode)) {
+          seenFollow.add(l.trackingCode);
+          followUpCodesOrdered.push(l.trackingCode);
+        }
+      });
+
+      const followUpRecords = followUpCodesOrdered
+        .map((code) => records.find((r) => r.trackingCode === code))
+        .filter(Boolean);
+
+      return {
+        totalRecords: records.length,
+        firstPassPending,
+        followUpRecords,
+        isFirstPassFinished: records.length > 0 && firstPassPending.length === 0
+      };
+    }
+
+    function renderSequentialCallFlow() {
+      const banner = document.getElementById("sequencePhaseBanner");
+      const preview = document.getElementById("sequenceQueuePreview");
+      if (!banner || !preview) return;
+
+      const { totalRecords, firstPassPending, followUpRecords, isFirstPassFinished } = computeSequentialQueue();
+      const seq = getSeqState();
+
+      if (totalRecords === 0) {
+        banner.textContent = "هنوز پرونده جلسه‌ای برای شروع سیر تماس ثبت نشده است.";
+        preview.innerHTML = "";
+        return;
+      }
+
+      if (!isFirstPassFinished) {
+        const currentRec = firstPassPending.find((r) => r.trackingCode === seq.activeCode) || firstPassPending[0];
+        if (currentRec && seq.activeCode !== currentRec.trackingCode) {
+          saveSeqState({ ...seq, activeCode: currentRec.trackingCode });
+        }
+        const doneCount = totalRecords - firstPassPending.length;
+        banner.innerHTML = `دور اول تماس ترتیبی (${toPersianDigits(doneCount)} از ${toPersianDigits(totalRecords)} انجام شده) — نوبت فعلی: <span class="text-indigo-800">${currentRec.sessionName} (${currentRec.county})</span>`;
+        preview.innerHTML = firstPassPending.slice(0, 6).map((r, idx) => `
+          <button
+            type="button"
+            onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')"
+            class="px-2.5 py-1 rounded-lg border ${idx === 0 ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-600"}"
+          >
+            ${toPersianDigits(idx + 1)}. ${r.sessionName}
+          </button>
+        `).join("");
+      } else {
+        banner.innerHTML = followUpRecords.length > 0
+          ? `دور اول تماس به پایان رسید! اکنون در <span class="text-amber-700">اولویت پیگیری مجدد</span> (${toPersianDigits(followUpRecords.length)} پرونده عدم پاسخگویی / موکول به بعد)`
+          : `دور اول تماس به پایان رسید و پرونده‌ای در صف پیگیری مجدد باقی نمانده است.`;
+
+        preview.innerHTML = followUpRecords.map((r, idx) => `
+          <button
+            type="button"
+            onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')"
+            class="px-2.5 py-1 rounded-lg border bg-amber-50 border-amber-300 text-amber-950 font-bold"
+          >
+            اولویت ${toPersianDigits(idx + 1)}: ${r.sessionName} (${r.county})
+          </button>
+        `).join("");
+      }
+    }
+
+    function selectNextInSequence() {
+      const { firstPassPending, followUpRecords, isFirstPassFinished } = computeSequentialQueue();
+      const pool = !isFirstPassFinished ? firstPassPending : followUpRecords;
+      if (!pool || pool.length === 0) {
+        alert("در حال حاضر موردی در صف سیر تماس باقی نمانده است.");
+        return;
+      }
+      const nextRec = pool[0];
+      saveSeqState({ ...getSeqState(), activeCode: nextRec.trackingCode });
+      startQuickCallForRecord(nextRec.trackingCode, "رابط");
+    }
+
+    function resetSequenceCycle() {
+      if (!confirm("وضعیت دور اول سیر تماس بازنشانی شود؟")) return;
+      const firstCode = getSavedRecords()[0]?.trackingCode || "";
+      saveSeqState({ contactedCodes: [], activeCode: firstCode });
+      renderSequentialCallFlow();
+    }
+
+    function registerCallLog() {
+      const callerName = document.getElementById("callerNameSelect")?.value || "علی اکبر میرزایی";
+      const code = document.getElementById("callRecordSelect")?.value || "";
+      const role = document.getElementById("callTargetRole")?.value || "رابط";
+      const outcome = document.getElementById("callOutcomeSelect")?.value || "پاسخگو نبود";
+      const priority = document.getElementById("callPrioritySelect")?.value || "متوسط";
+      const note = (document.getElementById("callNoteInput")?.value || "").trim();
+
+      const rec = getSavedRecords().find((r) => r.trackingCode === code);
+      if (!rec) {
+        alert("لطفاً ابتدا جلسه مورد نظر را از لیست انتخاب کنید.");
+        return;
+      }
+
+      const targetName = role === "مسئول جلسه" ? (rec.hostFullName || "-") : (rec.liaisonFullName || "-");
+      const phone = role === "مسئول جلسه" ? (rec.hostPhone || "-") : (rec.liaisonPhone || "-");
+      const { dateStr, timeStr, timestamp } = formatExactDateTime();
+
+      const entry = {
+        id: "CALL-" + timestamp + "-" + Math.floor(100 + Math.random() * 900),
+        callerName,
+        trackingCode: rec.trackingCode,
+        sessionName: rec.sessionName || "-",
+        county: rec.county || "-",
+        role,
+        targetName,
+        phone,
+        outcome,
+        priority,
+        note,
+        dateStr,
+        timeStr,
+        timestamp,
+        resolved: false
+      };
+
+      const logs = getCallLogs();
+      logs.unshift(entry);
+      saveCallLogs(logs);
+
+      // ثبت اینکه این پرونده در سیر تماس جاری تماس گرفته شده و حرکت به مورد بعدی
+      const seq = getSeqState();
+      if (!seq.contactedCodes.includes(rec.trackingCode)) {
+        seq.contactedCodes.push(rec.trackingCode);
+      }
+      const updatedQueue = computeSequentialQueue();
+      const nextPool = !updatedQueue.isFirstPassFinished ? updatedQueue.firstPassPending : updatedQueue.followUpRecords;
+      seq.activeCode = nextPool[0]?.trackingCode || "";
+      saveSeqState(seq);
+
+      document.getElementById("callNoteInput").value = "";
+      renderCallLogsAndQueues();
+    }
+
+    function markCallLogResolved(callId) {
+      const logs = getCallLogs().map((item) => item.id === callId ? { ...item, resolved: true } : item);
+      saveCallLogs(logs);
+      renderCallLogsAndQueues();
+    }
+
+    function renderPriorityCard(item, badgeColorClass) {
+      return `
+        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-800">${item.sessionName} (${item.county})</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColorClass}">اولویت: ${item.priority}</span>
+          </div>
+          <div class="text-xs text-slate-700">
+            <strong>${item.role}:</strong> ${item.targetName} — <span dir="ltr" class="font-mono font-bold">${item.phone}</span>
+            <span class="text-slate-500"> | تماس‌گیرنده: <strong>${item.callerName || "-"}</strong></span>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            ثبت تماس: <strong class="text-slate-700">${item.dateStr}</strong> ساعت <strong class="text-slate-700" dir="ltr">${item.timeStr}</strong>
+          </div>
+          ${item.note ? `<div class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100">یادداشت: ${item.note}</div>` : ""}
+          <div class="pt-1 flex justify-end">
+            <button
+              type="button"
+              onclick="markCallLogResolved('${item.id}')"
+              class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition"
+            >
+              انجام شد / خروج از صف
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCallLogsAndQueues() {
+      const logs = getCallLogs();
+      const totalBadge = document.getElementById("callLogsTotalBadge");
+      if (totalBadge) {
+        totalBadge.textContent = `${toPersianDigits(logs.length)} تماس ثبت‌شده`;
+      }
+
+      const activeLogs = logs.filter((l) => !l.resolved);
+
+      const noAnswerItems = activeLogs
+        .filter((l) => l.outcome === "پاسخگو نبود" || l.outcome === "خاموش / در دسترس نبود")
+        .sort((a, b) => (getPriorityWeight(a.priority) - getPriorityWeight(b.priority)) || (b.timestamp - a.timestamp));
+
+      const callLaterItems = activeLogs
+        .filter((l) => l.outcome === "تماس در زمان دیگر")
+        .sort((a, b) => (getPriorityWeight(a.priority) - getPriorityWeight(b.priority)) || (b.timestamp - a.timestamp));
+
+      const noAnsCountEl = document.getElementById("noAnswerQueueCount");
+      const noAnsListEl = document.getElementById("noAnswerQueueList");
+      if (noAnsCountEl && noAnsListEl) {
+        noAnsCountEl.textContent = toPersianDigits(noAnswerItems.length);
+        noAnsListEl.innerHTML = noAnswerItems.length === 0
+          ? `<div class="text-xs text-slate-500 py-2">موردی در صف «پاسخگو نبودند» وجود ندارد.</div>`
+          : noAnswerItems.map((it) => renderPriorityCard(it, "bg-red-100 text-red-800")).join("");
+      }
+
+      const laterCountEl = document.getElementById("callLaterQueueCount");
+      const laterListEl = document.getElementById("callLaterQueueList");
+      if (laterCountEl && laterListEl) {
+        laterCountEl.textContent = toPersianDigits(callLaterItems.length);
+        laterListEl.innerHTML = callLaterItems.length === 0
+          ? `<div class="text-xs text-slate-500 py-2">موردی در صف «تماس در زمان دیگر» وجود ندارد.</div>`
+          : callLaterItems.map((it) => renderPriorityCard(it, "bg-amber-100 text-amber-900")).join("");
+      }
+
+      renderSequentialCallFlow();
+
+      const allLogsEl = document.getElementById("allCallLogsList");
+      if (allLogsEl) {
+        allLogsEl.innerHTML = logs.length === 0
+          ? `<div class="text-xs text-slate-400">هنوز تماسی ثبت نشده است.</div>`
+          : logs.map((l) => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="space-y-0.5">
+                  <span class="font-extrabold text-slate-800">${l.sessionName}</span>
+                  <span class="text-slate-500">(${l.role}: ${l.targetName} • <span dir="ltr">${l.phone}</span>)</span>
+                  <span class="text-slate-600">• تماس‌گیرنده: <strong>${l.callerName || "-"}</strong></span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[11px]">${l.outcome}</span>
+                  <span class="text-[11px] font-bold text-slate-600">[اولویت: ${l.priority}]</span>
+                  ${l.note ? `<div class="text-slate-600">یادداشت: ${l.note}</div>` : ""}
+                </div>
+                <div class="text-[11px] text-slate-500 font-mono shrink-0" dir="ltr">${l.dateStr} | ${l.timeStr}</div>
+              </div>
+            `).join("");
+      }
+    }
+
+
+
+    function getAdminPasscode() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_PASSCODE);
+        return saved && saved.trim() ? saved.trim() : DEFAULT_ADMIN_PASSCODE;
+      } catch (e) {
+        return DEFAULT_ADMIN_PASSCODE;
+      }
+    }
+
+    function setAdminPasscode(newPass) {
+      localStorage.setItem(STORAGE_KEY_PASSCODE, String(newPass).trim());
+    }
 
     const WIZARD_STEPS = [
       { step: 1, title: "اطلاعات رابط قرآنی", shortTitle: "رابط" },
@@ -1386,6 +2108,11 @@
 
     function validateStep(stepNum) {
       if (stepNum === 1) {
+        const submitterRole = document.getElementById("submitterRoleSelect")?.value.trim() || "";
+        if (!submitterRole) {
+          showValidationError("لطفاً سمت فرد تکمیل‌کننده فرم (رابط قرآنی، جانشین رابط یا مسئول جلسات) را انتخاب نمایید.");
+          return false;
+        }
         const phone = normalizePhone(document.getElementById("liaisonPhone").value);
         const fullName = document.getElementById("liaisonFullName").value.trim();
         const county = document.getElementById("countySelect").value.trim();
@@ -1757,6 +2484,7 @@
       return {
         trackingCode,
         createdAt,
+        submitterRole: document.getElementById("submitterRoleSelect")?.value.trim() || "",
         liaisonPhone,
         liaisonFullName,
         county,
@@ -1831,7 +2559,7 @@
         <div><strong>نام جلسه:</strong> ${record.sessionName}</div>
         <div><strong>شهرستان و محل:</strong> ${record.county} — ${record.cityOrVillage} (${record.venueType})</div>
         <div><strong>مسئول جلسه:</strong> ${record.hostFullName} (${toPersianDigits(record.hostPhone)})</div>
-        <div><strong>رابط قرآنی:</strong> ${record.liaisonFullName} (${toPersianDigits(record.liaisonPhone)})</div>
+        <div><strong>تکمیل‌کننده فرم:</strong> ${record.submitterRole || "-"} | <strong>رابط قرآنی:</strong> ${record.liaisonFullName} (${toPersianDigits(record.liaisonPhone)})</div>
         <div><strong>وضعیت فعالیت:</strong> ${record.activityStatus} | <strong>میانگین حاضران:</strong> ${toPersianDigits(record.avgAttendeesCount)} نفر</div>
         <div><strong>تعداد استعدادهای ثبت‌شده:</strong> ${toPersianDigits(record.talents.length)} نفر</div>
       `;
@@ -1880,7 +2608,7 @@
     function unlockAdminDashboard() {
       const pass = document.getElementById("adminPasswordInput").value.trim();
       const errEl = document.getElementById("adminLoginError");
-      if (pass !== ADMIN_PASSCODE) {
+      if (pass !== getAdminPasscode()) {
         errEl.textContent = "رمز عبور واردشده صحیح نیست.";
         errEl.classList.remove("hidden");
         return;
@@ -1892,13 +2620,42 @@
       syncAdminFromServer(false);
     }
 
+    function changeAdminPasscode() {
+      const curInput = document.getElementById("currentAdminPassInput");
+      const newInput = document.getElementById("newAdminPassInput");
+      const fb = document.getElementById("changePassFeedback");
+
+      const currentVal = (curInput.value || "").trim();
+      const newVal = (newInput.value || "").trim();
+
+      fb.classList.remove("hidden", "text-red-600", "text-emerald-700");
+
+      if (currentVal !== getAdminPasscode()) {
+        fb.textContent = "رمز عبور فعلی صحیح نیست.";
+        fb.classList.add("text-red-600");
+        return;
+      }
+
+      if (newVal.length < 4) {
+        fb.textContent = "رمز عبور جدید باید حداقل ۴ کاراکتر باشد.";
+        fb.classList.add("text-red-600");
+        return;
+      }
+
+      setAdminPasscode(newVal);
+      curInput.value = "";
+      newInput.value = "";
+      fb.textContent = "رمز عبور جدید با موفقیت ذخیره شد.";
+      fb.classList.add("text-emerald-700");
+    }
+
     async function syncAdminFromServer(showAlert) {
       renderAdminDashboard();
       const infoEl = document.getElementById("adminSyncInfoText");
       infoEl.textContent = "در حال دریافت اطلاعات از گوگل شیت...";
 
       try {
-        const url = `${GOOGLE_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(ADMIN_PASSCODE)}`;
+        const url = `${GOOGLE_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(getAdminPasscode())}`;
         const res = await fetch(url);
         const data = await res.json();
 
@@ -1920,36 +2677,231 @@
       }
     }
 
-    function renderAdminDashboard() {
-      const records = getSavedRecords();
-      const totalSessions = records.length;
-      const activeSessions = records.filter((r) => r.activityStatus === "فعال").length;
-      const totalAttendees = records.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
-      const totalTalents = records.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
+    function getFilteredRecords() {
+      const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
+      const countyFilter = document.getElementById("adminCountyFilter")?.value || "";
+      const statusFilter = document.getElementById("adminStatusFilter")?.value || "";
+      const venueFilter = document.getElementById("adminVenueFilter")?.value || "";
+      const quranFilter = document.getElementById("adminQuranFilter")?.value || "";
+      const socialFilter = document.getElementById("adminSocialFilter")?.value || "";
+      const talentFilter = document.getElementById("adminTalentFilter")?.value || "";
 
-      document.getElementById("kpiTotalSessions").textContent = toPersianDigits(totalSessions);
-      document.getElementById("kpiActiveSessions").textContent = toPersianDigits(activeSessions);
-      document.getElementById("kpiTotalAttendees").textContent = toPersianDigits(totalAttendees);
-      document.getElementById("kpiTotalTalents").textContent = toPersianDigits(totalTalents);
+      return getSavedRecords().filter((r) => {
+        if (countyFilter && r.county !== countyFilter) return false;
+        if (statusFilter && r.activityStatus !== statusFilter) return false;
+        if (venueFilter && r.venueType !== venueFilter) return false;
+
+        if (quranFilter) {
+          const qArr = Array.isArray(r.quranActivities) ? r.quranActivities : [];
+          if (!qArr.includes(quranFilter)) return false;
+        }
+
+        if (socialFilter) {
+          const sArr = Array.isArray(r.socialActivities) ? r.socialActivities : [];
+          if (!sArr.includes(socialFilter)) return false;
+        }
+
+        const talentsLen = Array.isArray(r.talents) ? r.talents.length : 0;
+        if (talentFilter === "with_talents" && talentsLen === 0) return false;
+        if (talentFilter === "without_talents" && talentsLen > 0) return false;
+
+        if (q) {
+          const hay = [
+            r.trackingCode || "",
+            r.sessionName || "",
+            r.hostFullName || "",
+            r.liaisonFullName || "",
+            r.cityOrVillage || "",
+            r.county || "",
+            r.activityStatus || "",
+            r.venueType || ""
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function resetAdvancedFilters() {
+      ["adminSearchInput", "adminCountyFilter", "adminStatusFilter", "adminVenueFilter", "adminQuranFilter", "adminSocialFilter", "adminTalentFilter"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      applyAnalyticsAndFilter();
+    }
+
+    function upsertChart(key, canvasId, config) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === "undefined") return;
+      if (adminCharts[key]) {
+        adminCharts[key].destroy();
+      }
+      adminCharts[key] = new Chart(canvas, config);
+    }
+
+    function renderChartsFromRecords(records) {
+      const palette = ["#064e3b", "#d97706", "#0c3b66", "#0d9488", "#7c3aed", "#db2777", "#65a30d", "#475569"];
+
+      const statusCounts = {};
+      records.forEach((r) => {
+        const k = r.activityStatus || "نامشخص";
+        statusCounts[k] = (statusCounts[k] || 0) + 1;
+      });
+      const statusLabels = Object.keys(statusCounts);
+      upsertChart("statusPie", "statusPieChart", {
+        type: "doughnut",
+        data: {
+          labels: statusLabels.length ? statusLabels : ["بدون داده"],
+          datasets: [{
+            data: statusLabels.length ? Object.values(statusCounts) : [0],
+            backgroundColor: palette,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
+        }
+      });
+
+      const venueCounts = {};
+      records.forEach((r) => {
+        const k = r.venueType || "نامشخص";
+        venueCounts[k] = (venueCounts[k] || 0) + 1;
+      });
+      const venueLabels = Object.keys(venueCounts);
+      upsertChart("venuePie", "venuePieChart", {
+        type: "pie",
+        data: {
+          labels: venueLabels.length ? venueLabels : ["بدون داده"],
+          datasets: [{
+            data: venueLabels.length ? Object.values(venueCounts) : [0],
+            backgroundColor: ["#0c3b66", "#d97706", "#064e3b", "#0284c7", "#9333ea", "#64748b"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
+        }
+      });
+
+      const quranCounts = {};
+      records.forEach((r) => {
+        (r.quranActivities || []).forEach((act) => {
+          quranCounts[act] = (quranCounts[act] || 0) + 1;
+        });
+      });
+      const quranLabels = Object.keys(quranCounts);
+      upsertChart("quranPie", "quranPieChart", {
+        type: "doughnut",
+        data: {
+          labels: quranLabels.length ? quranLabels : ["بدون داده"],
+          datasets: [{
+            data: quranLabels.length ? Object.values(quranCounts) : [0],
+            backgroundColor: ["#0d9488", "#d97706", "#064e3b", "#0369a1", "#ca8a04", "#4f46e5", "#be123c", "#64748b"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
+        }
+      });
 
       const countyCounts = {};
       records.forEach((r) => {
         const c = r.county || "نامشخص";
         countyCounts[c] = (countyCounts[c] || 0) + 1;
       });
+      const countyLabels = Object.keys(countyCounts);
+      upsertChart("countyBar", "countyBarChart", {
+        type: "bar",
+        data: {
+          labels: countyLabels.length ? countyLabels : ["بدون داده"],
+          datasets: [{
+            label: "تعداد جلسه",
+            data: countyLabels.length ? Object.values(countyCounts) : [0],
+            backgroundColor: "#064e3b",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: "Vazirmatn" } } },
+            x: { ticks: { font: { family: "Vazirmatn", size: 10 } } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
 
+    function applyAnalyticsAndFilter() {
+      const filtered = getFilteredRecords();
+
+      document.getElementById("filteredCountBadge").textContent = `${toPersianDigits(filtered.length)} مورد فیلترشده`;
+
+      const fAttendees = filtered.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
+      const fFixed = filtered.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
+      const fTalents = filtered.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
+      const fWeekly = filtered.filter((r) => r.activityStatus === "هفتگی").length;
+
+      document.getElementById("filteredStatsSummary").innerHTML = `
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-[11px] text-slate-500">جلسات فیلترشده</div>
+          <div class="text-base font-black text-slate-800 mt-0.5">${toPersianDigits(filtered.length)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-[11px] text-slate-500">میانگین حاضران فیلترشده</div>
+          <div class="text-base font-black text-emerald-800 mt-0.5">${toPersianDigits(fAttendees)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-[11px] text-slate-500">اعضای ثابت فیلترشده</div>
+          <div class="text-base font-black text-sky-800 mt-0.5">${toPersianDigits(fFixed)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-[11px] text-slate-500">جلسات هفتگی / استعدادها</div>
+          <div class="text-base font-black text-amber-800 mt-0.5">${toPersianDigits(fWeekly)} / ${toPersianDigits(fTalents)}</div>
+        </div>
+      `;
+
+      const countyCounts = {};
+      filtered.forEach((r) => {
+        const c = r.county || "نامشخص";
+        countyCounts[c] = (countyCounts[c] || 0) + 1;
+      });
       const countyBox = document.getElementById("countyBreakdownContainer");
       const entries = Object.entries(countyCounts);
-      if (entries.length === 0) {
-        countyBox.innerHTML = `<span class="text-xs text-slate-400">هنوز جلسه‌ای ثبت نشده است.</span>`;
-      } else {
-        countyBox.innerHTML = entries
-          .map(([c, cnt]) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">${c}: <strong class="text-razavi-emerald">${toPersianDigits(cnt)}</strong></span>`)
-          .join("");
-      }
+      countyBox.innerHTML = entries.length === 0
+        ? `<span class="text-xs text-slate-400">موردی برای نمایش وجود ندارد.</span>`
+        : entries.map(([c, cnt]) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">${c}: <strong class="text-razavi-emerald">${toPersianDigits(cnt)}</strong></span>`).join("");
+
+      renderChartsFromRecords(filtered);
+      renderAdminRecords(filtered);
+    }
+
+    function renderAdminDashboard() {
+      const allRecords = getSavedRecords();
+      const totalSessions = allRecords.length;
+      const activeSessionsCount = totalSessions;
+      const totalAttendees = allRecords.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
+      const totalTalents = allRecords.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
+
+      document.getElementById("kpiTotalSessions").textContent = toPersianDigits(totalSessions);
+      document.getElementById("kpiActiveSessions").textContent = toPersianDigits(activeSessionsCount);
+      document.getElementById("kpiTotalAttendees").textContent = toPersianDigits(totalAttendees);
+      document.getElementById("kpiTotalTalents").textContent = toPersianDigits(totalTalents);
 
       renderLiaisonsList();
-      renderAdminRecords();
+      populateCallRecordSelect();
+      renderCallLogsAndQueues();
+      applyAnalyticsAndFilter();
     }
 
     function renderLiaisonsList() {
@@ -2008,7 +2960,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "saveLiaison",
-            pass: ADMIN_PASSCODE,
+            pass: getAdminPasscode(),
             liaison: { phone, fullName, county }
           })
         });
@@ -2030,23 +2982,15 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "deleteLiaison",
-            pass: ADMIN_PASSCODE,
+            pass: getAdminPasscode(),
             phone: clean
           })
         });
       } catch (e) {}
     }
 
-    function renderAdminRecords() {
-      const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
-      const countyFilter = document.getElementById("adminCountyFilter")?.value || "";
-
-      const records = getSavedRecords().filter((r) => {
-        const matchCounty = !countyFilter || r.county === countyFilter;
-        const hay = `${r.trackingCode || ""} ${r.sessionName || ""} ${r.hostFullName || ""} ${r.liaisonFullName || ""} ${r.cityOrVillage || ""}`.toLowerCase();
-        const matchQuery = !q || hay.includes(q);
-        return matchCounty && matchQuery;
-      });
+    function renderAdminRecords(preFiltered = null) {
+      const records = Array.isArray(preFiltered) ? preFiltered : getFilteredRecords();
 
       const tbody = document.getElementById("adminRecordsTableBody");
       const mobileList = document.getElementById("adminMobileCardsList");
@@ -2068,6 +3012,7 @@
             <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800">${r.activityStatus || "-"}</span></td>
             <td class="p-3.5 font-bold">${toPersianDigits(r.avgAttendeesCount || 0)}</td>
             <td class="p-3.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button type="button" onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">تماس</button>
               <button type="button" onclick="openRecordDetailModal('${r.trackingCode}')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">جزئیات</button>
               <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">حذف</button>
             </td>
@@ -2088,6 +3033,7 @@
               <div dir="ltr" class="text-left font-mono text-[11px] text-slate-500">${r.trackingCode || ""}</div>
             </div>
             <div class="pt-2 border-t border-slate-200/70 flex items-center gap-2">
+              <button type="button" onclick="startQuickCallForRecord('${r.trackingCode}', 'رابط')" class="h-10 px-3.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">ثبت تماس</button>
               <button type="button" onclick="openRecordDetailModal('${r.trackingCode}')" class="flex-1 h-10 rounded-xl bg-sky-600 text-white text-xs font-bold">مشاهده جزئیات</button>
               <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="h-10 px-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">حذف</button>
             </div>
@@ -2112,7 +3058,7 @@
       document.getElementById("detailModalTitle").textContent = `پرونده جلسه: ${rec.sessionName || ""}`;
       document.getElementById("detailModalBody").innerHTML = `
         <div><strong>کد رهگیری:</strong> <span dir="ltr">${rec.trackingCode}</span> | <strong>تاریخ ثبت:</strong> ${rec.createdAt || "-"}</div>
-        <div><strong>رابط قرآنی:</strong> ${rec.liaisonFullName} (${rec.liaisonPhone}) — <strong>شهرستان:</strong> ${rec.county}</div>
+        <div><strong>تکمیل‌کننده فرم:</strong> ${rec.submitterRole || "-"} | <strong>رابط قرآنی:</strong> ${rec.liaisonFullName} (${rec.liaisonPhone}) — <strong>شهرستان:</strong> ${rec.county}</div>
         <div><strong>مسئول جلسه:</strong> ${rec.hostFullName} (${rec.hostPhone})</div>
         <div><strong>محل برگزاری:</strong> ${rec.cityOrVillage} — ${rec.venueType} ${rec.neighborhood ? "(" + rec.neighborhood + ")" : ""}</div>
         <div><strong>کادر آموزشی/تبلیغی:</strong> ${staffStr}</div>
@@ -2148,7 +3094,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "deleteSession",
-            pass: ADMIN_PASSCODE,
+            pass: getAdminPasscode(),
             trackingCode
           })
         });
@@ -2212,6 +3158,56 @@
       return '"' + str.replace(/"/g, '""') + '"';
     }
 
+
+    function exportCallLogsToExcel() {
+      const logs = getCallLogs();
+      if (logs.length === 0) {
+        alert("هیچ تماسی برای خروجی اکسل ثبت نشده است.");
+        return;
+      }
+      const headers = ["شناسه تماس", "تاریخ", "ساعت", "تماس‌گیرنده", "کد رهگیری", "نام جلسه", "شهرستان", "طرف تماس", "نام مخاطب", "شماره تماس", "نتیجه تماس", "اولویت", "یادداشت", "وضعیت پیگیری"];
+      const lines = [headers.map(escapeCsvCell).join(",")];
+      logs.forEach((l) => {
+        lines.push([
+          l.id || "", l.dateStr || "", l.timeStr || "", l.callerName || "",
+          l.trackingCode || "", l.sessionName || "", l.county || "", l.role || "",
+          l.targetName || "", l.phone || "", l.outcome || "", l.priority || "",
+          l.note || "", l.resolved ? "انجام شده" : "در صف پیگیری"
+        ].map(escapeCsvCell).join(","));
+      });
+      const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `golestan-quran-call-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportLiaisonsToExcel() {
+      const list = getSavedLiaisons();
+      if (list.length === 0) {
+        alert("رابطی برای خروجی اکسل ثبت نشده است.");
+        return;
+      }
+      const headers = ["شماره همراه", "نام و نام خانوادگی رابط", "شهرستان"];
+      const lines = [headers.map(escapeCsvCell).join(",")];
+      list.forEach((l) => {
+        lines.push([l.phone || "", l.fullName || "", l.county || ""].map(escapeCsvCell).join(","));
+      });
+      const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `golestan-quran-liaisons-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function exportRecordsToExcel() {
       const records = getSavedRecords();
       if (records.length === 0) {
@@ -2220,7 +3216,7 @@
       }
 
       const headers = [
-        "کد رهگیری", "تاریخ ثبت", "همراه رابط", "نام رابط", "شهرستان",
+        "کد رهگیری", "تاریخ ثبت", "سمت تکمیل‌کننده", "همراه رابط", "نام رابط", "شهرستان",
         "نام جلسه", "نام مسئول", "تلفن مسئول", "شهر یا روستا", "نحوه محل برگزاری",
         "محله یا محدوده", "توضیح محل", "مربیان و روحانیون", "وضعیت فعالیت", "سال شروع",
         "میانگین دفعات در ماه", "ساعت معمول برگزاری", "روزهای برگزاری",
@@ -2249,6 +3245,7 @@
         const row = [
           r.trackingCode || "",
           r.createdAt || "",
+          r.submitterRole || "",
           r.liaisonPhone || "",
           r.liaisonFullName || "",
           r.county || "",
