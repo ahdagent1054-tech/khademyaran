@@ -2813,17 +2813,11 @@
     let activeCallCategory = "همه";
 
     function getCallLogs() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CALL_LOGS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.callLogs) ? MEMORY_STORE.callLogs.slice() : [];
     }
 
     function saveCallLogs(logs) {
-      localStorage.setItem(STORAGE_KEY_CALL_LOGS, JSON.stringify(logs));
+      MEMORY_STORE.callLogs = Array.isArray(logs) ? logs.slice() : [];
     }
 
     function buildTelHref(phone) {
@@ -2992,21 +2986,20 @@
     }
 
     function getSeqState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SEQ_STATE);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          category: parsed.category || "همه",
-          contactedByCat: parsed.contactedByCat && typeof parsed.contactedByCat === "object" ? parsed.contactedByCat : {},
-          activeIdByCat: parsed.activeIdByCat && typeof parsed.activeIdByCat === "object" ? parsed.activeIdByCat : {}
-        };
-      } catch (e) {
-        return { category: "همه", contactedByCat: {}, activeIdByCat: {} };
-      }
+      const parsed = MEMORY_STORE.seqState && typeof MEMORY_STORE.seqState === "object" ? MEMORY_STORE.seqState : {};
+      return {
+        category: parsed.category || "همه",
+        contactedByCat: parsed.contactedByCat && typeof parsed.contactedByCat === "object" ? { ...parsed.contactedByCat } : {},
+        activeIdByCat: parsed.activeIdByCat && typeof parsed.activeIdByCat === "object" ? { ...parsed.activeIdByCat } : {}
+      };
     }
 
     function saveSeqState(state) {
-      localStorage.setItem(STORAGE_KEY_SEQ_STATE, JSON.stringify(state));
+      MEMORY_STORE.seqState = {
+        category: (state && state.category) || "همه",
+        contactedByCat: state && state.contactedByCat && typeof state.contactedByCat === "object" ? { ...state.contactedByCat } : {},
+        activeIdByCat: state && state.activeIdByCat && typeof state.activeIdByCat === "object" ? { ...state.activeIdByCat } : {}
+      };
     }
 
     function formatCallContextDisplay(rawContext, roleOrCategory = "") {
@@ -3164,31 +3157,21 @@
     }
 
     function getContactOverrides() {
-      try {
-        const raw = localStorage.getItem("golestan_quran_contact_overrides_v1");
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (e) {
-        return {};
-      }
+      return MEMORY_STORE.contactOverrides && typeof MEMORY_STORE.contactOverrides === "object"
+        ? { ...MEMORY_STORE.contactOverrides }
+        : {};
     }
 
     function saveContactOverrides(obj) {
-      localStorage.setItem("golestan_quran_contact_overrides_v1", JSON.stringify(obj));
+      MEMORY_STORE.contactOverrides = obj && typeof obj === "object" ? { ...obj } : {};
     }
 
     function getDeletedContactKeys() {
-      try {
-        const raw = localStorage.getItem("golestan_quran_deleted_contacts_v1");
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.deletedContactKeys) ? MEMORY_STORE.deletedContactKeys.slice() : [];
     }
 
     function saveDeletedContactKeys(arr) {
-      localStorage.setItem("golestan_quran_deleted_contacts_v1", JSON.stringify(arr));
+      MEMORY_STORE.deletedContactKeys = Array.isArray(arr) ? arr.slice() : [];
     }
 
     function contactStableKey(c) {
@@ -3414,34 +3397,36 @@
     const STORAGE_KEY_CUSTOM_CONTACTS = "golestan_quran_custom_contacts_v1";
 
     function getCustomContacts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_CONTACTS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.customContacts) ? MEMORY_STORE.customContacts.slice() : [];
     }
 
     function saveCustomContacts(arr) {
-      localStorage.setItem(STORAGE_KEY_CUSTOM_CONTACTS, JSON.stringify(arr));
+      MEMORY_STORE.customContacts = Array.isArray(arr) ? arr.slice() : [];
     }
 
     const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
+    const MEMORY_STORE = {
+      passcode: "",
+      sessions: [],
+      deletedSessions: [],
+      liaisons: [],
+      deletedLiaisons: [],
+      callLogs: [],
+      seqState: { category: "همه", contactedByCat: {}, activeIdByCat: {} },
+      customContacts: [],
+      customGroups: [],
+      contactOverrides: {},
+      deletedContactKeys: []
+    };
+
 
     function getCustomGroups() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_GROUPS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.customGroups) ? MEMORY_STORE.customGroups.filter(Boolean).slice() : [];
     }
 
     function saveCustomGroups(arr) {
       const unique = Array.from(new Set((arr || []).map((g) => String(g || "").trim()).filter(Boolean)));
-      localStorage.setItem(STORAGE_KEY_CUSTOM_GROUPS, JSON.stringify(unique));
+      MEMORY_STORE.customGroups = unique;
     }
 
     function getAllAvailableGroups() {
@@ -4039,16 +4024,12 @@
     }
 
     function getAdminPasscode() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_PASSCODE);
-        return saved && saved.trim() ? saved.trim() : DEFAULT_ADMIN_PASSCODE;
-      } catch (e) {
-        return DEFAULT_ADMIN_PASSCODE;
-      }
+      const saved = String(MEMORY_STORE.passcode || "").trim();
+      return saved || DEFAULT_ADMIN_PASSCODE;
     }
 
     function setAdminPasscode(newPass) {
-      localStorage.setItem(STORAGE_KEY_PASSCODE, String(newPass).trim());
+      MEMORY_STORE.passcode = String(newPass || "").trim();
     }
 
     const WIZARD_STEPS = [
@@ -4151,17 +4132,13 @@
     }
 
     function getDeletedSessionCodes() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_DELETED_SESSIONS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.map((x) => String(x || "").trim()).filter(Boolean) : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.deletedSessions)
+        ? MEMORY_STORE.deletedSessions.map((x) => String(x || "").trim()).filter(Boolean)
+        : [];
     }
 
     function saveDeletedSessionCodes(codes) {
-      localStorage.setItem(STORAGE_KEY_DELETED_SESSIONS, JSON.stringify(Array.from(new Set(codes))));
+      MEMORY_STORE.deletedSessions = Array.from(new Set((codes || []).map((x) => String(x || "").trim()).filter(Boolean)));
     }
 
     function markSessionDeleted(trackingCode) {
@@ -4179,77 +4156,65 @@
     }
 
     function getSavedRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(parsed)) return [];
-        const deletedSet = new Set(getDeletedSessionCodes().map((c) => normalizeCode(c)));
-        return parsed
-          .map((r, idx) => normalizeSessionRecord(r, idx))
-          .filter((r) => {
-            if (!r) return false;
-            const code = normalizeCode(r.trackingCode || "");
-            return !code || !deletedSet.has(code);
-          });
-      } catch (e) {
-        return [];
-      }
+      const parsed = Array.isArray(MEMORY_STORE.sessions) ? MEMORY_STORE.sessions : [];
+      const deletedSet = new Set(getDeletedSessionCodes().map((c) => normalizeCode(c)));
+      return parsed
+        .map((r, idx) => normalizeSessionRecord(r, idx))
+        .filter((r) => {
+          if (!r) return false;
+          const code = normalizeCode(r.trackingCode || "");
+          return !code || !deletedSet.has(code);
+        });
     }
 
     function saveRecordsToLocal(records) {
-      localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(Array.isArray(records) ? records : []));
+      MEMORY_STORE.sessions = Array.isArray(records) ? records.slice() : [];
     }
 
     function getSavedLiaisons() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_LIAISONS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(parsed)) return [];
-        const deletedSet = new Set(getDeletedLiaisonPhones());
-        const mapByPhone = new Map();
-        parsed.forEach((item) => {
-          if (!item) return;
-          const p = normalizePhone(item.phone);
-          const n = String(item.fullName || item.name || "").trim();
-          const c = String(item.county || "").trim();
-          if (!p && !n) return;
-          if (p && deletedSet.has(p)) return;
-          const key = p || ("name:" + n);
-          if (deletedSet.has(key)) return;
-          const existing = mapByPhone.get(key);
-          const resolvedName = (n && n !== "بدون نام") ? n : (existing?.fullName || n || "رابط قرآنی");
-          if (!existing) {
-            mapByPhone.set(key, {
-              phone: p,
-              fullName: resolvedName,
-              county: c,
-              deputyName: String(item.deputyName || "").trim(),
-              deputyPhone: normalizePhone(item.deputyPhone || "")
-            });
-          } else {
-            mapByPhone.set(key, {
-              phone: existing.phone || p,
-              fullName: resolvedName,
-              county: c || existing.county,
-              deputyName: String(item.deputyName || "").trim() || existing.deputyName || "",
-              deputyPhone: normalizePhone(item.deputyPhone || "") || existing.deputyPhone || ""
-            });
-          }
-        });
-        return Array.from(mapByPhone.values()).filter((l) => {
-          const lp = normalizePhone(l.phone);
-          const ln = String(l.fullName || "").trim();
-          if (lp && deletedSet.has(lp)) return false;
-          if (ln && deletedSet.has("name:" + ln)) return false;
-          return Boolean(lp || ln);
-        });
-      } catch (e) {
-        return [];
-      }
+      const parsed = Array.isArray(MEMORY_STORE.liaisons) ? MEMORY_STORE.liaisons : [];
+      const deletedSet = new Set(getDeletedLiaisonPhones());
+      const mapByPhone = new Map();
+      parsed.forEach((item) => {
+        if (!item) return;
+        const p = normalizePhone(item.phone);
+        const n = String(item.fullName || item.name || "").trim();
+        const c = String(item.county || "").trim();
+        if (!p && !n) return;
+        if (p && deletedSet.has(p)) return;
+        const key = p || ("name:" + n);
+        if (deletedSet.has(key)) return;
+        const existing = mapByPhone.get(key);
+        const resolvedName = (n && n !== "بدون نام") ? n : (existing?.fullName || n || "رابط قرآنی");
+        if (!existing) {
+          mapByPhone.set(key, {
+            phone: p,
+            fullName: resolvedName,
+            county: c,
+            deputyName: String(item.deputyName || "").trim(),
+            deputyPhone: normalizePhone(item.deputyPhone || "")
+          });
+        } else {
+          mapByPhone.set(key, {
+            phone: existing.phone || p,
+            fullName: resolvedName,
+            county: c || existing.county,
+            deputyName: String(item.deputyName || "").trim() || existing.deputyName || "",
+            deputyPhone: normalizePhone(item.deputyPhone || "") || existing.deputyPhone || ""
+          });
+        }
+      });
+      return Array.from(mapByPhone.values()).filter((l) => {
+        const lp = normalizePhone(l.phone);
+        const ln = String(l.fullName || "").trim();
+        if (lp && deletedSet.has(lp)) return false;
+        if (ln && deletedSet.has("name:" + ln)) return false;
+        return Boolean(lp || ln);
+      });
     }
 
     function saveLiaisonsToLocal(list) {
-      localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(list));
+      MEMORY_STORE.liaisons = Array.isArray(list) ? list.slice() : [];
     }
 
     function upsertLocalLiaison(phone, fullName, county, deputyName = "", deputyPhone = "") {
@@ -5427,31 +5392,16 @@
             const cleanServerRecords = data.records
               .map((r, i) => normalizeSessionRecord(r, i))
               .filter((r) => r && !deletedSessionSet.has(normalizeCode(r.trackingCode)));
-            const mergedMap = new Map();
-            cleanServerRecords.forEach((r) => mergedMap.set(normalizeCode(r.trackingCode), r));
-            existingLocal.forEach((r) => {
-              const cKey = normalizeCode(r.trackingCode);
-              if (!deletedSessionSet.has(cKey) && !mergedMap.has(cKey)) {
-                mergedMap.set(cKey, r);
-              }
-            });
-            saveRecordsToLocal(Array.from(mergedMap.values()));
-          } else if (existingLocal.length > 0) {
-            saveRecordsToLocal(existingLocal.filter((r) => !deletedSessionSet.has(normalizeCode(r.trackingCode))));
+            const sheetMap = new Map();
+            cleanServerRecords.forEach((r) => sheetMap.set(normalizeCode(r.trackingCode), r));
+            saveRecordsToLocal(Array.from(sheetMap.values()));
+          } else {
+            saveRecordsToLocal([]);
           }
 
           const deletedLiaisonPhones = new Set(getDeletedLiaisonPhones());
-          const existingLiaisons = getSavedLiaisons();
           if (Array.isArray(data.liaisons)) {
-            const mergedLiaisonsMap = new Map();
-            existingLiaisons.forEach((l) => {
-              const p = normalizePhone(l.phone);
-              const n = String(l.fullName || "").trim();
-              if (p && deletedLiaisonPhones.has(p)) return;
-              if (!p && n && deletedLiaisonPhones.has("name:" + n)) return;
-              const key = p || ("name:" + n);
-              if (key) mergedLiaisonsMap.set(key, { ...l, phone: p });
-            });
+            const serverLiaisonsMap = new Map();
             data.liaisons.forEach((l) => {
               const p = normalizePhone(l.phone);
               const n = String(l.fullName || "").trim();
@@ -5459,8 +5409,8 @@
               if (!p && n && deletedLiaisonPhones.has("name:" + n)) return;
               const key = p || ("name:" + n);
               if (key && (n || p)) {
-                const prev = mergedLiaisonsMap.get(key);
-                mergedLiaisonsMap.set(key, {
+                const prev = serverLiaisonsMap.get(key);
+                serverLiaisonsMap.set(key, {
                   phone: p || prev?.phone || "",
                   fullName: n || prev?.fullName || "رابط قرآنی",
                   county: String(l.county || "").trim() || prev?.county || "",
@@ -5469,7 +5419,20 @@
                 });
               }
             });
-            saveLiaisonsToLocal(Array.from(mergedLiaisonsMap.values()));
+            saveLiaisonsToLocal(Array.from(serverLiaisonsMap.values()));
+
+            const validServerPhones = new Set(
+              Array.from(serverLiaisonsMap.values())
+                .map((x) => normalizePhone(x.phone))
+                .filter(Boolean)
+            );
+            const cleanedCustom = getCustomContacts().filter((c) => {
+              const isAutoLiaison = String(c.id || "").startsWith("LIAISON_") || String(c.id || "").startsWith("DEPUTY_");
+              if (!isAutoLiaison) return true;
+              const cp = normalizePhone(c.phone);
+              return cp && validServerPhones.has(cp);
+            });
+            saveCustomContacts(cleanedCustom);
           }
 
           if (infoEl) {
@@ -5677,17 +5640,13 @@
     }
 
     function getDeletedLiaisonPhones() {
-      try {
-        const raw = localStorage.getItem("golestan_quran_deleted_liaisons_v1");
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.map((p) => String(p || "").trim()).filter(Boolean) : [];
-      } catch (e) {
-        return [];
-      }
+      return Array.isArray(MEMORY_STORE.deletedLiaisons)
+        ? MEMORY_STORE.deletedLiaisons.map((p) => String(p || "").trim()).filter(Boolean)
+        : [];
     }
 
     function saveDeletedLiaisonPhones(phones) {
-      localStorage.setItem("golestan_quran_deleted_liaisons_v1", JSON.stringify(Array.from(new Set(phones))));
+      MEMORY_STORE.deletedLiaisons = Array.from(new Set((phones || []).map((p) => String(p || "").trim()).filter(Boolean)));
     }
 
     function markLiaisonDeleted(phone, fullName = "") {
@@ -6575,16 +6534,16 @@
     async function clearAllLocalData() {
       if (!confirm("تمام جلسات، رابطین، مخاطبین و گزارش‌های تماس ثبت‌شده پاکسازی شوند؟ این عمل قابل بازگشت نیست.")) return;
 
-      localStorage.removeItem(STORAGE_KEY_SESSIONS);
-      localStorage.removeItem(STORAGE_KEY_LIAISONS);
-      localStorage.removeItem(STORAGE_KEY_DELETED_SESSIONS);
-      localStorage.removeItem(STORAGE_KEY_CALL_LOGS);
-      localStorage.removeItem(STORAGE_KEY_SEQ_STATE);
-      localStorage.removeItem(STORAGE_KEY_CUSTOM_CONTACTS);
-      localStorage.removeItem(STORAGE_KEY_CUSTOM_GROUPS);
-      localStorage.removeItem("golestan_quran_contact_overrides_v1");
-      localStorage.removeItem("golestan_quran_deleted_contacts_v1");
-      localStorage.removeItem("golestan_quran_deleted_liaisons_v1");
+      MEMORY_STORE.sessions = [];
+      MEMORY_STORE.liaisons = [];
+      MEMORY_STORE.deletedSessions = [];
+      MEMORY_STORE.callLogs = [];
+      MEMORY_STORE.seqState = { category: "همه", contactedByCat: {}, activeIdByCat: {} };
+      MEMORY_STORE.customContacts = [];
+      MEMORY_STORE.customGroups = [];
+      MEMORY_STORE.contactOverrides = {};
+      MEMORY_STORE.deletedContactKeys = [];
+      MEMORY_STORE.deletedLiaisons = [];
 
       if (GOOGLE_SCRIPT_URL) {
         try {
