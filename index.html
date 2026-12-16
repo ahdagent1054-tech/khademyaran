@@ -678,6 +678,15 @@
     }
 
   </style>
+
+    <style>
+      #adminPageContainer .rounded-2xl {
+        border-radius: 1.25rem;
+      }
+      #adminPageContainer .rounded-3xl {
+        border-radius: 1.5rem;
+      }
+    </style>
 </head>
 <body class="razavi-pattern antialiased selection:bg-amber-200 selection:text-emerald-950">
 
@@ -905,7 +914,8 @@
 
             </div>
           </div>
-        </div>
+
+        
 
         <!-- ==================== مرحله ۲: مشخصات جلسه و کادر آموزشی ==================== -->
         <div id="wizard-step-2" class="wizard-step fade-in-panel hidden">
@@ -1548,13 +1558,6 @@
               class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <span>به‌روزرسانی</span>
-            </button>
-            <button
-              type="button"
-              onclick="syncAdminFromServer(true)"
-              class="h-10 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold transition flex items-center justify-center gap-1.5"
-            >
-              <span>رفرش</span>
             </button>
             <button
               type="button"
@@ -4872,7 +4875,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const records = getSavedRecords();
       records.unshift(record);
       saveRecordsToLocal(records);
-      upsertLocalLiaison(record.liaisonPhone, record.liaisonFullName, record.county);
+      upsertLocalLiaison(record.liaisonPhone, record.liaisonFullName, record.county, record.deputyLiaisonName, record.deputyLiaisonPhone);
 
       const syncBadge = document.getElementById("cloudSyncStatusBox");
       syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200";
@@ -5040,8 +5043,22 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
           }
           if (Array.isArray(data.liaisons)) {
             const deletedSet = new Set(getDeletedLiaisonPhones());
-            const cleanServerLiaisons = data.liaisons.filter((item) => !deletedSet.has(normalizePhone(item?.phone)));
+            const cleanServerLiaisons = data.liaisons.filter((item) => {
+              const ph = normalizePhone(item?.phone);
+              const nm = String(item?.fullName || "").trim();
+              return Boolean(ph && nm && !deletedSet.has(ph));
+            });
             saveLiaisonsToLocal(cleanServerLiaisons);
+          }
+          if (Array.isArray(data.records)) {
+            const deletedSet = new Set(getDeletedLiaisonPhones());
+            data.records.forEach((r) => {
+              const ph = normalizePhone(r?.liaisonPhone);
+              const nm = String(r?.liaisonFullName || "").trim();
+              if (ph && nm && !deletedSet.has(ph)) {
+                upsertLocalLiaison(ph, nm, r?.county || "", r?.deputyLiaisonName || "", r?.deputyLiaisonPhone || "");
+              }
+            });
           }
           renderAdminDashboard();
           infoEl.textContent = `همگام‌سازی انجام شد (${new Date().toLocaleTimeString("fa-IR")})`;
