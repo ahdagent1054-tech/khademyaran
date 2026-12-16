@@ -1389,7 +1389,7 @@
                 </select>
               </div>
 
-              <div id="nearbySessionsDetailsBox" class="hidden p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <div id="nearbySessionsDetailsBox" class="hidden sm:col-span-2 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
                 <label for="nearbySessionsDetails" class="block text-xs sm:text-sm font-bold text-razavi-emerald">
                   مشخصات جلسه یا جلسات قرآن اطراف <span class="text-red-500">*</span>
                 </label>
@@ -1516,7 +1516,7 @@
       </div>
 
       <!-- محتوای اصلی داشبورد پس از ورود مدیر -->
-      <div id="adminDashboardContent" class="hidden p-4 sm:p-8 space-y-4">
+      <div id="adminDashboardContent" class="hidden p-4 sm:p-8 space-y-5 bg-white/95">
         <!-- هدر پنل مدیریت و دکمه‌های سریع -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
@@ -1548,6 +1548,13 @@
               class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <span>به‌روزرسانی</span>
+            </button>
+            <button
+              type="button"
+              onclick="syncAdminFromServer(true)"
+              class="h-10 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span>رفرش</span>
             </button>
             <button
               type="button"
@@ -1647,7 +1654,7 @@
         </div>
 
         <!-- سربرگ ۱: رابطین (افزودن فرمی رابط + جانشین اختیاری + فهرست رابطین و جانشین‌ها) -->
-        <div id="adminMainPanel-liaisons" class="admin-main-panel hidden rounded-2xl bg-emerald-50/40 border border-emerald-200 p-4 sm:p-6 space-y-5">
+        <div id="adminMainPanel-liaisons" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-200/80">
             <div>
               <h3 class="text-sm sm:text-base font-black text-razavi-emerald">مدیریت رابطین قرآنی و جانشین‌ها</h3>
@@ -1764,7 +1771,7 @@
         </div>
 
         <!-- سربرگ ۲: جلسات -->
-        <div id="adminMainPanel-sessions" class="admin-main-panel hidden rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div id="adminMainPanel-sessions" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
               <h3 class="text-sm sm:text-base font-black text-slate-800">فهرست جلسات ثبت‌شده</h3>
@@ -1796,7 +1803,7 @@
         </div>
 
         <!-- سربرگ ۳: مخاطبین و تماس -->
-        <div id="adminMainPanel-calls" class="admin-main-panel hidden rounded-2xl bg-indigo-50/50 border border-indigo-200 p-4 sm:p-6 space-y-5">
+        <div id="adminMainPanel-calls" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button
@@ -2094,7 +2101,7 @@
         </div>
 
         <!-- سربرگ ۴: گزارش‌ها (داخلش دو قسمت: فیلتر و آمار + نمودارها) -->
-        <div id="adminMainPanel-reports" class="admin-main-panel hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-6 space-y-5">
+        <div id="adminMainPanel-reports" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div class="flex flex-wrap items-center gap-2">
               <button
@@ -2277,7 +2284,7 @@
         </div>
 
         <!-- سربرگ ۵: تنظیمات -->
-        <div id="adminMainPanel-settings" class="admin-main-panel hidden rounded-2xl bg-amber-50/70 border border-amber-200/90 p-4 sm:p-6 space-y-4">
+        <div id="adminMainPanel-settings" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
           <h3 class="text-sm sm:text-base font-black text-amber-950">تغییر رمز ورود به پنل مدیریت</h3>
           <p class="text-[11px] sm:text-xs text-slate-600">
             رمز جدید بلافاصله جایگزین رمز فعلی در این مرورگر می‌شود (رمز پیش‌فرض اولیه: <span dir="ltr" class="font-mono font-bold">1405</span>).
@@ -3154,8 +3161,16 @@ async function postToAppsScript(payload) {
         .map((c) => {
           const k = contactStableKey(c);
           const normPhone = normalizePhone(c.phone);
+          const cleanName = String(c.name || "").trim();
           const phoneCatKey = `${c.category || ""}|${c.role || ""}|${normPhone}`;
-          if (deleted.has(k) || deleted.has(phoneCatKey)) return null;
+          const phoneOnlyKey = normPhone ? `phone:${normPhone}` : "";
+          const nameOnlyKey = cleanName ? `name:${cleanName}` : "";
+          if (
+            deleted.has(k) ||
+            deleted.has(phoneCatKey) ||
+            (phoneOnlyKey && deleted.has(phoneOnlyKey)) ||
+            (nameOnlyKey && deleted.has(nameOnlyKey))
+          ) return null;
           if (overrides[k]) {
             const nextCat = overrides[k].category ?? c.category;
             return {
@@ -4153,7 +4168,13 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             });
           }
         });
-        return Array.from(mapByPhone.values());
+        return Array.from(mapByPhone.values()).filter((l) => {
+          const lp = normalizePhone(l.phone);
+          const ln = String(l.fullName || "").trim();
+          if (lp && deletedSet.has(lp)) return false;
+          if (ln && deletedSet.has("name:" + ln)) return false;
+          return Boolean(lp || ln);
+        });
       } catch (e) {
         return [];
       }
