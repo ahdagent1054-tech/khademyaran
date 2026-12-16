@@ -134,7 +134,6 @@
         return `${weight} ${size}px Vazirmatn, Tahoma, sans-serif`;
       }
 
-      // 1. Parchment / ivory base background
       const baseGrad = ctx.createRadialGradient(width / 2, height / 2, 120, width / 2, height / 2, width * 0.72);
       baseGrad.addColorStop(0, "#fdfaf2");
       baseGrad.addColorStop(0.68, "#f5efe0");
@@ -142,7 +141,6 @@
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Helper: draw 8-point Razavi rosette / star ornament
       function drawRosette(cx, cy, rOuter, rInner, fillStyle, strokeStyle, lineWidth = 1.5) {
         ctx.save();
         ctx.translate(cx, cy);
@@ -175,7 +173,6 @@
         ctx.restore();
       }
 
-      // Helper: draw ornamental tazhib tile unit along borders
       function drawTazhibTile(x, y, size, alt = false) {
         ctx.save();
         ctx.translate(x, y);
@@ -198,7 +195,6 @@
         ctx.restore();
       }
 
-      // 2. Tazhib double frame bands
       ctx.save();
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 3;
@@ -240,7 +236,6 @@
       });
       ctx.restore();
 
-      // 3. Top-right Logo Badge (نمایندگی آستان قدس رضوی استان گلستان / کانون تخصصی قرآن / دبیرخانه)
       const logoW = 350;
       const logoH = 122;
       const logoX = width - 92 - logoW;
@@ -300,7 +295,6 @@
       ctx.fillText("دبیرخانه", textCenterX, logoY + 96);
       ctx.restore();
 
-      // 4. Center-top Main Document Title (شناسنامه رسمی جلسه خانگی قرآن)
       const mainTitleW = 470;
       const mainTitleH = 74;
       const mainTitleX = (width - mainTitleW) / 2;
@@ -326,7 +320,6 @@
       ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", width / 2, mainTitleY + 46);
       ctx.restore();
 
-      // 5. Top-left Tracking Code Stamp (کد رهگیری سامانه شناسایی جلسات)
       ctx.save();
       const stampW = 280;
       const stampH = 82;
@@ -359,7 +352,6 @@
       ctx.fillText(toFa(rec.trackingCode || "-"), 0, 19);
       ctx.restore();
 
-      // 6. Central Session Name Banner (اسم جلسه)
       const titleCartW = 1140;
       const titleCartH = 68;
       const titleCartX = (width - titleCartW) / 2;
@@ -389,7 +381,6 @@
       ctx.fillText(sessionTitleStr, width / 2, titleCartY + 43);
       ctx.restore();
 
-      // 7. Requested Items Grid
       const hostLabel = rec.hostFullName || "-";
       const totalPop = Number(rec.fixedMembersCount || 0) || Number(rec.avgAttendeesCount || 0);
       const populationLabel = `${toFa(totalPop)} نفر`;
@@ -472,7 +463,6 @@
       const rowGap = 34;
       const cardH = 152;
 
-      // Row 1: 3 cards in RTL order (rightmost = index 0)
       const topCardW = (gridWidth - colGap * 2) / 3;
       const row1Y = 342;
       topRowBoxes.forEach((item, idx) => {
@@ -481,7 +471,6 @@
         drawInfoCard(x, row1Y, topCardW, cardH, item.label, item.value);
       });
 
-      // Row 2: 2 cards in RTL order (rightmost = index 0)
       const botCardW = (gridWidth - colGap) / 2;
       const row2Y = row1Y + cardH + rowGap;
       bottomRowBoxes.forEach((item, idx) => {
@@ -525,8 +514,8 @@
     }
     body.admin-clean-bg .glass-card {
       background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28) !important;
+      border: 1px solid rgba(217, 119, 6, 0.35) !important;
+      box-shadow: 0 25px 50px -12px rgba(2, 18, 28, 0.55) !important;
     }
     .admin-main-tab {
       color: #1e293b;
@@ -681,6 +670,11 @@
     #adminPageContainer {
       padding-left: 0.45rem;
       padding-right: 0.45rem;
+    }
+    body.admin-clean-bg #adminPageContainer.glass-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(217, 119, 6, 0.35) !important;
+      box-shadow: 0 25px 50px -12px rgba(2, 18, 28, 0.55) !important;
     }
     #adminPageContainer .admin-inner-shell {
       padding: 1rem;
@@ -917,7 +911,6 @@
               </div>
             </div>
 
-            </div>
           </div>
         </div>
 
@@ -1714,7 +1707,7 @@
           </button>
         </div>
 
-        <!-- سربرگ ۱: رابطین (افزودن فرمی رابط + جانشین اختیاری + فهرست رابطین و جانشین‌ها) -->
+        <!-- سربرگ ۱: رابطین -->
         <div id="adminMainPanel-liaisons" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-200/80">
             <div>
@@ -1840,10 +1833,8 @@
             </div>
           </div>
 
-          <!-- نمایش موبایلی (کارت‌ها) -->
           <div id="adminMobileCardsList" class="space-y-3 md:hidden"></div>
 
-          <!-- نمایش دسکتاپ (جدول مطابق شناسنامه جلسه) -->
           <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
             <table class="w-full text-right border-collapse text-xs sm:text-sm">
               <thead class="bg-slate-100 text-slate-700 font-extrabold">
@@ -1893,7 +1884,6 @@
             </button>
           </div>
 
-          <!-- سربرگ فرعی ۱: ثبت تماس -->
           <div id="callSubTabCallPanel" class="space-y-5">
             <div id="sequentialCallFlowBox" class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2101,7 +2091,6 @@
             </div>
           </div>
 
-          <!-- سربرگ فرعی ۲: لیست مخاطبین و مدیریت گروه‌ها -->
           <div id="callSubTabDirectoryPanel" class="hidden space-y-4">
             <div class="p-4 rounded-2xl bg-white border border-indigo-200 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2133,7 +2122,6 @@
                 </div>
               </div>
 
-              <!-- مدیریت گروه‌های مخاطبین (ایجاد، تغییر نام، حذف گروه) -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span class="text-xs font-extrabold text-slate-800">مدیریت گروه‌های مخاطبین</span>
@@ -2161,7 +2149,7 @@
           </div>
         </div>
 
-        <!-- سربرگ ۴: گزارش‌ها (داخلش دو قسمت: فیلتر و آمار + نمودارها) -->
+        <!-- سربرگ ۴: گزارش‌ها -->
         <div id="adminMainPanel-reports" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div class="flex flex-wrap items-center gap-2">
@@ -2191,7 +2179,6 @@
             </button>
           </div>
 
-          <!-- قسمت اول گزارش‌ها: فیلتر و آمار -->
           <div id="reportSubTabFilterPanel" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input
@@ -2298,7 +2285,6 @@
             </div>
           </div>
 
-          <!-- قسمت دوم گزارش‌ها: نمودارها -->
           <div id="reportSubTabChartsPanel" class="hidden space-y-4">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
@@ -2375,12 +2361,11 @@
           </div>
           <p id="changePassFeedback" class="hidden text-xs font-bold"></p>
         </div>
-            </div>
+      </div>
     </section>
   </div>
 
-  
-  <!-- فرم افزودن مخاطب جدید (گروه‌های آماده + ساخت گروه جدید بدون پاپ‌آپ) -->
+  <!-- فرم افزودن مخاطب جدید -->
   <div id="addContactFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-indigo-200 space-y-4">
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -2429,7 +2414,7 @@
     </div>
   </div>
 
-  <!-- فرم ویرایش مخاطب (حالت فرمی مانند افزودن مخاطب + انتخاب یا ساخت گروه) -->
+  <!-- فرم ویرایش مخاطب -->
   <div id="editContactFormModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-300 space-y-4">
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -2556,7 +2541,6 @@
 
       <input type="hidden" id="editSessionTrackingCodeInput" />
 
-      <!-- بخش ۱: اطلاعات رابط قرآنی و تکمیل‌کننده -->
       <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
         <div class="text-xs sm:text-sm font-black text-razavi-emerald">۱. اطلاعات رابط و تکمیل‌کننده فرم</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
@@ -2600,7 +2584,6 @@
         </div>
       </div>
 
-      <!-- بخش ۲: مشخصات جلسه و محل برگزاری -->
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
         <div class="text-xs sm:text-sm font-black text-slate-800">۲. مشخصات جلسه و محل برگزاری</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
@@ -2643,7 +2626,6 @@
         </div>
       </div>
 
-      <!-- بخش ۳: وضعیت فعالیت و زمان‌بندی -->
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
         <div class="text-xs sm:text-sm font-black text-slate-800">۳. وضعیت فعالیت و زمان‌بندی</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
@@ -2680,7 +2662,6 @@
         </div>
       </div>
 
-      <!-- بخش ۴: اعضا و گروه‌های سنی -->
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
         <div class="text-xs sm:text-sm font-black text-slate-800">۴. اعضا و گروه‌های سنی</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
@@ -2707,7 +2688,6 @@
         </div>
       </div>
 
-      <!-- بخش ۵ و ۶: فعالیت‌های قرآنی، همکاری، نیازهای حمایتی و کنشگری اجتماعی -->
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs sm:text-sm">
         <div class="text-xs sm:text-sm font-black text-slate-800">۵. فعالیت‌های قرآنی، حمایتی و کنشگری اجتماعی</div>
 
@@ -2784,7 +2764,7 @@
     </div>
   </div>
 
-    <!-- مودال جزئیات کامل پرونده -->
+  <!-- مودال جزئیات کامل پرونده -->
   <div id="recordDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-amber-300/50 space-y-4">
       <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -2802,21 +2782,20 @@
   </div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec"
-;
-async function postToAppsScript(payload) {
-  if (!GOOGLE_SCRIPT_URL) return null;
-  try {
-    const res = await fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
-  } catch (err) {
-    return null;
-  }
-}
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRsgxNSuJPdIZGDxuSsGWdLi5mwqTxv68575-lZVGhG7qFByxNagXarXfCiZvqno_-/exec";
+    async function postToAppsScript(payload) {
+      if (!GOOGLE_SCRIPT_URL) return null;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        return null;
+      }
+    }
 
     const DEFAULT_ADMIN_PASSCODE = "1405";
     const STORAGE_KEY_PASSCODE = "golestan_quran_admin_pass_v1";
@@ -3036,7 +3015,6 @@ async function postToAppsScript(payload) {
       if (isSessionHost) {
         return ctx;
       }
-      // Strip trailing " - ..." or " • ..." session suffix when not مسئولین جلسات
       if (ctx.includes(" - ")) {
         return ctx.split(" - ")[0].trim();
       }
@@ -3431,7 +3409,6 @@ async function postToAppsScript(payload) {
       document.getElementById("directDialActionBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    
     const STORAGE_KEY_CUSTOM_CONTACTS = "golestan_quran_custom_contacts_v1";
 
     function getCustomContacts() {
@@ -3448,7 +3425,7 @@ async function postToAppsScript(payload) {
       localStorage.setItem(STORAGE_KEY_CUSTOM_CONTACTS, JSON.stringify(arr));
     }
 
-const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
+    const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     function getCustomGroups() {
       try {
@@ -3662,7 +3639,6 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         saveCustomGroups(groups);
       }
 
-      // Deduplicate by normalized phone
       const existingCustom = getCustomContacts().filter((item) => normalizePhone(item.phone) !== phone);
       existingCustom.unshift({
         id: "CUST_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
@@ -3983,8 +3959,6 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
 
     function renderCallLogsAndQueues() {
       const logs = getCallLogs();
-
-
       const activeLogs = logs.filter((l) => !l.resolved);
 
       const noAnswerItems = activeLogs
@@ -4178,12 +4152,14 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
         const parsed = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(parsed)) return [];
-        const deletedSet = new Set(getDeletedSessionCodes());
-        return parsed.filter((r) => {
-          if (!r) return false;
-          const code = String(r.trackingCode || "").trim();
-          return !code || !deletedSet.has(code);
-        });
+        const deletedSet = new Set(getDeletedSessionCodes().map((c) => normalizeCode(c)));
+        return parsed
+          .map((r, idx) => normalizeSessionRecord(r, idx))
+          .filter((r) => {
+            if (!r) return false;
+            const code = normalizeCode(r.trackingCode || "");
+            return !code || !deletedSet.has(code);
+          });
       } catch (e) {
         return [];
       }
@@ -4648,43 +4624,68 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             const url = `${GOOGLE_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(clean)}`;
             const res = await fetch(url);
             const data = await res.json();
-            if (data && data.status === "found" && data.liaison && data.liaison.fullName) {
+            if (data && data.status === "found" && data.liaison) {
               applyFoundLiaison(data.liaison);
-            } else {
-              // Sheet does not have this liaison; prune any stale local liaison entry with this phone
-              const prunedLiaisons = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== clean);
-              saveLiaisonsToLocal(prunedLiaisons);
-              setLookupBadge("info", "این شماره در شیت ثبت نشده است؛ نام و شهرستان را وارد کنید.");
+              return;
             }
-          } catch (err) {
-            const localLiaisons = getSavedLiaisons();
-            const localMatch = localLiaisons.find((item) => normalizePhone(item.phone) === clean);
-            if (localMatch && localMatch.fullName) {
-              applyFoundLiaison(localMatch);
-            } else {
-              setLookupBadge("info", "این شماره در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
-            }
+          } catch (e) {}
+
+          const localLiaisons = getSavedLiaisons();
+          const matchedLiaison = localLiaisons.find((l) => normalizePhone(l.phone) === clean);
+          if (matchedLiaison) {
+            applyFoundLiaison(matchedLiaison);
+            return;
           }
-        }, 300);
-      } else {
-        const localLiaisons = getSavedLiaisons();
-        const localMatch = localLiaisons.find((item) => normalizePhone(item.phone) === clean);
-        if (localMatch && localMatch.fullName) {
-          applyFoundLiaison(localMatch);
-        } else {
-          setLookupBadge("info", "این شماره هنوز در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
-        }
+
+          const matchedRecord = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
+          if (matchedRecord) {
+            applyFoundLiaison({
+              phone: clean,
+              fullName: matchedRecord.liaisonFullName,
+              county: matchedRecord.county || ""
+            });
+            return;
+          }
+
+          setLookupBadge("info", "این شماره جدید است. نام و شهرستان رابط را وارد نمایید تا پس از ثبت ذخیره شود.");
+        }, 350);
+        return;
       }
+
+      const localLiaisons = getSavedLiaisons();
+      const matchedLiaison = localLiaisons.find((l) => normalizePhone(l.phone) === clean);
+      if (matchedLiaison) {
+        applyFoundLiaison(matchedLiaison);
+        return;
+      }
+
+      const matchedRecord = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
+      if (matchedRecord) {
+        applyFoundLiaison({
+          phone: clean,
+          fullName: matchedRecord.liaisonFullName,
+          county: matchedRecord.county || ""
+        });
+        return;
+      }
+
+      setLookupBadge("info", "این شماره جدید است. نام و شهرستان رابط را وارد نمایید.");
     }
 
-    function addStaffMemberCard(initialData = {}) {
+    function addStaffMemberCard(initialData = null) {
       const container = document.getElementById("staffCardsContainer");
+      if (!container) return;
+
       const card = document.createElement("div");
-      card.className = "staff-member-card p-3.5 sm:p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-3";
+      card.className = "staff-member-card p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3";
+
+      const roleVal = initialData?.role || "مربی قرآن";
+      const nameVal = initialData?.name || "";
+      const phoneVal = initialData?.phone || "";
 
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-razavi-emerald">عضو کادر آموزشی / تبلیغی</span>
+          <span class="text-xs font-extrabold text-slate-700">همکار آموزشی / فرهنگی</span>
           <button
             type="button"
             onclick="this.closest('.staff-member-card').remove()"
@@ -4693,85 +4694,111 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             حذف
           </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سمت</label>
-            <select class="staff-role w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm outline-none focus:border-razavi-emerald">
-              <option value="مربی قرآن" ${initialData.role === "مربی قرآن" ? "selected" : ""}>مربی قرآن</option>
-              <option value="روحانی / مبلغ" ${initialData.role === "روحانی / مبلغ" ? "selected" : ""}>روحانی / مبلغ</option>
-              <option value="استاد تفسیر / حفظ" ${initialData.role === "استاد تفسیر / حفظ" ? "selected" : ""}>استاد تفسیر / حفظ</option>
-              <option value="سایر" ${initialData.role === "سایر" ? "selected" : ""}>سایر</option>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نقش</label>
+            <select class="staff-role-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs font-semibold outline-none">
+              <option value="مربی قرآن" ${roleVal === "مربی قرآن" ? "selected" : ""}>مربی قرآن</option>
+              <option value="روحانی یا مبلغ" ${roleVal === "روحانی یا مبلغ" ? "selected" : ""}>روحانی یا مبلغ</option>
+              <option value="استاد تفسیر یا حفظ" ${roleVal === "استاد تفسیر یا حفظ" ? "selected" : ""}>استاد تفسیر یا حفظ</option>
+              <option value="سایر" ${roleVal === "سایر" ? "selected" : ""}>سایر</option>
             </select>
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
             <input
               type="text"
-              value="${initialData.name || ""}"
+              value="${nameVal.replace(/"/g, "&quot;")}"
               placeholder="نام مربی یا روحانی"
-              class="staff-name w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+              class="staff-name-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs outline-none"
             />
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">شماره تماس (اختیاری)</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">شماره تماس (اختیاری)</label>
             <input
               type="tel"
               dir="ltr"
-              value="${initialData.phone || ""}"
+              value="${phoneVal.replace(/"/g, "&quot;")}"
               placeholder="0912..."
-              class="staff-phone w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+              class="staff-phone-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-left text-xs font-semibold outline-none"
             />
           </div>
         </div>
       `;
+
       container.appendChild(card);
     }
 
-    function collectStaffData() {
-      return Array.from(document.querySelectorAll(".staff-member-card"))
-        .map((card) => ({
-          role: card.querySelector(".staff-role")?.value || "",
-          name: card.querySelector(".staff-name")?.value.trim() || "",
-          phone: normalizePhone(card.querySelector(".staff-phone")?.value || "")
-        }))
-        .filter((item) => item.name);
+    function collectStaffMembers() {
+      const cards = document.querySelectorAll("#staffCardsContainer .staff-member-card");
+      const list = [];
+      cards.forEach((card) => {
+        const role = card.querySelector(".staff-role-select")?.value.trim() || "";
+        const name = card.querySelector(".staff-name-input")?.value.trim() || "";
+        const phone = normalizePhone(card.querySelector(".staff-phone-input")?.value || "");
+        if (name || phone) {
+          list.push({ role, name, phone });
+        }
+      });
+      return list;
     }
+
+    let talentCounter = 0;
 
     function refreshTalentsEmptyState() {
       const container = document.getElementById("talentsCardsContainer");
       const placeholder = document.getElementById("talentsEmptyPlaceholder");
-      const count = container.querySelectorAll(".talent-person-card").length;
-      placeholder.classList.toggle("hidden", count > 0);
+      if (!container || !placeholder) return;
+      const hasCards = container.querySelectorAll(".talent-person-card").length > 0;
+      placeholder.classList.toggle("hidden", hasCards);
     }
 
-    function addTalentPersonCard(initialData = {}) {
+    function addTalentPersonCard(initialData = null) {
       const container = document.getElementById("talentsCardsContainer");
+      if (!container) return;
+
+      talentCounter += 1;
+      const cardId = `talent_card_${talentCounter}`;
+      const selectedSkills = new Set(Array.isArray(initialData?.skills) ? initialData.skills : []);
+
       const card = document.createElement("div");
-      card.className = "talent-person-card p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4";
+      card.id = cardId;
+      card.className = "talent-person-card p-4 sm:p-5 rounded-2xl border border-amber-300/80 bg-amber-50/35 space-y-4 fade-in-panel";
 
-      const selectedSkills = new Set(Array.isArray(initialData.skills) ? initialData.skills : []);
-
-      const pillsHtml = TALENT_SKILLS_OPTIONS.map((skill) => {
-        const active = selectedSkills.has(skill);
+      const skillsHtml = TALENT_SKILLS_OPTIONS.map((skill, idx) => {
+        const pillId = `${cardId}_skill_${idx}`;
+        const isActive = selectedSkills.has(skill);
         return `
-          <button
-            type="button"
-            data-skill="${skill}"
-            onclick="toggleTalentSkillPill(this)"
-            class="skill-pill ${active ? "active" : ""}"
-          >
+          <label for="${pillId}" class="skill-pill ${isActive ? "active" : ""}">
+            <input
+              type="checkbox"
+              id="${pillId}"
+              value="${skill}"
+              ${isActive ? "checked" : ""}
+              class="sr-only"
+              onchange="this.closest('.skill-pill').classList.toggle('active', this.checked)"
+            />
             <span>${skill}</span>
-          </button>
+          </label>
         `;
       }).join("");
 
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-          <span class="text-xs sm:text-sm font-extrabold text-slate-800">مشخصات فرد مستعد / توانمند</span>
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-200/70">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-razavi-emerald text-white text-xs font-black flex items-center justify-center talent-index-badge">
+              ${toPersianDigits(container.querySelectorAll(".talent-person-card").length + 1)}
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800">مشخصات فرد مستعد / توانمند</span>
+          </div>
+
           <button
             type="button"
-            onclick="this.closest('.talent-person-card').remove(); refreshTalentsEmptyState();"
-            class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+            onclick="removeTalentPersonCard('${cardId}')"
+            class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
           >
             حذف فرد
           </button>
@@ -4782,180 +4809,188 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
             <label class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label>
             <input
               type="text"
-              value="${initialData.name || ""}"
-              placeholder="نام فرد"
-              class="talent-name w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+              value="${(initialData?.name || "").replace(/"/g, "&quot;")}"
+              placeholder="نام فرد توانمند"
+              class="talent-name-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
             />
           </div>
+
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">شماره تماس (اختیاری)</label>
             <input
               type="tel"
               dir="ltr"
-              value="${initialData.phone || ""}"
+              value="${(initialData?.phone || "").replace(/"/g, "&quot;")}"
               placeholder="0912..."
-              class="talent-phone w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+              class="talent-phone-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-left text-xs sm:text-sm font-semibold"
             />
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">رده سنی / توضیح کوتاه</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رده سنی یا توضیح کوتاه</label>
             <input
               type="text"
-              value="${initialData.notes || ""}"
-              placeholder="مثلاً: نوجوان، حافظ ۱۰ جزء"
-              class="talent-notes w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+              value="${(initialData?.ageOrNote || "").replace(/"/g, "&quot;")}"
+              placeholder="مثلاً: نوجوان ۱۵ ساله یا دانشجو"
+              class="talent-note-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
             />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-2">زمینه‌های توانمندی و استعداد</label>
-          <div class="flex flex-wrap gap-2">${pillsHtml}</div>
+          <div class="flex flex-wrap gap-2">
+            ${skillsHtml}
+          </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">سایر توانمندی‌ها (اختیاری)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">سایر توانمندی‌ها (در صورت وجود)</label>
           <input
             type="text"
-            value="${initialData.otherSkill || ""}"
-            placeholder="اگر توانمندی دیگری دارد بنویسید"
-            class="talent-other-skill w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-razavi-emerald"
+            value="${(initialData?.otherSkill || "").replace(/"/g, "&quot;")}"
+            placeholder="سایر مهارت‌ها یا استعدادها..."
+            class="talent-other-skill-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
           />
         </div>
       `;
 
       container.appendChild(card);
+      reIndexTalentCards();
       refreshTalentsEmptyState();
     }
 
-    function toggleTalentSkillPill(btn) {
-      btn.classList.toggle("active");
+    function removeTalentPersonCard(cardId) {
+      const el = document.getElementById(cardId);
+      if (el) el.remove();
+      reIndexTalentCards();
+      refreshTalentsEmptyState();
     }
 
-    function collectTalentsData() {
-      return Array.from(document.querySelectorAll(".talent-person-card"))
-        .map((card) => {
-          const skills = Array.from(card.querySelectorAll(".skill-pill.active")).map((b) => b.dataset.skill);
-          const otherSkill = card.querySelector(".talent-other-skill")?.value.trim() || "";
-          return {
-            name: card.querySelector(".talent-name")?.value.trim() || "",
-            phone: normalizePhone(card.querySelector(".talent-phone")?.value || ""),
-            notes: card.querySelector(".talent-notes")?.value.trim() || "",
+    function reIndexTalentCards() {
+      const badges = document.querySelectorAll("#talentsCardsContainer .talent-person-card .talent-index-badge");
+      badges.forEach((badge, idx) => {
+        badge.textContent = toPersianDigits(idx + 1);
+      });
+    }
+
+    function collectTalentsList() {
+      const cards = document.querySelectorAll("#talentsCardsContainer .talent-person-card");
+      const talents = [];
+
+      cards.forEach((card) => {
+        const name = card.querySelector(".talent-name-input")?.value.trim() || "";
+        const phone = normalizePhone(card.querySelector(".talent-phone-input")?.value || "");
+        const ageOrNote = card.querySelector(".talent-note-input")?.value.trim() || "";
+        const skills = Array.from(card.querySelectorAll('input[type="checkbox"]:checked')).map((cb) => cb.value);
+        const otherSkill = card.querySelector(".talent-other-skill-input")?.value.trim() || "";
+
+        if (name || phone || ageOrNote || skills.length > 0 || otherSkill) {
+          talents.push({
+            name,
+            phone,
+            ageOrNote,
             skills,
             otherSkill
-          };
-        })
-        .filter((t) => t.name || t.skills.length > 0 || t.otherSkill);
-    }
+          });
+        }
+      });
 
-    function generateTrackingCode() {
-      const rnd = Math.floor(1000 + Math.random() * 9000);
-      return `GLQ-1405-${rnd}`;
-    }
-
-
-    function getNearbySessionFormData() {
-      const sessionName = (document.getElementById("nearbySessionName")?.value || "").trim();
-      const leaderName = (document.getElementById("nearbySessionLeaderName")?.value || "").trim();
-      const phone = normalizePhone(document.getElementById("nearbySessionPhone")?.value || "");
-      const address = (document.getElementById("nearbySessionAddress")?.value || "").trim();
-      const fallbackText = (document.getElementById("nearbySessionsDetails")?.value || "").trim();
-
-      const parts = [];
-      if (sessionName) parts.push(`اسم جلسه: ${sessionName}`);
-      if (leaderName) parts.push(`مسئول: ${leaderName}`);
-      if (phone) parts.push(`شماره تماس: ${phone}`);
-      if (address) parts.push(`آدرس: ${address}`);
-
-      const summaryText = parts.length > 0 ? parts.join(" | ") : fallbackText;
-      const hiddenEl = document.getElementById("nearbySessionsDetails");
-      if (hiddenEl) hiddenEl.value = summaryText;
-
-      return {
-        nearbySessionName: sessionName,
-        nearbySessionLeaderName: leaderName,
-        nearbySessionPhone: phone,
-        nearbySessionAddress: address,
-        nearbySessionsDetails: summaryText
-      };
+      return talents;
     }
 
     function syncNearbySessionHiddenSummary() {
-      getNearbySessionFormData();
+      const nameVal = (document.getElementById("nearbySessionName")?.value || "").trim();
+      const leaderVal = (document.getElementById("nearbySessionLeaderName")?.value || "").trim();
+      const phoneVal = normalizePhone(document.getElementById("nearbySessionPhone")?.value || "");
+      const addrVal = (document.getElementById("nearbySessionAddress")?.value || "").trim();
+      const hiddenEl = document.getElementById("nearbySessionsDetails");
+      if (!hiddenEl) return;
+
+      const parts = [];
+      if (nameVal) parts.push(`اسم جلسه: ${nameVal}`);
+      if (leaderVal) parts.push(`مسئول: ${leaderVal}`);
+      if (phoneVal) parts.push(`تماس: ${phoneVal}`);
+      if (addrVal) parts.push(`آدرس: ${addrVal}`);
+      hiddenEl.value = parts.join(" | ");
     }
 
-    function normalizeSessionRecord(raw) {
-      if (!raw || typeof raw !== "object") return null;
-      const code = normalizeCode(raw.trackingCode || raw.code || "");
-      if (!code) return null;
-      const nearby = getNearbySessionFormData ? {
-        nearbySessionName: String(raw.nearbySessionName || "").trim(),
-        nearbySessionLeaderName: String(raw.nearbySessionLeaderName || "").trim(),
-        nearbySessionPhone: normalizePhone(raw.nearbySessionPhone || ""),
-        nearbySessionAddress: String(raw.nearbySessionAddress || "").trim(),
-        nearbySessionsDetails: String(raw.nearbySessionsDetails || "").trim()
-      } : {};
+    function getNearbySessionFormData() {
+      syncNearbySessionHiddenSummary();
       return {
-        ...raw,
-        ...nearby,
-        trackingCode: code,
-        sessionName: String(raw.sessionName || raw.session_name || "").trim(),
-        hostFullName: String(raw.hostFullName || raw.host_name || "").trim(),
-        county: String(raw.county || "").trim(),
-        avgAttendeesCount: Number(raw.avgAttendeesCount ?? raw.avg_attendees ?? 0) || 0,
-        fixedMembersCount: Number(raw.fixedMembersCount ?? raw.fixed_members ?? 0) || 0,
-        quranActivities: Array.isArray(raw.quranActivities) ? raw.quranActivities : [],
-        socialActivities: Array.isArray(raw.socialActivities) ? raw.socialActivities : [],
-        talents: Array.isArray(raw.talents) ? raw.talents : []
+        nearbySessionName: (document.getElementById("nearbySessionName")?.value || "").trim(),
+        nearbySessionLeaderName: (document.getElementById("nearbySessionLeaderName")?.value || "").trim(),
+        nearbySessionPhone: normalizePhone(document.getElementById("nearbySessionPhone")?.value || ""),
+        nearbySessionAddress: (document.getElementById("nearbySessionAddress")?.value || "").trim(),
+        nearbySessionsDetails: (document.getElementById("nearbySessionsDetails")?.value || "").trim()
       };
     }
 
-    function toggleNearbySessionsDetailsBox() {
-      const val = String(document.getElementById("hasNearbySessions")?.value || "").trim();
-      const box = document.getElementById("nearbySessionsDetailsBox");
-      const isYes = val === "بله" || val.includes("بله");
-      if (box) {
-        box.classList.toggle("hidden", !isYes);
-        box.style.display = isYes ? "block" : "none";
-      }
-      if (!isYes) {
-        ["nearbySessionName", "nearbySessionLeaderName", "nearbySessionPhone", "nearbySessionAddress", "nearbySessionsDetails"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.value = "";
+    function setNearbySessionFormData(rec) {
+      const nameEl = document.getElementById("nearbySessionName");
+      const leaderEl = document.getElementById("nearbySessionLeaderName");
+      const phoneEl = document.getElementById("nearbySessionPhone");
+      const addrEl = document.getElementById("nearbySessionAddress");
+      const hiddenEl = document.getElementById("nearbySessionsDetails");
+
+      let sName = (rec?.nearbySessionName || "").trim();
+      let sLeader = (rec?.nearbySessionLeaderName || "").trim();
+      let sPhone = normalizePhone(rec?.nearbySessionPhone || "");
+      let sAddr = (rec?.nearbySessionAddress || "").trim();
+      const rawDetails = (rec?.nearbySessionsDetails || "").trim();
+
+      if (!sName && !sLeader && !sPhone && !sAddr && rawDetails) {
+        rawDetails.split("|").forEach((part) => {
+          const p = part.trim();
+          if (p.startsWith("اسم جلسه:")) sName = p.replace("اسم جلسه:", "").trim();
+          else if (p.startsWith("مسئول:")) sLeader = p.replace("مسئول:", "").trim();
+          else if (p.startsWith("تماس:")) sPhone = normalizePhone(p.replace("تماس:", "").trim());
+          else if (p.startsWith("آدرس:")) sAddr = p.replace("آدرس:", "").trim();
         });
-      } else {
+      }
+
+      if (nameEl) nameEl.value = sName;
+      if (leaderEl) leaderEl.value = sLeader;
+      if (phoneEl) phoneEl.value = sPhone;
+      if (addrEl) addrEl.value = sAddr;
+      if (hiddenEl) hiddenEl.value = rawDetails;
+      syncNearbySessionHiddenSummary();
+    }
+
+    function toggleNearbySessionsDetailsBox() {
+      const sel = document.getElementById("hasNearbySessions");
+      const box = document.getElementById("nearbySessionsDetailsBox");
+      if (!sel || !box) return;
+      const val = (sel.value || "").trim();
+      const show = val === "بله";
+      box.classList.toggle("hidden", !show);
+      if (show) {
         syncNearbySessionHiddenSummary();
       }
     }
 
-    function toggleEditNearbySessionsBox() {
-      const val = String(document.getElementById("editSessionHasNearbyInput")?.value || "").trim();
-      const box = document.getElementById("editSessionNearbyDetailsBox");
-      const textarea = document.getElementById("editSessionNearbyDetailsInput");
-      const isYes = val === "بله" || val.includes("بله");
-      if (box) {
-        box.classList.toggle("hidden", !isYes);
-        box.style.display = isYes ? "block" : "none";
-      }
-      if (textarea && isYes) {
-        textarea.disabled = false;
-      }
+    function generateTrackingCode() {
+      const now = new Date();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `GLQ-1405-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}-${rand}`;
     }
 
-    function buildRecordPayload() {
-      const trackingCode = generateTrackingCode();
-      const createdAt = new Date().toLocaleString("fa-IR");
-      const liaisonPhone = normalizePhone(document.getElementById("liaisonPhone").value);
-      const liaisonFullName = document.getElementById("liaisonFullName").value.trim();
-      const county = document.getElementById("countySelect").value.trim();
+    async function submitFinalSession() {
+      if (!validateStep(8)) return;
 
-      return {
+      const trackingCode = generateTrackingCode();
+      const nowIso = new Date().toISOString();
+      syncSessionTimeRangeFromInputs();
+      const nearbyForm = getNearbySessionFormData();
+      const hasNearbyVal = document.getElementById("hasNearbySessions").value.trim();
+
+      const record = {
         trackingCode,
-        createdAt,
+        createdAt: nowIso,
         submitterRole: document.getElementById("submitterRoleSelect")?.value.trim() || "",
-        liaisonPhone,
-        liaisonFullName,
-        county,
+        liaisonPhone: normalizePhone(document.getElementById("liaisonPhone").value),
+        liaisonFullName: document.getElementById("liaisonFullName").value.trim(),
+        county: document.getElementById("countySelect").value.trim(),
         deputyLiaisonName: document.getElementById("deputyLiaisonName")?.value.trim() || "",
         deputyLiaisonPhone: normalizePhone(document.getElementById("deputyLiaisonPhone")?.value || ""),
         sessionName: document.getElementById("sessionName").value.trim(),
@@ -4965,16 +5000,13 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         venueType: document.getElementById("venueType").value.trim(),
         neighborhood: document.getElementById("neighborhood").value.trim(),
         venueNotes: document.getElementById("venueNotes").value.trim(),
-        staff: collectStaffData(),
+        staff: collectStaffMembers(),
         activityStatus: document.getElementById("activityStatus").value.trim(),
         startYear: document.getElementById("startYear").value.trim(),
         monthlySessionsCount: document.getElementById("monthlySessionsCount").value.trim(),
-        sessionStartTime: document.getElementById("sessionStartTime")?.value.trim() || "",
-        sessionEndTime: document.getElementById("sessionEndTime")?.value.trim() || "",
-        usualTimeRange: (() => {
-          syncSessionTimeRangeFromInputs();
-          return document.getElementById("usualTimeRange").value.trim();
-        })(),
+        sessionStartTime: (document.getElementById("sessionStartTime")?.value || "").trim(),
+        sessionEndTime: (document.getElementById("sessionEndTime")?.value || "").trim(),
+        usualTimeRange: document.getElementById("usualTimeRange").value.trim(),
         meetingDays: getCheckedValues("meetingDays"),
         fixedMembersCount: Number(document.getElementById("fixedMembersCount").value || 0),
         avgAttendeesCount: Number(document.getElementById("avgAttendeesCount").value || 0),
@@ -4987,534 +5019,440 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         supportNeeds: getCheckedValues("supportNeeds"),
         otherSupportNeedsText: document.getElementById("otherSupportNeedsText").value.trim(),
         extraNotesText: document.getElementById("extraNotesText").value.trim(),
-        talents: collectTalentsData(),
+        talents: collectTalentsList(),
         socialActivities: getCheckedValues("socialActivities"),
         otherSocialActivityText: document.getElementById("otherSocialActivityText").value.trim(),
         canSolveSocialIssues: document.getElementById("canSolveSocialIssues").value.trim(),
-        hasNearbySessions: document.getElementById("hasNearbySessions").value.trim(),
-        nearbySessionsDetails: (document.getElementById("hasNearbySessions").value.trim() === "بله")
-          ? (document.getElementById("nearbySessionsDetails")?.value.trim() || "")
-          : ""
+        hasNearbySessions: hasNearbyVal,
+        nearbySessionName: hasNearbyVal === "بله" ? nearbyForm.nearbySessionName : "",
+        nearbySessionLeaderName: hasNearbyVal === "بله" ? nearbyForm.nearbySessionLeaderName : "",
+        nearbySessionPhone: hasNearbyVal === "بله" ? nearbyForm.nearbySessionPhone : "",
+        nearbySessionAddress: hasNearbyVal === "بله" ? nearbyForm.nearbySessionAddress : "",
+        nearbySessionsDetails: hasNearbyVal === "بله" ? nearbyForm.nearbySessionsDetails : ""
       };
+
+      unmarkSessionDeleted(trackingCode);
+      const existing = getSavedRecords();
+      existing.unshift(record);
+      saveRecordsToLocal(existing);
+      upsertLocalLiaison(
+        record.liaisonPhone,
+        record.liaisonFullName,
+        record.county,
+        record.deputyLiaisonName,
+        record.deputyLiaisonPhone
+      );
+
+      let syncedToCloud = false;
+      if (GOOGLE_SCRIPT_URL) {
+        const apiRes = await postToAppsScript({
+          action: "saveSession",
+          record
+        });
+        syncedToCloud = Boolean(apiRes && apiRes.status === "success");
+      }
+
+      renderSubmissionReceipt(record, syncedToCloud);
     }
 
-    async function submitFinalSession() {
-      const record = buildRecordPayload();
-
-      if (record && record.trackingCode) {
-        unmarkSessionDeleted(record.trackingCode);
-      }
-      const records = getSavedRecords();
-      records.unshift(record);
-      saveRecordsToLocal(records);
-      upsertLocalLiaison(record.liaisonPhone, record.liaisonFullName, record.county);
-
-      const syncBadge = document.getElementById("cloudSyncStatusBox");
-      syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200";
-      syncBadge.textContent = "در حال همگام‌سازی با سامانه مرکزی...";
-
-      try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveSession",
-            record
-          })
-        });
-        let parsedResp = null;
-        try {
-          parsedResp = await res.json();
-        } catch (e) {}
-        if (parsedResp && parsedResp.status === "error") {
-          syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
-          syncBadge.textContent = "در حافظه دستگاه ثبت شد (خطای سرور: " + (parsedResp.message || "بررسی دسترسی") + ")";
-        } else {
-          syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
-          syncBadge.textContent = "ثبت محلی و ارسال به سرور مرکزی انجام شد";
-        }
-      } catch (err) {
-        syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
-        syncBadge.textContent = "در حافظه دستگاه ثبت شد (ارسال ابری در صورت قطع اینترنت با تأخیر انجام می‌شود)";
-      }
-
-      document.getElementById("wizardProgressHeader").classList.add("hidden");
+    function renderSubmissionReceipt(record, syncedToCloud) {
       document.querySelectorAll(".wizard-step").forEach((el) => el.classList.add("hidden"));
       document.getElementById("wizardFooterButtons").classList.add("hidden");
+      document.getElementById("wizardProgressHeader").classList.add("hidden");
       hideValidationError();
 
+      const receiptPanel = document.getElementById("submissionReceiptPanel");
+      receiptPanel.classList.remove("hidden");
+
       document.getElementById("receiptTrackingCode").textContent = record.trackingCode;
+      document.getElementById("copySuccessLabel").classList.add("hidden");
+
+      const syncBox = document.getElementById("cloudSyncStatusBox");
+      if (syncedToCloud) {
+        syncBox.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+        syncBox.textContent = "✓ همگام‌سازی‌شده با شیت گوگل و ذخیره محلی";
+      } else {
+        syncBox.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
+        syncBox.textContent = "ذخیره‌شده در حافظه مرورگر (آماده ارسال)";
+      }
+
+      const talentsText = record.talents.length > 0
+        ? record.talents.map((t) => {
+            const sk = [...(t.skills || [])];
+            if (t.otherSkill) sk.push(t.otherSkill);
+            return `${t.name || "بدون نام"}${sk.length ? " (" + sk.join("، ") + ")" : ""}`;
+          }).join(" | ")
+        : "ثبت نشده";
+
       document.getElementById("receiptSummaryContent").innerHTML = `
-        <div><strong>نام جلسه:</strong> ${record.sessionName}</div>
-        <div><strong>شهرستان و محل:</strong> ${record.county} — ${record.cityOrVillage} (${record.venueType})</div>
-        <div><strong>مسئول جلسه:</strong> ${record.hostFullName} (${toPersianDigits(record.hostPhone)})</div>
-        <div><strong>تکمیل‌کننده فرم:</strong> ${record.submitterRole || "-"} | <strong>رابط قرآنی:</strong> ${record.liaisonFullName} (${toPersianDigits(record.liaisonPhone)})</div>
-        <div><strong>وضعیت فعالیت:</strong> ${record.activityStatus} | <strong>میانگین حاضران:</strong> ${toPersianDigits(record.avgAttendeesCount)} نفر</div>
-        <div><strong>تعداد استعدادهای ثبت‌شده:</strong> ${toPersianDigits(record.talents.length)} نفر</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><span class="text-slate-500">سمت تکمیل‌کننده:</span> <strong class="text-slate-800">${record.submitterRole || "-"}</strong></div>
+          <div><span class="text-slate-500">رابط قرآنی:</span> <strong class="text-slate-800">${record.liaisonFullName} (${record.liaisonPhone})</strong></div>
+          <div><span class="text-slate-500">شهرستان:</span> <strong class="text-slate-800">${record.county}</strong></div>
+          <div><span class="text-slate-500">جانشین رابطین:</span> <strong class="text-slate-800">${record.deputyLiaisonName ? record.deputyLiaisonName + (record.deputyLiaisonPhone ? " (" + record.deputyLiaisonPhone + ")" : "") : "-"}</strong></div>
+          <div><span class="text-slate-500">نام جلسه:</span> <strong class="text-slate-800">${record.sessionName}</strong></div>
+          <div><span class="text-slate-500">مسئول جلسه:</span> <strong class="text-slate-800">${record.hostFullName} (${record.hostPhone})</strong></div>
+          <div><span class="text-slate-500">محل برگزاری:</span> <strong class="text-slate-800">${record.venueType} — ${record.cityOrVillage} (${record.neighborhood})</strong></div>
+          <div><span class="text-slate-500">وضعیت فعالیت:</span> <strong class="text-slate-800">${record.activityStatus} (${(record.meetingDays || []).join("، ")})</strong></div>
+          <div><span class="text-slate-500">ساعت برگزاری:</span> <strong class="text-slate-800">${record.usualTimeRange || "-"}</strong></div>
+          <div><span class="text-slate-500">اعضای ثابت / میانگین حاضران:</span> <strong class="text-slate-800">${toPersianDigits(record.fixedMembersCount)} / ${toPersianDigits(record.avgAttendeesCount)}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">فعالیت‌های قرآنی:</span> <strong class="text-slate-800">${(record.quranActivities || []).join("، ") || "-"}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">استعدادهای ثبت‌شده:</span> <strong class="text-slate-800">${talentsText}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">فعالیت‌های اجتماعی:</span> <strong class="text-slate-800">${(record.socialActivities || []).join("، ") || "-"}</strong></div>
+        </div>
       `;
 
-      document.getElementById("submissionReceiptPanel").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function copyReceiptCode() {
       const code = document.getElementById("receiptTrackingCode").textContent.trim();
-      const showCopied = () => {
-        const lbl = document.getElementById("copySuccessLabel");
-        if (!lbl) return;
-        lbl.classList.remove("hidden");
-        setTimeout(() => lbl.classList.add("hidden"), 2500);
-      };
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(code).then(showCopied).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = code;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); showCopied(); } catch (e) {}
-          document.body.removeChild(ta);
-        });
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); showCopied(); } catch (e) {}
-        document.body.removeChild(ta);
-      }
+      if (!code) return;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      document.getElementById("copySuccessLabel").classList.remove("hidden");
     }
 
     function resetWizardForNewSession() {
-      document.querySelectorAll("input[type='text'], input[type='tel'], input[type='number'], input[type='time'], textarea").forEach((el) => {
-        if (el.id === "khademyarCount" || el.id === "yavarRazaviCount") {
-          el.value = "0";
-        } else {
-          el.value = "";
-        }
-      });
-      document.querySelectorAll("select").forEach((el) => {
+      const keepLiaisonPhone = document.getElementById("liaisonPhone").value;
+      const keepLiaisonName = document.getElementById("liaisonFullName").value;
+      const keepCounty = document.getElementById("countySelect").value;
+      const keepDeputyName = document.getElementById("deputyLiaisonName")?.value || "";
+      const keepDeputyPhone = document.getElementById("deputyLiaisonPhone")?.value || "";
+
+      document.querySelectorAll("#formWizardContainer input[type='text'], #formWizardContainer input[type='tel'], #formWizardContainer input[type='number'], #formWizardContainer input[type='time'], #formWizardContainer textarea").forEach((el) => {
         el.value = "";
       });
-      document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach((el) => {
-        el.checked = false;
-        el.closest(".option-tile")?.classList.remove("is-checked");
+      document.querySelectorAll("#formWizardContainer select").forEach((sel) => {
+        sel.selectedIndex = 0;
       });
+      document.querySelectorAll("#formWizardContainer input[type='checkbox'], #formWizardContainer input[type='radio']").forEach((inp) => {
+        inp.checked = false;
+        inp.closest(".option-tile")?.classList.remove("is-checked");
+        inp.closest(".skill-pill")?.classList.remove("active");
+      });
+
+      document.getElementById("khademyarCount").value = "0";
+      document.getElementById("yavarRazaviCount").value = "0";
       document.getElementById("staffCardsContainer").innerHTML = "";
       document.getElementById("talentsCardsContainer").innerHTML = "";
       refreshTalentsEmptyState();
       toggleNearbySessionsDetailsBox();
-      setLookupBadge("", "");
+
+      document.getElementById("liaisonPhone").value = keepLiaisonPhone;
+      document.getElementById("liaisonFullName").value = keepLiaisonName;
+      document.getElementById("countySelect").value = keepCounty;
+      if (document.getElementById("deputyLiaisonName")) document.getElementById("deputyLiaisonName").value = keepDeputyName;
+      if (document.getElementById("deputyLiaisonPhone")) document.getElementById("deputyLiaisonPhone").value = keepDeputyPhone;
 
       document.getElementById("submissionReceiptPanel").classList.add("hidden");
-      document.getElementById("wizardProgressHeader").classList.remove("hidden");
       document.getElementById("wizardFooterButtons").classList.remove("hidden");
+      document.getElementById("wizardProgressHeader").classList.remove("hidden");
 
       currentStep = 1;
       updateWizardUI();
     }
 
+    function openAdminSection(sectionId) {
+      const mapTab = {
+        secLiaisons: "liaisons",
+        secSessionsTable: "sessions",
+        secCalls: "calls",
+        secFiltersAndStats: "reports",
+        secCharts: "reports",
+        secAdminPass: "settings"
+      };
+      const targetTab = mapTab[sectionId] || "liaisons";
+      switchAdminMainTab(targetTab);
+      if (sectionId === "secCharts") {
+        switchReportSubTab("charts");
+      } else if (sectionId === "secFiltersAndStats") {
+        switchReportSubTab("filter");
+      }
+    }
+
+    let currentAdminMainTab = "liaisons";
+
+    function switchAdminMainTab(tabKey) {
+      const validTabs = ["liaisons", "sessions", "calls", "reports", "settings"];
+      const nextTab = validTabs.includes(tabKey) ? tabKey : "liaisons";
+      currentAdminMainTab = nextTab;
+
+      validTabs.forEach((key) => {
+        const panel = document.getElementById(`adminMainPanel-${key}`);
+        const btn = document.getElementById(`adminTabBtn-${key}`);
+        if (panel) {
+          panel.classList.toggle("hidden", key !== nextTab);
+        }
+        if (btn) {
+          if (key === nextTab) {
+            btn.className = "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-razavi-emerald text-white shadow-sm";
+          } else {
+            btn.className = "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-700 hover:bg-emerald-50/70 border border-slate-200/80";
+          }
+        }
+      });
+
+      if (nextTab === "calls") {
+        populateGroupSelects();
+        syncContactSelectWithSequence();
+        renderCallLogsAndQueues();
+      } else if (nextTab === "reports") {
+        applyAnalyticsAndFilter();
+      } else if (nextTab === "liaisons") {
+        renderLiaisonsList();
+      } else if (nextTab === "sessions") {
+        applyAnalyticsAndFilter();
+      }
+    }
+
+    function toggleAllAdminSections(expandAll = true) {
+      if (expandAll) {
+        switchAdminMainTab(currentAdminMainTab || "liaisons");
+      } else {
+        document.querySelectorAll(".admin-main-panel").forEach((panel) => {
+          panel.classList.add("hidden");
+        });
+        document.querySelectorAll(".admin-main-tab").forEach((btn) => {
+          btn.className = "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-700 hover:bg-emerald-50/70 border border-slate-200/80";
+        });
+      }
+    }
+
+    function switchReportSubTab(subTab) {
+      const filterPanel = document.getElementById("reportSubTabFilterPanel");
+      const chartsPanel = document.getElementById("reportSubTabChartsPanel");
+      const filterBtn = document.getElementById("reportSubTabFilterBtn");
+      const chartsBtn = document.getElementById("reportSubTabChartsBtn");
+      if (!filterPanel || !chartsPanel || !filterBtn || !chartsBtn) return;
+
+      if (subTab === "charts") {
+        filterPanel.classList.add("hidden");
+        chartsPanel.classList.remove("hidden");
+        chartsBtn.className = "h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition";
+        filterBtn.className = "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
+        const records = getFilteredAdminRecords();
+        renderAdminCharts(records);
+      } else {
+        chartsPanel.classList.add("hidden");
+        filterPanel.classList.remove("hidden");
+        filterBtn.className = "h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition";
+        chartsBtn.className = "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
+      }
+    }
+
+    function initPageMode() {
+      const adminMode = isAdminPageMode();
+      const wizardEl = document.getElementById("formWizardContainer");
+      const adminEl = document.getElementById("adminPageContainer");
+
+      document.body.classList.toggle("admin-clean-bg", adminMode);
+
+      if (adminMode) {
+        wizardEl.classList.add("hidden");
+        adminEl.classList.remove("hidden");
+        renderAdminGateState();
+      } else {
+        adminEl.classList.add("hidden");
+        wizardEl.classList.remove("hidden");
+        updateWizardUI();
+      }
+    }
+
+    function renderAdminGateState() {
+      const gate = document.getElementById("adminLoginGate");
+      const dash = document.getElementById("adminDashboardContent");
+      if (isAdminUnlocked) {
+        gate.classList.add("hidden");
+        dash.classList.remove("hidden");
+        switchAdminMainTab(currentAdminMainTab || "liaisons");
+        syncAdminFromServer(false);
+      } else {
+        dash.classList.add("hidden");
+        gate.classList.remove("hidden");
+      }
+    }
+
     function unlockAdminDashboard() {
-      const pass = document.getElementById("adminPasswordInput").value.trim();
+      const input = document.getElementById("adminPasswordInput");
       const errEl = document.getElementById("adminLoginError");
-      if (pass !== getAdminPasscode()) {
+      const entered = (input.value || "").trim();
+      const expected = getAdminPasscode();
+
+      if (entered === expected) {
+        isAdminUnlocked = true;
+        errEl.classList.add("hidden");
+        errEl.textContent = "";
+        input.value = "";
+        renderAdminGateState();
+      } else {
         errEl.textContent = "رمز عبور واردشده صحیح نیست.";
         errEl.classList.remove("hidden");
-        return;
       }
-      errEl.classList.add("hidden");
-      isAdminUnlocked = true;
-      document.getElementById("adminLoginGate").classList.add("hidden");
-      document.getElementById("adminDashboardContent").classList.remove("hidden");
-      syncAdminFromServer(false);
     }
 
-    function changeAdminPasscode() {
-      const curInput = document.getElementById("currentAdminPassInput");
-      const newInput = document.getElementById("newAdminPassInput");
+    async function changeAdminPasscode() {
+      const currInput = document.getElementById("currentAdminPassInput");
+      const nextInput = document.getElementById("newAdminPassInput");
       const fb = document.getElementById("changePassFeedback");
 
-      const currentVal = (curInput.value || "").trim();
-      const newVal = (newInput.value || "").trim();
+      const currentPass = (currInput.value || "").trim();
+      const newPass = (nextInput.value || "").trim();
 
-      fb.classList.remove("hidden", "text-red-600", "text-emerald-700");
-
-      if (currentVal !== getAdminPasscode()) {
-        fb.textContent = "رمز عبور فعلی صحیح نیست.";
-        fb.classList.add("text-red-600");
+      fb.classList.remove("hidden");
+      if (currentPass !== getAdminPasscode()) {
+        fb.className = "text-xs font-bold text-red-600";
+        fb.textContent = "رمز فعلی اشتباه است.";
+        return;
+      }
+      if (newPass.length < 4) {
+        fb.className = "text-xs font-bold text-red-600";
+        fb.textContent = "رمز جدید باید حداقل ۴ کاراکتر باشد.";
         return;
       }
 
-      if (newVal.length < 4) {
-        fb.textContent = "رمز عبور جدید باید حداقل ۴ کاراکتر باشد.";
-        fb.classList.add("text-red-600");
-        return;
+      setAdminPasscode(newPass);
+      if (GOOGLE_SCRIPT_URL) {
+        await postToAppsScript({
+          action: "updateAdminPass",
+          currentPass,
+          newPass
+        });
       }
 
-      setAdminPasscode(newVal);
-      curInput.value = "";
-      newInput.value = "";
-      fb.textContent = "رمز عبور جدید با موفقیت ذخیره شد.";
-      fb.classList.add("text-emerald-700");
+      currInput.value = "";
+      nextInput.value = "";
+      fb.className = "text-xs font-bold text-emerald-700";
+      fb.textContent = "✓ رمز ورود مدیر با موفقیت تغییر کرد.";
     }
 
-    async function syncAdminFromServer(showAlert) {
-      renderAdminDashboard();
-      const infoEl = document.getElementById("adminSyncInfoText");
-      infoEl.textContent = "در حال دریافت اطلاعات از گوگل شیت...";
+    function normalizeSessionRecord(raw, fallbackIdx = 0) {
+      if (!raw || typeof raw !== "object") return null;
+      const rawCode = String(raw.trackingCode || raw.code || "").trim();
+      const code = normalizeCode(rawCode) || ("GLQ-1405-ROW-" + (fallbackIdx + 1));
+      return {
+        ...raw,
+        trackingCode: code,
+        liaisonPhone: normalizePhone(raw.liaisonPhone || ""),
+        liaisonFullName: String(raw.liaisonFullName || "").trim(),
+        county: String(raw.county || "").trim(),
+        sessionName: String(raw.sessionName || "").trim(),
+        hostFullName: String(raw.hostFullName || "").trim(),
+        hostPhone: normalizePhone(raw.hostPhone || ""),
+        cityOrVillage: String(raw.cityOrVillage || "").trim(),
+        venueType: String(raw.venueType || "").trim(),
+        neighborhood: String(raw.neighborhood || "").trim(),
+        venueNotes: String(raw.venueNotes || "").trim(),
+        activityStatus: String(raw.activityStatus || "").trim(),
+        startYear: String(raw.startYear || "").trim(),
+        monthlySessionsCount: String(raw.monthlySessionsCount || "").trim(),
+        usualTimeRange: String(raw.usualTimeRange || "").trim(),
+        meetingDays: Array.isArray(raw.meetingDays) ? raw.meetingDays : [],
+        fixedMembersCount: Number(raw.fixedMembersCount || 0),
+        avgAttendeesCount: Number(raw.avgAttendeesCount || 0),
+        khademyarCount: Number(raw.khademyarCount || 0),
+        yavarRazaviCount: Number(raw.yavarRazaviCount || 0),
+        ageGroups: Array.isArray(raw.ageGroups) ? raw.ageGroups : [],
+        quranActivities: Array.isArray(raw.quranActivities) ? raw.quranActivities : [],
+        otherQuranActivityText: String(raw.otherQuranActivityText || "").trim(),
+        institutionCoopStatus: String(raw.institutionCoopStatus || "").trim(),
+        supportNeeds: Array.isArray(raw.supportNeeds) ? raw.supportNeeds : [],
+        otherSupportNeedsText: String(raw.otherSupportNeedsText || "").trim(),
+        extraNotesText: String(raw.extraNotesText || "").trim(),
+        talents: Array.isArray(raw.talents) ? raw.talents : [],
+        socialActivities: Array.isArray(raw.socialActivities) ? raw.socialActivities : [],
+        otherSocialActivityText: String(raw.otherSocialActivityText || "").trim(),
+        canSolveSocialIssues: String(raw.canSolveSocialIssues || "").trim(),
+        hasNearbySessions: String(raw.hasNearbySessions || "").trim(),
+        nearbySessionsDetails: String(raw.nearbySessionsDetails || "").trim(),
+        staff: Array.isArray(raw.staff) ? raw.staff : []
+      };
+    }
 
+    async function syncAdminFromServer(showAlertIfEmpty = false) {
+      const infoEl = document.getElementById("adminSyncInfoText");
+      if (!GOOGLE_SCRIPT_URL) {
+        if (infoEl) infoEl.textContent = "حالت محلی فعال است (اطلاعات ذخیره‌شده در مرورگر نمایش داده می‌شود).";
+        renderLiaisonsList();
+        applyAnalyticsAndFilter();
+        return;
+      }
+
+      if (infoEl) infoEl.textContent = "در حال همگام‌سازی اطلاعات از شیت گوگل...";
       try {
-        const url = `${GOOGLE_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(getAdminPasscode())}`;
+        const passParam = encodeURIComponent(getAdminPasscode());
+        const url = `${GOOGLE_SCRIPT_URL}?action=getAll&pass=${passParam}&t=${Date.now()}`;
         const res = await fetch(url);
         const data = await res.json();
 
         if (data && data.status === "success") {
-          const deletedSessionSet = new Set(getDeletedSessionCodes());
-          const existingLocal = getSavedRecords().map(normalizeSessionRecord).filter(Boolean);
+          const deletedSessionSet = new Set(getDeletedSessionCodes().map((c) => normalizeCode(c)));
+          const existingLocal = getSavedRecords().map((r, i) => normalizeSessionRecord(r, i)).filter(Boolean);
           if (Array.isArray(data.records)) {
             const cleanServerRecords = data.records
-              .map(normalizeSessionRecord)
-              .filter((r) => r && !deletedSessionSet.has(r.trackingCode));
+              .map((r, i) => normalizeSessionRecord(r, i))
+              .filter((r) => r && !deletedSessionSet.has(normalizeCode(r.trackingCode)));
             const mergedMap = new Map();
-            cleanServerRecords.forEach((r) => mergedMap.set(r.trackingCode, r));
+            cleanServerRecords.forEach((r) => mergedMap.set(normalizeCode(r.trackingCode), r));
             existingLocal.forEach((r) => {
-              if (!deletedSessionSet.has(r.trackingCode) && !mergedMap.has(r.trackingCode)) {
-                mergedMap.set(r.trackingCode, r);
+              const cKey = normalizeCode(r.trackingCode);
+              if (!deletedSessionSet.has(cKey) && !mergedMap.has(cKey)) {
+                mergedMap.set(cKey, r);
               }
             });
             saveRecordsToLocal(Array.from(mergedMap.values()));
           } else if (existingLocal.length > 0) {
-            saveRecordsToLocal(existingLocal.filter((r) => !deletedSessionSet.has(r.trackingCode)));
+            saveRecordsToLocal(existingLocal.filter((r) => !deletedSessionSet.has(normalizeCode(r.trackingCode))));
           }
+
+          const deletedLiaisonPhones = new Set(getDeletedLiaisonPhones());
+          const existingLiaisons = getSavedLiaisons();
           if (Array.isArray(data.liaisons)) {
-            const deletedSet = new Set(getDeletedLiaisonPhones());
-            const cleanServerLiaisons = data.liaisons.filter((item) => !deletedSet.has(normalizePhone(item?.phone)));
-            saveLiaisonsToLocal(cleanServerLiaisons);
+            const mergedLiaisonsMap = new Map();
+            existingLiaisons.forEach((l) => {
+              const p = normalizePhone(l.phone);
+              const n = String(l.fullName || "").trim();
+              if (p && deletedLiaisonPhones.has(p)) return;
+              if (!p && n && deletedLiaisonPhones.has("name:" + n)) return;
+              const key = p || ("name:" + n);
+              if (key) mergedLiaisonsMap.set(key, { ...l, phone: p });
+            });
+            data.liaisons.forEach((l) => {
+              const p = normalizePhone(l.phone);
+              const n = String(l.fullName || "").trim();
+              if (p && deletedLiaisonPhones.has(p)) return;
+              if (!p && n && deletedLiaisonPhones.has("name:" + n)) return;
+              const key = p || ("name:" + n);
+              if (key && (n || p)) {
+                const prev = mergedLiaisonsMap.get(key);
+                mergedLiaisonsMap.set(key, {
+                  phone: p || prev?.phone || "",
+                  fullName: n || prev?.fullName || "رابط قرآنی",
+                  county: String(l.county || "").trim() || prev?.county || "",
+                  deputyName: String(l.deputyName || "").trim() || prev?.deputyName || "",
+                  deputyPhone: normalizePhone(l.deputyPhone || "") || prev?.deputyPhone || ""
+                });
+              }
+            });
+            saveLiaisonsToLocal(Array.from(mergedLiaisonsMap.values()));
           }
-          renderAdminDashboard();
-          if (typeof applyAnalyticsAndFilter === "function") {
-            applyAnalyticsAndFilter();
+
+          if (infoEl) {
+            infoEl.textContent = `آخرین همگام‌سازی با شیت گوگل: ${new Date().toLocaleTimeString("fa-IR")}`;
           }
-          infoEl.textContent = `همگام‌سازی انجام شد (${new Date().toLocaleTimeString("fa-IR")})`;
-          if (showAlert) alert("اطلاعات از سرور مرکزی به‌روزرسانی شد.");
-        } else {
-          infoEl.textContent = "نمایش اطلاعات ذخیره‌شده محلی";
+          renderLiaisonsList();
+          applyAnalyticsAndFilter();
+          return;
         }
-      } catch (err) {
-        infoEl.textContent = "نمایش اطلاعات ذخیره‌شده محلی (عدم دسترسی به سرور در این لحظه)";
+      } catch (e) {}
+
+      if (infoEl) {
+        infoEl.textContent = "نمایش اطلاعات ذخیره‌شده در مرورگر (عدم دسترسی مستقیم به شیت در این لحظه).";
       }
-    }
-
-    function getFilteredRecords() {
-      const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
-      const countyFilter = document.getElementById("adminCountyFilter")?.value || "";
-      const statusFilter = document.getElementById("adminStatusFilter")?.value || "";
-      const venueFilter = document.getElementById("adminVenueFilter")?.value || "";
-      const quranFilter = document.getElementById("adminQuranFilter")?.value || "";
-      const socialFilter = document.getElementById("adminSocialFilter")?.value || "";
-      const talentFilter = document.getElementById("adminTalentFilter")?.value || "";
-
-      return getSavedRecords().filter((r) => {
-        if (countyFilter && r.county !== countyFilter) return false;
-        if (statusFilter && r.activityStatus !== statusFilter) return false;
-        if (venueFilter && r.venueType !== venueFilter) return false;
-
-        if (quranFilter) {
-          const qArr = Array.isArray(r.quranActivities) ? r.quranActivities : [];
-          if (!qArr.includes(quranFilter)) return false;
-        }
-
-        if (socialFilter) {
-          const sArr = Array.isArray(r.socialActivities) ? r.socialActivities : [];
-          if (!sArr.includes(socialFilter)) return false;
-        }
-
-        const talentsLen = Array.isArray(r.talents) ? r.talents.length : 0;
-        if (talentFilter === "with_talents" && talentsLen === 0) return false;
-        if (talentFilter === "without_talents" && talentsLen > 0) return false;
-
-        if (q) {
-          const hay = [
-            r.trackingCode || "",
-            r.sessionName || "",
-            r.hostFullName || "",
-            r.liaisonFullName || "",
-            r.cityOrVillage || "",
-            r.county || "",
-            r.activityStatus || "",
-            r.venueType || ""
-          ].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-
-        return true;
-      });
-    }
-
-    function resetAdvancedFilters() {
-      ["adminSearchInput", "adminCountyFilter", "adminStatusFilter", "adminVenueFilter", "adminQuranFilter", "adminSocialFilter", "adminTalentFilter"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      applyAnalyticsAndFilter();
-    }
-
-    function upsertChart(key, canvasId, config) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas || typeof Chart === "undefined") return;
-      if (adminCharts[key]) {
-        adminCharts[key].destroy();
-      }
-      adminCharts[key] = new Chart(canvas, config);
-    }
-
-    function renderChartsFromRecords(records) {
-      const palette = ["#064e3b", "#d97706", "#0c3b66", "#0d9488", "#7c3aed", "#db2777", "#65a30d", "#475569"];
-
-      const statusCounts = {};
-      records.forEach((r) => {
-        const k = r.activityStatus || "نامشخص";
-        statusCounts[k] = (statusCounts[k] || 0) + 1;
-      });
-      const statusLabels = Object.keys(statusCounts);
-      upsertChart("statusPie", "statusPieChart", {
-        type: "doughnut",
-        data: {
-          labels: statusLabels.length ? statusLabels : ["بدون داده"],
-          datasets: [{
-            data: statusLabels.length ? Object.values(statusCounts) : [0],
-            backgroundColor: palette,
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
-        }
-      });
-
-      const venueCounts = {};
-      records.forEach((r) => {
-        const k = r.venueType || "نامشخص";
-        venueCounts[k] = (venueCounts[k] || 0) + 1;
-      });
-      const venueLabels = Object.keys(venueCounts);
-      upsertChart("venuePie", "venuePieChart", {
-        type: "pie",
-        data: {
-          labels: venueLabels.length ? venueLabels : ["بدون داده"],
-          datasets: [{
-            data: venueLabels.length ? Object.values(venueCounts) : [0],
-            backgroundColor: ["#0c3b66", "#d97706", "#064e3b", "#0284c7", "#9333ea", "#64748b"],
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
-        }
-      });
-
-      const quranCounts = {};
-      records.forEach((r) => {
-        (r.quranActivities || []).forEach((act) => {
-          quranCounts[act] = (quranCounts[act] || 0) + 1;
-        });
-      });
-      const quranLabels = Object.keys(quranCounts);
-      upsertChart("quranPie", "quranPieChart", {
-        type: "doughnut",
-        data: {
-          labels: quranLabels.length ? quranLabels : ["بدون داده"],
-          datasets: [{
-            data: quranLabels.length ? Object.values(quranCounts) : [0],
-            backgroundColor: ["#0d9488", "#d97706", "#064e3b", "#0369a1", "#ca8a04", "#4f46e5", "#be123c", "#64748b"],
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } } }
-        }
-      });
-
-      const countyCounts = {};
-      records.forEach((r) => {
-        const c = r.county || "نامشخص";
-        countyCounts[c] = (countyCounts[c] || 0) + 1;
-      });
-      const countyLabels = Object.keys(countyCounts);
-      upsertChart("countyBar", "countyBarChart", {
-        type: "bar",
-        data: {
-          labels: countyLabels.length ? countyLabels : ["بدون داده"],
-          datasets: [{
-            label: "تعداد جلسه",
-            data: countyLabels.length ? Object.values(countyCounts) : [0],
-            backgroundColor: "#064e3b",
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: "Vazirmatn" } } },
-            x: { ticks: { font: { family: "Vazirmatn", size: 10 } } }
-          },
-          plugins: { legend: { display: false } }
-        }
-      });
-    }
-
-    function applyAnalyticsAndFilter() {
-      const filtered = getFilteredRecords();
-
-
-
-      const fAttendees = filtered.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
-      const fFixed = filtered.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
-      const fTalents = filtered.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
-      const fWeekly = filtered.filter((r) => r.activityStatus === "هفتگی").length;
-
-      document.getElementById("filteredStatsSummary").innerHTML = `
-        <div class="p-3 rounded-xl bg-white border border-slate-200">
-          <div class="text-[11px] text-slate-500">جلسات فیلترشده</div>
-          <div class="text-base font-black text-slate-800 mt-0.5">${toPersianDigits(filtered.length)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-slate-200">
-          <div class="text-[11px] text-slate-500">میانگین حاضران فیلترشده</div>
-          <div class="text-base font-black text-emerald-800 mt-0.5">${toPersianDigits(fAttendees)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-slate-200">
-          <div class="text-[11px] text-slate-500">اعضای ثابت فیلترشده</div>
-          <div class="text-base font-black text-sky-800 mt-0.5">${toPersianDigits(fFixed)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-slate-200">
-          <div class="text-[11px] text-slate-500">جلسات هفتگی / استعدادها</div>
-          <div class="text-base font-black text-amber-800 mt-0.5">${toPersianDigits(fWeekly)} / ${toPersianDigits(fTalents)}</div>
-        </div>
-      `;
-
-      const countyCounts = {};
-      filtered.forEach((r) => {
-        const c = r.county || "نامشخص";
-        countyCounts[c] = (countyCounts[c] || 0) + 1;
-      });
-      const countyBox = document.getElementById("countyBreakdownContainer");
-      const entries = Object.entries(countyCounts);
-      countyBox.innerHTML = entries.length === 0
-        ? `<span class="text-xs text-slate-400">موردی برای نمایش وجود ندارد.</span>`
-        : entries.map(([c, cnt]) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">${c}: <strong class="text-razavi-emerald">${toPersianDigits(cnt)}</strong></span>`).join("");
-
-      renderChartsFromRecords(filtered);
-      renderAdminRecords(filtered);
-    }
-
-    function renderAdminDashboard() {
-      const allRecords = getSavedRecords();
-      const totalSessions = allRecords.length;
-      const activeSessionsCount = totalSessions;
-      const totalAttendees = allRecords.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
-      const totalTalents = allRecords.reduce((sum, r) => sum + (Array.isArray(r.talents) ? r.talents.length : 0), 0);
-
-      const deletedLiaisonsSet = new Set(getDeletedLiaisonPhones());
-      const uniqueLiaisons = new Set();
-      getSavedLiaisons().forEach((l) => {
-        const p = normalizePhone(l.phone);
-        const n = String(l.fullName || "").trim();
-        if ((p && deletedLiaisonsSet.has(p)) || (n && deletedLiaisonsSet.has("name:" + n))) return;
-        const key = p || (n ? "name:" + n : "");
-        if (key) uniqueLiaisons.add(key);
-      });
-
-      const uniqueNeighborhoods = new Set();
-      allRecords.forEach((r) => {
-        const nb = (r.neighborhood || "").trim();
-        const locFallback = nb || (r.cityOrVillage || "").trim();
-        if (locFallback) uniqueNeighborhoods.add(locFallback);
-      });
-
-      const uniqueActivists = new Set();
-      allRecords.forEach((r) => {
-        if (r.deputyLiaisonName || r.deputyLiaisonPhone) {
-          uniqueActivists.add("dep|" + (normalizePhone(r.deputyLiaisonPhone) || r.deputyLiaisonName.trim()));
-        }
-        (r.staff || []).forEach((s) => {
-          const k = "staff|" + (normalizePhone(s.phone) || (s.name || "").trim());
-          if ((s.name || "").trim() || normalizePhone(s.phone)) uniqueActivists.add(k);
-        });
-        (r.talents || []).forEach((t) => {
-          const k = "tal|" + (normalizePhone(t.phone) || (t.name || "").trim());
-          if ((t.name || "").trim() || normalizePhone(t.phone)) uniqueActivists.add(k);
-        });
-      });
-
-      const uniqueCounties = new Set();
-      allRecords.forEach((r) => {
-        const c = (r.county || "").trim();
-        if (c) uniqueCounties.add(c);
-      });
-
-      const sumFixed = allRecords.reduce((sum, r) => sum + Number(r.fixedMembersCount || 0), 0);
-      const sumAvg = allRecords.reduce((sum, r) => sum + Number(r.avgAttendeesCount || 0), 0);
-      const sumNonFixed = allRecords.reduce((sum, r) => {
-        const fixed = Number(r.fixedMembersCount || 0);
-        const avg = Number(r.avgAttendeesCount || 0);
-        return sum + Math.max(0, avg - fixed);
-      }, 0);
-      const avgPopulationPerSession = totalSessions > 0 ? Math.round((sumAvg / totalSessions) * 10) / 10 : 0;
-
-      const kpiTotalEl = document.getElementById("kpiTotalSessions");
-      const kpiLiaisonsEl = document.getElementById("kpiLiaisonsCount");
-      const kpiNeighborhoodsEl = document.getElementById("kpiNeighborhoodsCount");
-      const kpiSessionPopEl = document.getElementById("kpiSessionPopulationAvg");
-      const kpiCountiesEl = document.getElementById("kpiCountiesCount");
-
-      if (kpiTotalEl) kpiTotalEl.textContent = toPersianDigits(totalSessions);
-      if (kpiLiaisonsEl) kpiLiaisonsEl.textContent = toPersianDigits(uniqueLiaisons.size);
-      if (kpiNeighborhoodsEl) kpiNeighborhoodsEl.textContent = toPersianDigits(uniqueNeighborhoods.size);
-      if (kpiSessionPopEl) kpiSessionPopEl.textContent = toPersianDigits(sumFixed);
-      if (kpiCountiesEl) kpiCountiesEl.textContent = toPersianDigits(uniqueCounties.size);
-
       renderLiaisonsList();
-      populateGroupSelects();
-      syncContactSelectWithSequence();
-      renderCallLogsAndQueues();
-      renderCategorizedDirectoryList();
       applyAnalyticsAndFilter();
-    }
-
-    function getDeletedLiaisonPhones() {
-      try {
-        const raw = localStorage.getItem("golestan_quran_deleted_liaisons_v1");
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
+      if (showAlertIfEmpty && getSavedRecords().length === 0) {
+        alert("در حال حاضر رکوردی در سامانه ثبت نشده است.");
       }
-    }
-
-    function saveDeletedLiaisonPhones(arr) {
-      localStorage.setItem("golestan_quran_deleted_liaisons_v1", JSON.stringify(arr));
-    }
-
-    function markLiaisonDeleted(phone, fullName = "") {
-      const p = normalizePhone(phone);
-      const nKey = "name:" + String(fullName || "").trim();
-      const current = new Set(getDeletedLiaisonPhones());
-      if (p) current.add(p);
-      if (nKey !== "name:") current.add(nKey);
-      saveDeletedLiaisonPhones(Array.from(current));
-    }
-
-    function unmarkLiaisonDeleted(phone, fullName = "") {
-      const p = normalizePhone(phone);
-      const nKey = "name:" + String(fullName || "").trim();
-      const filtered = getDeletedLiaisonPhones().filter((item) => item !== p && item !== nKey);
-      saveDeletedLiaisonPhones(filtered);
     }
 
     async function addLiaisonFromAdmin() {
@@ -5526,74 +5464,65 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const deputyPhone = hasDeputy ? normalizePhone(document.getElementById("newDeputyPhone")?.value || "") : "";
 
       if (!phone || phone.length < 10) {
-        alert("لطفاً شماره همراه معتبر رابط وارد کنید.");
+        alert("لطفاً شماره همراه معتبر (حداقل ۱۰ رقم) وارد نمایید.");
         return;
       }
       if (!fullName) {
-        alert("لطفاً نام و نام خانوادگی رابط را وارد کنید.");
+        alert("لطفاً نام و نام خانوادگی رابط را وارد نمایید.");
         return;
       }
       if (!county) {
-        alert("لطفاً شهرستان رابط را انتخاب کنید.");
-        return;
-      }
-      if (hasDeputy && (!deputyName || !deputyPhone || deputyPhone.length < 10)) {
-        alert("لطفاً نام و شماره همراه معتبر جانشین را وارد کنید.");
+        alert("لطفاً شهرستان رابط را انتخاب نمایید.");
         return;
       }
 
       upsertLocalLiaison(phone, fullName, county, deputyName, deputyPhone);
-      const customContacts = getCustomContacts().filter((c) => normalizePhone(c.phone) !== phone);
-      customContacts.unshift({
-        id: "LIAISON_CNT_" + phone,
+      const customList = getCustomContacts().filter((c) => normalizePhone(c.phone) !== phone);
+      customList.unshift({
+        id: "LIAISON_" + phone,
         name: fullName,
         role: "رابطین",
         category: "رابطین",
         phone,
         context: county
       });
-      if (hasDeputy && deputyPhone) {
-        const filteredDep = customContacts.filter((c) => normalizePhone(c.phone) !== deputyPhone);
+      if (hasDeputy && (deputyName || deputyPhone)) {
+        const cleanDepPhone = deputyPhone || phone;
+        const filteredDep = customList.filter((c) => normalizePhone(c.phone) !== cleanDepPhone || c.category !== "جانشین");
         filteredDep.unshift({
-          id: "DEPUTY_CNT_" + deputyPhone,
-          name: deputyName,
+          id: "DEPUTY_" + cleanDepPhone + "_" + Date.now(),
+          name: deputyName || ("جانشین " + fullName),
           role: "جانشین",
           category: "جانشین",
-          phone: deputyPhone,
+          phone: cleanDepPhone,
           context: `جانشین رابط ${fullName} • ${county}`
         });
         saveCustomContacts(filteredDep);
       } else {
-        saveCustomContacts(customContacts);
+        saveCustomContacts(customList);
+      }
+
+      if (GOOGLE_SCRIPT_URL) {
+        await postToAppsScript({
+          action: "saveLiaison",
+          pass: getAdminPasscode(),
+          liaison: { phone, fullName, county, deputyName, deputyPhone }
+        });
       }
 
       document.getElementById("newLiaisonPhone").value = "";
       document.getElementById("newLiaisonName").value = "";
       document.getElementById("newLiaisonCounty").value = "";
-      if (document.getElementById("newLiaisonHasDeputyCheck")) {
-        document.getElementById("newLiaisonHasDeputyCheck").checked = false;
-      }
+      if (document.getElementById("newLiaisonHasDeputyCheck")) document.getElementById("newLiaisonHasDeputyCheck").checked = false;
       if (document.getElementById("newDeputyName")) document.getElementById("newDeputyName").value = "";
       if (document.getElementById("newDeputyPhone")) document.getElementById("newDeputyPhone").value = "";
       toggleNewLiaisonDeputyFields();
 
-      renderAdminDashboard();
-      const resp = await postToAppsScript({
-        action: "saveLiaison",
-        pass: getAdminPasscode(),
-        liaison: {
-          phone,
-          fullName,
-          county,
-          deputyName,
-          deputyPhone
-        }
-      });
-      if (resp && resp.status === "error") {
-        alert("در حافظه محلی ثبت شد اما در شیت خطا رخ داد: " + (resp.message || ""));
-      } else {
-        alert("رابط با موفقیت ثبت شد و در شیت و مخاطبین قرار گرفت.");
-      }
+      renderLiaisonsList();
+      applyAnalyticsAndFilter();
+      populateGroupSelects();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
     }
 
     function toggleEditLiaisonDeputyFields() {
@@ -5603,32 +5532,20 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       box.classList.toggle("hidden", !chk.checked);
     }
 
-    function openEditLiaisonForm(phone) {
-      const cleanPhone = normalizePhone(phone);
-      const liaisons = getSavedLiaisons();
-      let l = liaisons.find((item) => normalizePhone(item.phone) === cleanPhone);
-      if (!l) {
-        const rec = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === cleanPhone);
-        if (rec) {
-          l = {
-            phone: cleanPhone,
-            fullName: rec.liaisonFullName || "",
-            county: rec.county || "",
-            deputyName: rec.deputyLiaisonName || "",
-            deputyPhone: normalizePhone(rec.deputyLiaisonPhone || "")
-          };
-        }
-      }
+    function openEditLiaisonForm(phoneKey) {
+      const cleanKey = normalizePhone(phoneKey);
+      const list = getSavedLiaisons();
+      const l = list.find((item) => normalizePhone(item.phone) === cleanKey);
       if (!l) return;
 
-      document.getElementById("editLiaisonOriginalPhoneInput").value = l.phone || cleanPhone;
-      document.getElementById("editLiaisonPhoneInput").value = l.phone || cleanPhone;
+      document.getElementById("editLiaisonOriginalPhoneInput").value = cleanKey;
+      document.getElementById("editLiaisonPhoneInput").value = l.phone || "";
       document.getElementById("editLiaisonNameInput").value = l.fullName || "";
       document.getElementById("editLiaisonCountyInput").value = l.county || "";
 
-      const hasDep = Boolean(l.deputyName || l.deputyPhone);
-      const chk = document.getElementById("editLiaisonHasDeputyCheck");
-      if (chk) chk.checked = hasDep;
+      const hasDep = Boolean((l.deputyName || "").trim() || (l.deputyPhone || "").trim());
+      const depChk = document.getElementById("editLiaisonHasDeputyCheck");
+      if (depChk) depChk.checked = hasDep;
       document.getElementById("editDeputyNameInput").value = l.deputyName || "";
       document.getElementById("editDeputyPhoneInput").value = l.deputyPhone || "";
       toggleEditLiaisonDeputyFields();
@@ -5645,7 +5562,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("editLiaisonFormModal")?.classList.add("hidden");
     }
 
-    function submitEditLiaisonForm() {
+    async function submitEditLiaisonForm() {
       const origPhone = normalizePhone(document.getElementById("editLiaisonOriginalPhoneInput")?.value || "");
       const phone = normalizePhone(document.getElementById("editLiaisonPhoneInput")?.value || "");
       const fullName = (document.getElementById("editLiaisonNameInput")?.value || "").trim();
@@ -5663,120 +5580,159 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       };
 
       if (!phone || phone.length < 10) {
-        showErr("لطفاً شماره همراه معتبر رابط را وارد کنید.");
+        showErr("شماره همراه رابط معتبر نیست.");
         return;
       }
       if (!fullName) {
-        showErr("لطفاً نام و نام خانوادگی رابط را وارد کنید.");
+        showErr("نام و نام خانوادگی رابط الزامی است.");
         return;
       }
       if (!county) {
-        showErr("لطفاً شهرستان رابط را انتخاب کنید.");
-        return;
-      }
-      if (hasDeputy && (!deputyName || !deputyPhone || deputyPhone.length < 10)) {
-        showErr("لطفاً نام و شماره همراه معتبر جانشین را وارد کنید.");
+        showErr("شهرستان رابط الزامی است.");
         return;
       }
 
-      if (origPhone && origPhone !== phone) {
-        const list = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== origPhone);
-        saveLiaisonsToLocal(list);
-      }
+      const currentList = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== origPhone && normalizePhone(item.phone) !== phone);
+      unmarkLiaisonDeleted(phone);
+      currentList.unshift({
+        phone,
+        fullName,
+        county,
+        deputyName,
+        deputyPhone
+      });
+      saveLiaisonsToLocal(currentList);
 
-      upsertLocalLiaison(phone, fullName, county, deputyName, deputyPhone);
-
-      const updatedCustom = getCustomContacts().filter(
-        (c) => normalizePhone(c.phone) !== phone && normalizePhone(c.phone) !== origPhone
-      );
-      updatedCustom.unshift({
-        id: "LIAISON_CNT_" + phone,
+      const customContacts = getCustomContacts().filter((c) => normalizePhone(c.phone) !== origPhone && normalizePhone(c.phone) !== phone);
+      customContacts.unshift({
+        id: "LIAISON_" + phone,
         name: fullName,
         role: "رابطین",
         category: "رابطین",
         phone,
         context: county
       });
-      if (hasDeputy && deputyPhone) {
-        updatedCustom.unshift({
-          id: "DEPUTY_CNT_" + deputyPhone,
-          name: deputyName,
+      if (hasDeputy && (deputyName || deputyPhone)) {
+        const cleanDepPhone = deputyPhone || phone;
+        customContacts.unshift({
+          id: "DEPUTY_" + cleanDepPhone + "_" + Date.now(),
+          name: deputyName || ("جانشین " + fullName),
           role: "جانشین",
           category: "جانشین",
-          phone: deputyPhone,
+          phone: cleanDepPhone,
           context: `جانشین رابط ${fullName} • ${county}`
         });
       }
-      saveCustomContacts(updatedCustom);
+      saveCustomContacts(customContacts);
+
+      if (GOOGLE_SCRIPT_URL) {
+        await postToAppsScript({
+          action: "saveLiaison",
+          pass: getAdminPasscode(),
+          liaison: { originalPhone: origPhone, phone, fullName, county, deputyName, deputyPhone }
+        });
+      }
 
       closeEditLiaisonForm();
-      renderAdminDashboard();
-      postToAppsScript({
-        action: "saveLiaison",
-        pass: getAdminPasscode(),
-        liaison: {
-          originalPhone: origPhone,
-          phone,
-          fullName,
-          county,
-          deputyName,
-          deputyPhone
-        }
-      });
+      renderLiaisonsList();
+      applyAnalyticsAndFilter();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
     }
 
-    async function deleteLiaisonFromAdmin(phone, fullName = "") {
+    function getDeletedLiaisonPhones() {
+      try {
+        const raw = localStorage.getItem("golestan_quran_deleted_liaisons_v1");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map((p) => String(p || "").trim()).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedLiaisonPhones(phones) {
+      localStorage.setItem("golestan_quran_deleted_liaisons_v1", JSON.stringify(Array.from(new Set(phones))));
+    }
+
+    function markLiaisonDeleted(phone, fullName = "") {
+      const set = new Set(getDeletedLiaisonPhones());
       const p = normalizePhone(phone);
       const n = String(fullName || "").trim();
-      if (!confirm(`آیا از حذف رابط «${n || p}» اطمینان دارید؟`)) return;
-      markLiaisonDeleted(p, n);
-      const nextLiaisons = getSavedLiaisons().filter((item) => {
-        const ip = normalizePhone(item.phone);
-        const iname = String(item.fullName || "").trim();
-        if (p && ip === p) return false;
-        if (!p && n && iname === n) return false;
+      if (p) set.add(p);
+      if (n) set.add("name:" + n);
+      saveDeletedLiaisonPhones(Array.from(set));
+    }
+
+    function unmarkLiaisonDeleted(phone, fullName = "") {
+      const p = normalizePhone(phone);
+      const n = String(fullName || "").trim();
+      const next = getDeletedLiaisonPhones().filter((item) => {
+        if (p && item === p) return false;
+        if (n && item === "name:" + n) return false;
         return true;
       });
-      saveLiaisonsToLocal(nextLiaisons);
-      const nextCustom = getCustomContacts().filter((c) => {
+      saveDeletedLiaisonPhones(next);
+    }
+
+    async function deleteLiaisonByPhone(phone) {
+      const p = normalizePhone(phone);
+      const targetLiaison = getSavedLiaisons().find((l) => normalizePhone(l.phone) === p);
+      const targetName = targetLiaison?.fullName || "";
+      if (!confirm(`آیا از حذف رابط «${targetName || p || "بدون نام"}» اطمینان دارید؟`)) return;
+
+      markLiaisonDeleted(p, targetName);
+
+      const updatedLiaisons = getSavedLiaisons().filter((l) => {
+        const lp = normalizePhone(l.phone);
+        const ln = String(l.fullName || "").trim();
+        if (p && lp === p) return false;
+        if (!p && targetName && ln === targetName) return false;
+        return true;
+      });
+      saveLiaisonsToLocal(updatedLiaisons);
+
+      const updatedCustom = getCustomContacts().filter((c) => {
         const cp = normalizePhone(c.phone);
-        const cname = String(c.name || "").trim();
+        const cn = String(c.name || "").trim();
         if (p && cp === p) return false;
-        if (!p && n && cname === n) return false;
+        if (targetName && (cn === targetName || String(c.context || "").includes("جانشین رابط " + targetName))) return false;
         return true;
       });
-      saveCustomContacts(nextCustom);
-      renderAdminDashboard();
-      if (p) {
-        const resp = await postToAppsScript({
+      saveCustomContacts(updatedCustom);
+
+      const updatedRecords = getSavedRecords().map((r) => {
+        const matchPhone = p && normalizePhone(r.liaisonPhone) === p;
+        const matchName = !p && targetName && String(r.liaisonFullName || "").trim() === targetName;
+        if (matchPhone || matchName) {
+          return { ...r, liaisonPhone: "", liaisonFullName: "" };
+        }
+        return r;
+      });
+      saveRecordsToLocal(updatedRecords);
+
+      if (GOOGLE_SCRIPT_URL && p) {
+        await postToAppsScript({
           action: "deleteLiaison",
           pass: getAdminPasscode(),
           phone: p
         });
-        if (resp && resp.status === "error") {
-          alert("خطا در حذف رابط از گوگل شیت: " + (resp.message || "رمز یا دسترسی را بررسی کنید"));
-        }
       }
-    }
 
-    function resetNewLiaisonFormFields() {
-      const chk = document.getElementById("newLiaisonHasDeputyCheck");
-      const box = document.getElementById("newLiaisonDeputyFields");
-      const dName = document.getElementById("newDeputyName");
-      const dPhone = document.getElementById("newDeputyPhone");
-      if (chk) chk.checked = false;
-      if (dName) dName.value = "";
-      if (dPhone) dPhone.value = "";
-      if (box) box.classList.add("hidden");
+      renderLiaisonsList();
+      applyAnalyticsAndFilter();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
     }
 
     function renderLiaisonsList() {
-      resetNewLiaisonFormFields();
       const container = document.getElementById("liaisonsListContainer");
       const badge = document.getElementById("liaisonsCountBadge");
+      const kpiLiaisons = document.getElementById("kpiLiaisonsCount");
+      if (!container) return;
+
       const liaisons = getSavedLiaisons();
       if (badge) badge.textContent = `${toPersianDigits(liaisons.length)} رابط`;
-      if (!container) return;
+      if (kpiLiaisons) kpiLiaisons.textContent = toPersianDigits(liaisons.length);
 
       if (liaisons.length === 0) {
         container.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-2">هنوز رابطی ثبت نشده است.</div>`;
@@ -5784,30 +5740,28 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       }
 
       container.innerHTML = liaisons.map((l) => {
-        const safePhone = String(l.phone || "").replace(/'/g, "\'");
-        const safeName = String(l.fullName || "").replace(/'/g, "\'");
-        const depHtml = (l.deputyName || l.deputyPhone)
-          ? `<div class="mt-1.5 pt-1.5 border-t border-slate-100 text-[11px] text-teal-800 font-bold">جانشین: ${l.deputyName || "بدون نام"}${l.deputyPhone ? ` (<span dir="ltr" class="font-mono">${l.deputyPhone}</span>)` : ""}</div>`
+        const depLine = (l.deputyName || l.deputyPhone)
+          ? `<div class="text-[11px] text-teal-800 font-semibold mt-0.5">جانشین: ${l.deputyName || "ثبت‌شده"}${l.deputyPhone ? ` (<span dir="ltr">${l.deputyPhone}</span>)` : ""}</div>`
           : "";
         return `
           <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-slate-800 truncate">${l.fullName}</div>
-              <div class="text-[11px] text-slate-500 truncate">${l.county || "نامشخص"} • <span dir="ltr" class="font-mono font-bold text-slate-700">${l.phone}</span></div>
-              ${depHtml}
+              <div class="text-[11px] text-slate-500">${l.county || "-"} • <span dir="ltr" class="font-mono">${l.phone}</span></div>
+              ${depLine}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onclick="openEditLiaisonForm('${safePhone}')"
-                class="h-8 px-2.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition"
+                onclick="openEditLiaisonForm('${l.phone}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition"
               >
                 ویرایش
               </button>
               <button
                 type="button"
-                onclick="deleteLiaisonFromAdmin('${safePhone}', '${safeName}')"
-                class="h-8 px-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold transition"
+                onclick="deleteLiaisonByPhone('${l.phone}')"
+                class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold transition"
               >
                 حذف
               </button>
@@ -5817,199 +5771,469 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       }).join("");
     }
 
-    function renderAdminRecords(records) {
+    function getFilteredAdminRecords() {
+      const records = getSavedRecords();
+      const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
+      const county = (document.getElementById("adminCountyFilter")?.value || "").trim();
+      const status = (document.getElementById("adminStatusFilter")?.value || "").trim();
+      const venue = (document.getElementById("adminVenueFilter")?.value || "").trim();
+      const quran = (document.getElementById("adminQuranFilter")?.value || "").trim();
+      const social = (document.getElementById("adminSocialFilter")?.value || "").trim();
+      const talentMode = (document.getElementById("adminTalentFilter")?.value || "").trim();
+
+      return records.filter((r) => {
+        if (county && r.county !== county) return false;
+        if (status && r.activityStatus !== status) return false;
+        if (venue && r.venueType !== venue) return false;
+        if (quran && !(r.quranActivities || []).includes(quran)) return false;
+        if (social && !(r.socialActivities || []).includes(social)) return false;
+        if (talentMode === "with_talents" && (!r.talents || r.talents.length === 0)) return false;
+        if (talentMode === "without_talents" && r.talents && r.talents.length > 0) return false;
+
+        if (q) {
+          const talentNames = (r.talents || []).map((t) => `${t.name || ""} ${(t.skills || []).join(" ")} ${t.otherSkill || ""}`).join(" ");
+          const hay = [
+            r.trackingCode,
+            r.sessionName,
+            r.hostFullName,
+            r.hostPhone,
+            r.liaisonFullName,
+            r.liaisonPhone,
+            r.county,
+            r.cityOrVillage,
+            r.neighborhood,
+            talentNames
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function resetAdvancedFilters() {
+      ["adminSearchInput", "adminCountyFilter", "adminStatusFilter", "adminVenueFilter", "adminQuranFilter", "adminSocialFilter", "adminTalentFilter"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      applyAnalyticsAndFilter();
+    }
+
+    function applyAnalyticsAndFilter() {
+      const allRecords = getSavedRecords();
+      const liaisons = getSavedLiaisons();
+      const filtered = getFilteredAdminRecords();
+
+      const uniqueNeighborhoods = new Set(
+        allRecords
+          .map((r) => `${String(r.county || "").trim()}|${String(r.cityOrVillage || "").trim()}|${String(r.neighborhood || "").trim()}`)
+          .filter((k) => {
+            const parts = k.split("|");
+            return Boolean(parts[1] || parts[2]);
+          })
+      );
+
+      const sessionPopulations = allRecords
+        .map((r) => Number(r.fixedMembersCount || 0) || Number(r.avgAttendeesCount || 0))
+        .filter((n) => n > 0);
+      const sessionPopulationSum = sessionPopulations.reduce((acc, n) => acc + n, 0);
+
+      const uniqueCounties = new Set([
+        ...allRecords.map((r) => String(r.county || "").trim()).filter(Boolean),
+        ...liaisons.map((l) => String(l.county || "").trim()).filter(Boolean)
+      ]);
+
+      document.getElementById("kpiTotalSessions").textContent = toPersianDigits(allRecords.length);
+      if (document.getElementById("kpiLiaisonsCount")) {
+        document.getElementById("kpiLiaisonsCount").textContent = toPersianDigits(liaisons.length);
+      }
+      if (document.getElementById("kpiNeighborhoodsCount")) {
+        document.getElementById("kpiNeighborhoodsCount").textContent = toPersianDigits(uniqueNeighborhoods.size);
+      }
+      if (document.getElementById("kpiSessionPopulationAvg")) {
+        document.getElementById("kpiSessionPopulationAvg").textContent = toPersianDigits(sessionPopulationSum);
+      }
+      if (document.getElementById("kpiCountiesCount")) {
+        document.getElementById("kpiCountiesCount").textContent = toPersianDigits(uniqueCounties.size);
+      }
+
+      const sumFixed = filtered.reduce((acc, r) => acc + Number(r.fixedMembersCount || 0), 0);
+      const sumAvg = filtered.reduce((acc, r) => acc + Number(r.avgAttendeesCount || 0), 0);
+      const sumTalents = filtered.reduce((acc, r) => acc + ((r.talents && r.talents.length) || 0), 0);
+
+      document.getElementById("filteredStatsSummary").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">تعداد جلسات فیلترشده</div>
+          <div class="text-base sm:text-lg font-black text-slate-800 mt-0.5">${toPersianDigits(filtered.length)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">مجموع اعضای ثابت</div>
+          <div class="text-base sm:text-lg font-black text-slate-800 mt-0.5">${toPersianDigits(sumFixed)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">مجموع میانگین حاضران</div>
+          <div class="text-base sm:text-lg font-black text-slate-800 mt-0.5">${toPersianDigits(sumAvg)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">استعدادهای شناسایی‌شده</div>
+          <div class="text-base sm:text-lg font-black text-amber-700 mt-0.5">${toPersianDigits(sumTalents)}</div>
+        </div>
+      `;
+
+      const countyCounts = {};
+      filtered.forEach((r) => {
+        const c = r.county || "نامشخص";
+        countyCounts[c] = (countyCounts[c] || 0) + 1;
+      });
+      const countyEntries = Object.entries(countyCounts).sort((a, b) => b[1] - a[1]);
+      const countyBox = document.getElementById("countyBreakdownContainer");
+      countyBox.innerHTML = countyEntries.length === 0
+        ? `<span class="text-xs text-slate-400">داده‌ای برای نمایش وجود ندارد.</span>`
+        : countyEntries.map(([cName, cnt]) => {
+            const tipText = getCountyLiaisonTooltipText(cName);
+            return `
+            <span title="${tipText.replace(/"/g, "&quot;")}" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 cursor-help">
+              ${cName}: <span class="font-black">${toPersianDigits(cnt)}</span>
+            </span>
+          `;
+          }).join("");
+
+      renderAdminRecordsTable(filtered);
+      renderAdminCharts(filtered);
+      renderCallLogsAndQueues();
+    }
+
+    function renderAdminRecordsTable(records) {
       const tbody = document.getElementById("adminRecordsTableBody");
       const mobileList = document.getElementById("adminMobileCardsList");
-      if (!tbody || !mobileList) return;
 
       if (!records || records.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="p-8 text-center text-slate-500 text-sm font-semibold">
-              هیچ جلسه‌ای با شرایط فعلی یافت نشد.
+            <td colspan="8" class="p-8 text-center text-slate-400 text-sm">
+              هیچ جلسه‌ای مطابق با شرایط فعلی یافت نشد.
             </td>
           </tr>
         `;
         mobileList.innerHTML = `
-          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-semibold">
-            هیچ جلسه‌ای با شرایط فعلی یافت نشد.
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+            هیچ جلسه‌ای مطابق با شرایط فعلی یافت نشد.
           </div>
         `;
         return;
       }
 
       tbody.innerHTML = records.map((r) => {
-        const safeCode = String(r.trackingCode || "").replace(/'/g, "\'");
-        const liaisonTip = getCountyLiaisonTooltipText(r.county, r);
-        const safeLiaisonTip = liaisonTip.replace(/"/g, "&quot;");
+        const talentCount = (r.talents && r.talents.length) || 0;
+        const countyTip = getCountyLiaisonTooltipText(r.county, r).replace(/"/g, "&quot;");
         const popLabel = formatSessionPopulationLabel(r);
-        const neighVillageLabel = formatSessionNeighborhoodVillageLabel(r);
-        const scheduleLabel = formatSessionScheduleLabel(r);
-
+        const neighVillLabel = formatSessionNeighborhoodVillageLabel(r);
+        const schedLabel = formatSessionScheduleLabel(r);
         return `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="p-3.5 font-mono font-bold text-xs text-slate-800 whitespace-nowrap" dir="ltr">${r.trackingCode || "-"}</td>
-          <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">${r.sessionName || "-"}</td>
-          <td class="p-3.5 text-slate-700 whitespace-nowrap">${r.hostFullName || "-"}</td>
-          <td class="p-3.5 font-bold text-emerald-900 whitespace-nowrap">${popLabel}</td>
-          <td class="p-3.5 text-slate-700 whitespace-nowrap"><span title="${safeLiaisonTip}" class="cursor-help underline decoration-dotted decoration-emerald-600">${r.county || "-"}</span></td>
-          <td class="p-3.5 text-slate-700 whitespace-nowrap">${neighVillageLabel}</td>
-          <td class="p-3.5 text-slate-700 whitespace-nowrap">${scheduleLabel}</td>
-          <td class="p-3.5 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3.5 font-mono text-xs font-bold text-slate-700" dir="ltr">${r.trackingCode}</td>
+            <td class="p-3.5 font-extrabold text-slate-800">
+              ${r.sessionName}
+              ${talentCount > 0 ? `<span class="mr-1.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">${toPersianDigits(talentCount)} استعداد</span>` : ""}
+            </td>
+            <td class="p-3.5 text-slate-700">
+              <div>${r.hostFullName}</div>
+              <div class="text-[11px] text-slate-400 font-mono" dir="ltr">${r.hostPhone || ""}</div>
+            </td>
+            <td class="p-3.5 text-slate-700 font-bold">${popLabel}</td>
+            <td class="p-3.5 text-slate-700" title="${countyTip}">${r.county}</td>
+            <td class="p-3.5 text-slate-700">${neighVillLabel}</td>
+            <td class="p-3.5 text-slate-700 text-xs font-semibold">${schedLabel}</td>
+            <td class="p-3.5">
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onclick="openRecordDetailModal('${r.trackingCode}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition"
+                >
+                  جزئیات
+                </button>
+                <button
+                  type="button"
+                  onclick="openEditSessionForm('${r.trackingCode}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold transition"
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  onclick="downloadSessionIdCardPng('${r.trackingCode}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition"
+                >
+                  شناسنامه
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteSessionByCode('${r.trackingCode}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+                >
+                  حذف
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      mobileList.innerHTML = records.map((r) => {
+        const talentCount = (r.talents && r.talents.length) || 0;
+        const countyTip = getCountyLiaisonTooltipText(r.county, r).replace(/"/g, "&quot;");
+        const popLabel = formatSessionPopulationLabel(r);
+        const neighVillLabel = formatSessionNeighborhoodVillageLabel(r);
+        const schedLabel = formatSessionScheduleLabel(r);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-slate-800">${r.sessionName}</div>
+                <div class="text-[11px] font-mono text-slate-500 mt-0.5" dir="ltr">${r.trackingCode}</div>
+              </div>
+              <span title="${countyTip}" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold shrink-0">${r.county}</span>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-1">
+              <div>مسئول جلسه: <strong class="text-slate-800">${r.hostFullName}</strong> ${r.hostPhone ? `(<span dir="ltr" class="font-mono">${r.hostPhone}</span>)` : ""}</div>
+              <div>جمعیت جلسه: <strong class="text-slate-800">${popLabel}</strong></div>
+              <div>محله / روستا: <strong class="text-slate-800">${neighVillLabel}</strong></div>
+              <div>زمان برگزاری جلسه (روز و ساعت): <strong class="text-slate-800">${schedLabel}</strong></div>
+              ${talentCount > 0 ? `<div class="text-amber-800 font-bold">استعداد ثبت‌شده: ${toPersianDigits(talentCount)} نفر</div>` : ""}
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/80 flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onclick="openRecordDetail('${safeCode}')"
-                class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition"
+                onclick="openRecordDetailModal('${r.trackingCode}')"
+                class="flex-1 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition"
               >
                 جزئیات
               </button>
               <button
                 type="button"
-                onclick="downloadSessionIdCardPng('${safeCode}')"
-                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition"
-              >
-                شناسنامه جلسه
-              </button>
-              <button
-                type="button"
-                onclick="openEditSessionForm('${safeCode}')"
-                class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition"
+                onclick="openEditSessionForm('${r.trackingCode}')"
+                class="h-9 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold transition"
               >
                 ویرایش
               </button>
               <button
                 type="button"
-                onclick="deleteSessionRecord('${safeCode}')"
-                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition"
+                onclick="downloadSessionIdCardPng('${r.trackingCode}')"
+                class="h-9 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition"
+              >
+                شناسنامه
+              </button>
+              <button
+                type="button"
+                onclick="deleteSessionByCode('${r.trackingCode}')"
+                class="h-9 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
               >
                 حذف
               </button>
             </div>
-          </td>
-        </tr>
-      `;
-      }).join("");
-
-      mobileList.innerHTML = records.map((r) => {
-        const safeCode = String(r.trackingCode || "").replace(/'/g, "\'");
-        const liaisonTip = getCountyLiaisonTooltipText(r.county, r);
-        const safeLiaisonTip = liaisonTip.replace(/"/g, "&quot;");
-        const popLabel = formatSessionPopulationLabel(r);
-        const neighVillageLabel = formatSessionNeighborhoodVillageLabel(r);
-        const scheduleLabel = formatSessionScheduleLabel(r);
-
-        return `
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black text-slate-900">${r.sessionName || "-"}</span>
-            <span dir="ltr" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">${r.trackingCode || "-"}</span>
           </div>
-          <div class="text-xs text-slate-600 space-y-1">
-            <div><strong>مسئول جلسه:</strong> ${r.hostFullName || "-"}</div>
-            <div><strong>جمعیت جلسه:</strong> ${popLabel}</div>
-            <div><strong>شهرستان:</strong> <span title="${safeLiaisonTip}" class="cursor-help underline decoration-dotted decoration-emerald-600">${r.county || "-"}</span></div>
-            <div><strong>محله / روستا:</strong> ${neighVillageLabel}</div>
-            <div><strong>زمان برگزاری جلسه (روز و ساعت):</strong> ${scheduleLabel}</div>
-          </div>
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onclick="openRecordDetail('${safeCode}')"
-              class="h-9 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition"
-            >
-              جزئیات
-            </button>
-            <button
-              type="button"
-              onclick="downloadSessionIdCardPng('${safeCode}')"
-              class="h-9 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition"
-            >
-              شناسنامه جلسه
-            </button>
-            <button
-              type="button"
-              onclick="openEditSessionForm('${safeCode}')"
-              class="h-9 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition"
-            >
-              ویرایش
-            </button>
-            <button
-              type="button"
-              onclick="deleteSessionRecord('${safeCode}')"
-              class="h-9 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition"
-            >
-              حذف
-            </button>
-          </div>
-        </div>
-      `;
+        `;
       }).join("");
     }
 
-    function openRecordDetail(trackingCode) {
+    function destroyChartIfExists(key) {
+      if (adminCharts[key]) {
+        adminCharts[key].destroy();
+        delete adminCharts[key];
+      }
+    }
+
+    function renderAdminCharts(records) {
+      if (typeof Chart === "undefined") return;
+
+      const palette = ["#065f46", "#0c4a6e", "#d97706", "#0f766e", "#7c3aed", "#be123c", "#4d7c0f", "#1d4ed8"];
+
+      const statusCounts = {};
+      records.forEach((r) => {
+        const k = r.activityStatus || "نامشخص";
+        statusCounts[k] = (statusCounts[k] || 0) + 1;
+      });
+      destroyChartIfExists("statusPie");
+      const statusCtx = document.getElementById("statusPieChart")?.getContext("2d");
+      if (statusCtx) {
+        adminCharts.statusPie = new Chart(statusCtx, {
+          type: "pie",
+          data: {
+            labels: Object.keys(statusCounts),
+            datasets: [{
+              data: Object.values(statusCounts),
+              backgroundColor: palette,
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } }
+            }
+          }
+        });
+      }
+
+      const venueCounts = {};
+      records.forEach((r) => {
+        const k = r.venueType || "نامشخص";
+        venueCounts[k] = (venueCounts[k] || 0) + 1;
+      });
+      destroyChartIfExists("venuePie");
+      const venueCtx = document.getElementById("venuePieChart")?.getContext("2d");
+      if (venueCtx) {
+        adminCharts.venuePie = new Chart(venueCtx, {
+          type: "pie",
+          data: {
+            labels: Object.keys(venueCounts),
+            datasets: [{
+              data: Object.values(venueCounts),
+              backgroundColor: palette,
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } }
+            }
+          }
+        });
+      }
+
+      const quranCounts = {};
+      records.forEach((r) => {
+        (r.quranActivities || []).forEach((act) => {
+          quranCounts[act] = (quranCounts[act] || 0) + 1;
+        });
+      });
+      destroyChartIfExists("quranPie");
+      const quranCtx = document.getElementById("quranPieChart")?.getContext("2d");
+      if (quranCtx) {
+        adminCharts.quranPie = new Chart(quranCtx, {
+          type: "pie",
+          data: {
+            labels: Object.keys(quranCounts),
+            datasets: [{
+              data: Object.values(quranCounts),
+              backgroundColor: palette,
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { font: { family: "Vazirmatn", size: 11 } } }
+            }
+          }
+        });
+      }
+
+      const countyCounts = {};
+      records.forEach((r) => {
+        const k = r.county || "نامشخص";
+        countyCounts[k] = (countyCounts[k] || 0) + 1;
+      });
+      const sortedCounties = Object.entries(countyCounts).sort((a, b) => b[1] - a[1]);
+      destroyChartIfExists("countyBar");
+      const countyCtx = document.getElementById("countyBarChart")?.getContext("2d");
+      if (countyCtx) {
+        adminCharts.countyBar = new Chart(countyCtx, {
+          type: "bar",
+          data: {
+            labels: sortedCounties.map((x) => x[0]),
+            datasets: [{
+              label: "تعداد جلسه",
+              data: sortedCounties.map((x) => x[1]),
+              backgroundColor: "#065f46",
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { font: { family: "Vazirmatn", size: 11 } } },
+              y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: "Vazirmatn", size: 11 } } }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+    }
+
+    function openRecordDetailModal(trackingCode) {
       const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
       if (!rec) return;
 
+      document.getElementById("detailModalTitle").textContent = `جزئیات جلسه: ${rec.sessionName} (${rec.trackingCode})`;
+
       const staffHtml = (rec.staff && rec.staff.length > 0)
-        ? `<ul class="list-disc pr-5 space-y-1">${rec.staff.map((s) => `<li><strong>${s.role}:</strong> ${s.name} ${s.phone ? `(${toPersianDigits(s.phone)})` : ""}</li>`).join("")}</ul>`
-        : `<span class="text-slate-400">ثبت نشده</span>`;
+        ? rec.staff.map((s) => `<li class="py-0.5">${s.role || "همکار"}: <strong>${s.name || "-"}</strong> ${s.phone ? `(<span dir="ltr">${s.phone}</span>)` : ""}</li>`).join("")
+        : `<li class="text-slate-400">مربی یا روحانی ثبت نشده است</li>`;
 
       const talentsHtml = (rec.talents && rec.talents.length > 0)
-        ? `<div class="space-y-2">${rec.talents.map((t) => {
-            const allSkills = [...(t.skills || [])];
-            if (t.otherSkill) allSkills.push(t.otherSkill);
+        ? rec.talents.map((t) => {
+            const sk = [...(t.skills || [])];
+            if (t.otherSkill) sk.push(t.otherSkill);
             return `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div><strong>نام:</strong> ${t.name || "-"} ${t.phone ? `| <strong>تماس:</strong> ${toPersianDigits(t.phone)}` : ""}</div>
-                ${t.notes ? `<div><strong>توضیح/رده سنی:</strong> ${t.notes}</div>` : ""}
-                <div><strong>توانمندی‌ها:</strong> ${allSkills.length > 0 ? allSkills.join("، ") : "ثبت نشده"}</div>
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                <div class="font-bold text-slate-800">${t.name || "بدون نام"} ${t.ageOrNote ? `<span class="text-xs font-normal text-slate-500">(${t.ageOrNote})</span>` : ""}</div>
+                ${t.phone ? `<div class="text-xs font-mono text-slate-600" dir="ltr">${t.phone}</div>` : ""}
+                <div class="text-xs text-amber-900 font-semibold">توانمندی‌ها: ${sk.join("، ") || "-"}</div>
               </div>
             `;
-          }).join("")}</div>`
-        : `<span class="text-slate-400">فرد مستعدی ثبت نشده است</span>`;
+          }).join("")
+        : `<div class="text-slate-400">فرد مستعدی ثبت نشده است</div>`;
 
-      document.getElementById("detailModalTitle").textContent = `پرونده جلسه: ${rec.sessionName} (${rec.trackingCode})`;
       document.getElementById("detailModalBody").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <div><strong>تکمیل‌کننده فرم:</strong> ${rec.submitterRole || "-"}</div>
-          <div><strong>رابط قرآنی:</strong> ${rec.liaisonFullName || "-"}</div>
-          <div><strong>شماره رابط:</strong> ${toPersianDigits(rec.liaisonPhone || "-")}</div>
-          <div><strong>شهرستان:</strong> ${rec.county || "-"}</div>
-          <div><strong>مسئول جلسه:</strong> ${rec.hostFullName || "-"}</div>
-          <div><strong>شماره مسئول:</strong> ${toPersianDigits(rec.hostPhone || "-")}</div>
-          <div><strong>شهر/روستا:</strong> ${rec.cityOrVillage || "-"}</div>
-          <div><strong>محل برگزاری:</strong> ${rec.venueType || "-"} ${rec.neighborhood ? `(${rec.neighborhood})` : ""}</div>
-          <div><strong>وضعیت فعالیت:</strong> ${rec.activityStatus || "-"}</div>
-          <div><strong>سال شروع:</strong> ${toPersianDigits(rec.startYear || "-")}</div>
-          <div><strong>دفعات در ماه:</strong> ${toPersianDigits(rec.monthlySessionsCount || "-")}</div>
-          <div><strong>ساعت برگزاری:</strong> ${toPersianDigits(rec.usualTimeRange || "-")}</div>
-          <div class="sm:col-span-2"><strong>روزهای برگزاری:</strong> ${(rec.meetingDays || []).join("، ") || "-"}</div>
-          <div><strong>اعضای ثابت:</strong> ${toPersianDigits(rec.fixedMembersCount ?? 0)}</div>
-          <div><strong>میانگین حاضران:</strong> ${toPersianDigits(rec.avgAttendeesCount ?? 0)}</div>
-          <div><strong>خادمیار رضوی:</strong> ${toPersianDigits(rec.khademyarCount ?? 0)}</div>
-          <div><strong>یاور رضوی:</strong> ${toPersianDigits(rec.yavarRazaviCount ?? 0)}</div>
-          <div class="sm:col-span-2"><strong>گروه‌های سنی:</strong> ${(rec.ageGroups || []).join("، ") || "-"}</div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
-          <div><strong>کادر آموزشی و تبلیغی:</strong></div>
-          ${staffHtml}
+          <div><span class="text-slate-500">سمت تکمیل‌کننده:</span> <strong>${rec.submitterRole || "-"}</strong></div>
+          <div><span class="text-slate-500">رابط قرآنی:</span> <strong>${rec.liaisonFullName || "-"}</strong></div>
+          <div><span class="text-slate-500">همراه رابط:</span> <strong dir="ltr">${rec.liaisonPhone || "-"}</strong></div>
+          <div><span class="text-slate-500">شهرستان:</span> <strong>${rec.county || "-"}</strong></div>
+          <div><span class="text-slate-500">جانشین رابطین:</span> <strong>${rec.deputyLiaisonName || "-"}${rec.deputyLiaisonPhone ? ` (<span dir="ltr">${rec.deputyLiaisonPhone}</span>)` : ""}</strong></div>
+          <div><span class="text-slate-500">مسئول جلسه:</span> <strong>${rec.hostFullName || "-"}</strong></div>
+          <div><span class="text-slate-500">تلفن مسئول:</span> <strong dir="ltr">${rec.hostPhone || "-"}</strong></div>
+          <div><span class="text-slate-500">شهر / روستا:</span> <strong>${rec.cityOrVillage || "-"}</strong></div>
+          <div><span class="text-slate-500">محل برگزاری:</span> <strong>${rec.venueType || "-"} (${rec.neighborhood || "-"})</strong></div>
+          <div><span class="text-slate-500">وضعیت فعالیت:</span> <strong>${rec.activityStatus || "-"}</strong></div>
+          <div><span class="text-slate-500">سال شروع:</span> <strong>${toPersianDigits(rec.startYear || "-")}</strong></div>
+          <div><span class="text-slate-500">دفعات در ماه:</span> <strong>${toPersianDigits(rec.monthlySessionsCount || "-")}</strong></div>
+          <div><span class="text-slate-500">ساعت برگزاری:</span> <strong>${rec.usualTimeRange || "-"}</strong></div>
+          <div><span class="text-slate-500">روزهای برگزاری:</span> <strong>${(rec.meetingDays || []).join("، ") || "-"}</strong></div>
+          <div><span class="text-slate-500">اعضای ثابت / میانگین حاضران:</span> <strong>${toPersianDigits(rec.fixedMembersCount)} / ${toPersianDigits(rec.avgAttendeesCount)}</strong></div>
+          <div><span class="text-slate-500">خادمیار / یاور رضوی:</span> <strong>${toPersianDigits(rec.khademyarCount || 0)} / ${toPersianDigits(rec.yavarRazaviCount || 0)}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">گروه‌های سنی:</span> <strong>${(rec.ageGroups || []).join("، ") || "-"}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">فعالیت‌های قرآنی:</span> <strong>${(rec.quranActivities || []).join("، ") || "-"}${rec.otherQuranActivityText ? " (" + rec.otherQuranActivityText + ")" : ""}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">همکاری با مؤسسه قرآنی:</span> <strong>${rec.institutionCoopStatus || "-"}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">نیازهای حمایتی:</span> <strong>${(rec.supportNeeds || []).join("، ") || "-"}${rec.otherSupportNeedsText ? " (" + rec.otherSupportNeedsText + ")" : ""}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">فعالیت‌های اجتماعی:</span> <strong>${(rec.socialActivities || []).join("، ") || "-"}${rec.otherSocialActivityText ? " (" + rec.otherSocialActivityText + ")" : ""}</strong></div>
+          <div><span class="text-slate-500">نقش در حل مسائل اجتماعی محله:</span> <strong>${rec.canSolveSocialIssues || "-"}</strong></div>
+          <div><span class="text-slate-500">جلسات قرآن دیگر در اطراف یا محله:</span> <strong>${rec.hasNearbySessions || "-"}</strong></div>
+          ${rec.nearbySessionsDetails ? `<div class="sm:col-span-2"><span class="text-slate-500">مشخصات جلسه یا جلسات اطراف:</span> <strong>${rec.nearbySessionsDetails}</strong></div>` : ""}
+          ${rec.extraNotesText ? `<div class="sm:col-span-2"><span class="text-slate-500">توضیحات تکمیلی:</span> <strong>${rec.extraNotesText}</strong></div>` : ""}
         </div>
 
         <div class="space-y-1.5">
-          <div><strong>فعالیت‌های قرآنی:</strong> ${(rec.quranActivities || []).join("، ") || "-"} ${rec.otherQuranActivityText ? `(${rec.otherQuranActivityText})` : ""}</div>
-          <div><strong>همکاری با مؤسسه قرآنی:</strong> ${rec.institutionCoopStatus || "-"}</div>
-          <div><strong>نیازهای حمایتی:</strong> ${(rec.supportNeeds || []).join("، ") || "-"} ${rec.otherSupportNeedsText ? `(${rec.otherSupportNeedsText})` : ""}</div>
-          <div><strong>فعالیت‌های اجتماعی:</strong> ${(rec.socialActivities || []).join("، ") || "-"} ${rec.otherSocialActivityText ? `(${rec.otherSocialActivityText})` : ""}</div>
-          <div><strong>نقش در حل مسائل اجتماعی محله:</strong> ${rec.canSolveSocialIssues || "-"}</div>
-          <div><strong>جلسات قرآن دیگر در محله:</strong> ${rec.hasNearbySessions || "-"}${rec.hasNearbySessions === "بله" && rec.nearbySessionsDetails ? ` — <span class="text-emerald-800 font-semibold">${rec.nearbySessionsDetails}</span>` : ""}</div>
-          ${rec.extraNotesText ? `<div><strong>توضیحات تکمیلی:</strong> ${rec.extraNotesText}</div>` : ""}
+          <div class="font-extrabold text-slate-800">کادر آموزشی و فرهنگی</div>
+          <ul class="list-disc pr-5 text-xs space-y-1">${staffHtml}</ul>
         </div>
 
-        <div class="space-y-2 pt-1">
-          <div class="font-extrabold text-slate-800">استعدادها و توانمندی‌های شناسایی‌شده:</div>
-          ${talentsHtml}
+        <div class="space-y-2">
+          <div class="font-extrabold text-slate-800">استعدادها و توانمندی‌های شناسایی‌شده</div>
+          <div class="space-y-2">${talentsHtml}</div>
         </div>
       `;
 
@@ -6020,507 +6244,39 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("recordDetailModal").classList.add("hidden");
     }
 
-    async function deleteSessionRecord(trackingCode) {
-      const code = String(trackingCode || "").trim();
-      if (!code) return;
-      if (!confirm(`آیا از حذف جلسه با کد رهگیری ${code} اطمینان دارید؟`)) return;
-      markSessionDeleted(code);
-      const updated = getSavedRecords().filter((r) => String(r?.trackingCode || "").trim() !== code);
-      saveRecordsToLocal(updated);
-      renderAdminDashboard();
-      const resp = await postToAppsScript({
-        action: "deleteSession",
-        pass: getAdminPasscode(),
-        trackingCode: code
-      });
-      if (resp && resp.status === "error") {
-        alert("خطا در حذف از گوگل شیت: " + (resp.message || "رمز یا دسترسی را بررسی کنید"));
-      }
+    function toggleEditNearbySessionsBox() {
+      const sel = document.getElementById("editSessionHasNearbyInput");
+      const box = document.getElementById("editSessionNearbyDetailsBox");
+      if (!sel || !box) return;
+      box.classList.toggle("hidden", sel.value !== "بله");
     }
 
-    function escapeCsvCell(val) {
-      const str = String(val ?? "");
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-
-    function downloadCsvFile(filename, headers, rows) {
-      const csvContent = "\uFEFF" + [headers.map(escapeCsvCell).join(","), ...rows.map((row) => row.map(escapeCsvCell).join(","))].join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function exportRecordsToExcel() {
-      const records = getFilteredRecords();
-      if (!records.length) {
-        alert("هیچ رکوردی برای خروجی اکسل وجود ندارد.");
-        return;
-      }
-
-      const headers = [
-        "کد رهگیری",
-        "تاریخ ثبت",
-        "سمت تکمیل‌کننده فرم",
-        "نام رابط قرآنی",
-        "شماره رابط",
-        "شهرستان",
-        "نام جلسه",
-        "مسئول جلسه",
-        "شماره مسئول جلسه",
-        "شهر یا روستا",
-        "نحوه محل برگزاری",
-        "محله یا محدوده",
-        "وضعیت فعالیت",
-        "سال شروع",
-        "دفعات در ماه",
-        "ساعت برگزاری",
-        "روزهای برگزاری",
-        "اعضای ثابت",
-        "میانگین حاضران",
-        "خادمیار رضوی",
-        "یاور رضوی",
-        "گروه‌های سنی",
-        "فعالیت‌های قرآنی",
-        "سایر فعالیت‌های قرآنی",
-        "همکاری با مؤسسه قرآنی",
-        "نیازهای حمایتی",
-        "سایر نیازهای حمایتی",
-        "فعالیت‌های اجتماعی",
-        "سایر فعالیت‌های اجتماعی",
-        "نقش در حل مسائل اجتماعی",
-        "جلسات دیگر در محله",
-        "تعداد استعدادها",
-        "شرح استعدادها",
-        "توضیحات تکمیلی"
-      ];
-
-      const rows = records.map((r) => {
-        const talentSummary = (r.talents || [])
-          .map((t) => {
-            const sk = [...(t.skills || [])];
-            if (t.otherSkill) sk.push(t.otherSkill);
-            return `${t.name || "بدون نام"} [${sk.join(" / ")}]${t.phone ? " (" + t.phone + ")" : ""}`;
-          })
-          .join(" | ");
-
-        return [
-          r.trackingCode,
-          r.createdAt,
-          r.submitterRole || "",
-          r.liaisonFullName,
-          r.liaisonPhone,
-          r.county,
-          r.sessionName,
-          r.hostFullName,
-          r.hostPhone,
-          r.cityOrVillage,
-          r.venueType,
-          r.neighborhood,
-          r.activityStatus,
-          r.startYear,
-          r.monthlySessionsCount,
-          r.usualTimeRange,
-          (r.meetingDays || []).join("، "),
-          r.fixedMembersCount ?? 0,
-          r.avgAttendeesCount ?? 0,
-          r.khademyarCount ?? 0,
-          r.yavarRazaviCount ?? 0,
-          (r.ageGroups || []).join("، "),
-          (r.quranActivities || []).join("، "),
-          r.otherQuranActivityText,
-          r.institutionCoopStatus,
-          (r.supportNeeds || []).join("، "),
-          r.otherSupportNeedsText,
-          (r.socialActivities || []).join("، "),
-          r.otherSocialActivityText,
-          r.canSolveSocialIssues,
-          r.hasNearbySessions,
-        ...getNearbySessionFormData(),
-          r.nearbySessionsDetails || "",
-          (r.talents || []).length,
-          talentSummary,
-          r.extraNotesText
-        ];
-      });
-
-      downloadCsvFile("golestan-quran-sessions-full.csv", headers, rows);
-    }
-
-    function exportLiaisonsToExcel() {
-      const liaisons = getSavedLiaisons();
-      if (!liaisons.length) {
-        alert("هیچ رابطی برای خروجی اکسل ثبت نشده است.");
-        return;
-      }
-      const headers = ["نام و نام خانوادگی رابط", "شماره همراه رابط", "شهرستان"];
-      const rows = liaisons.map((l) => [l.fullName || "", l.phone || "", l.county || ""]);
-      downloadCsvFile("golestan-quran-liaisons.csv", headers, rows);
-    }
-
-    function exportCallLogsToExcel() {
-      const logs = getCallLogs();
-      if (!logs.length) {
-        alert("هیچ تماس ثبت‌شده‌ای برای خروجی اکسل وجود ندارد.");
-        return;
-      }
-      const headers = [
-        "تاریخ تماس",
-        "ساعت تماس",
-        "تماس‌گیرنده",
-        "موضوع تماس",
-        "گروه مخاطب",
-        "نام مخاطب",
-        "شماره تماس",
-        "شهرستان / جلسه",
-        "نتیجه تماس",
-        "اولویت",
-        "یادداشت",
-        "وضعیت پیگیری"
-      ];
-      const rows = logs.map((l) => [
-        l.dateStr || "",
-        l.timeStr || "",
-        l.callerName || "",
-        l.topicCategory || "",
-        l.role || "",
-        l.targetName || "",
-        l.phone || "",
-        l.contextLabel || "",
-        l.outcome || "",
-        l.priority || "",
-        l.note || "",
-        l.resolved ? "انجام شده" : "در انتظار پیگیری"
-      ]);
-      downloadCsvFile("golestan-quran-call-logs.csv", headers, rows);
-    }
-
-    function seedSampleData() {
-      const samples = [
-        {
-          trackingCode: "GLQ-1405-1001",
-          createdAt: "۱۴۰۵/۰۱/۱۲، ۱۰:۲۰:۰۰",
-          submitterRole: "رابط قرآنی",
-          liaisonPhone: "09111700001",
-          liaisonFullName: "حسین رضایی",
-          county: "گرگان",
-          sessionName: "محفل قرآنی کوثر",
-          hostFullName: "فاطمه کریمی",
-          hostPhone: "09111700101",
-          cityOrVillage: "گرگان",
-          venueType: "منزل شخصی",
-          neighborhood: "عدالت",
-          venueNotes: "پذیرایی همکف",
-          staff: [{ role: "مربی قرآن", name: "زهرا موسوی", phone: "09111700201" }],
-          activityStatus: "هفتگی",
-          startYear: "1399",
-          monthlySessionsCount: "4",
-          sessionStartTime: "16:30",
-          sessionEndTime: "18:00",
-          usualTimeRange: "16:30 تا 18:00",
-          meetingDays: ["سه‌شنبه"],
-          fixedMembersCount: 22,
-          avgAttendeesCount: 28,
-          khademyarCount: 3,
-          yavarRazaviCount: 5,
-          ageGroups: ["جوانان", "بزرگسالان"],
-          quranActivities: ["تجوید و صوت و لحن", "فهم و تفسیر قرآن"],
-          otherQuranActivityText: "",
-          institutionCoopStatus: "بله",
-          supportNeeds: ["منابع آموزشی، کتاب و جزوه"],
-          otherSupportNeedsText: "",
-          extraNotesText: "استقبال بسیار خوب اهالی محله",
-          talents: [
-            {
-              name: "مریم کاظمی",
-              phone: "09111700301",
-              notes: "جوان، قاری ممتاز",
-              skills: ["تلاوت قرآن", "مجری‌گری و اجرا"],
-              otherSkill: ""
-            }
-          ],
-          socialActivities: ["کمک‌مؤمنانه و بسته‌های معیشتی", "مشاوره خانواده و تربیتی"],
-          otherSocialActivityText: "",
-          canSolveSocialIssues: "بله",
-          hasNearbySessions: "بله"
-        },
-        {
-          trackingCode: "GLQ-1405-1002",
-          createdAt: "۱۴۰۵/۰۱/۱۵، ۱۵:۱۰:۰۰",
-          submitterRole: "جانشین رابط",
-          liaisonPhone: "09111700002",
-          liaisonFullName: "محمد باقری",
-          county: "گنبد کاووس",
-          sessionName: "حلقه نورالثقلین",
-          hostFullName: "عبدالرحمن قربانی",
-          hostPhone: "09111700102",
-          cityOrVillage: "گنبد کاووس",
-          venueType: "مسجد",
-          neighborhood: "مرکزی",
-          venueNotes: "",
-          staff: [{ role: "روحانی / مبلغ", name: "حجت‌الاسلام اکبری", phone: "09111700202" }],
-          activityStatus: "هفتگی",
-          startYear: "1401",
-          monthlySessionsCount: "4",
-          sessionStartTime: "19:00",
-          sessionEndTime: "20:30",
-          usualTimeRange: "19:00 تا 20:30",
-          meetingDays: ["پنجشنبه"],
-          fixedMembersCount: 30,
-          avgAttendeesCount: 35,
-          khademyarCount: 2,
-          yavarRazaviCount: 4,
-          ageGroups: ["نوجوانان", "جوانان", "عمومی / خانوادگی"],
-          quranActivities: ["محافل انس و جزءخوانی", "تدبر و مفاهیم کاربردی"],
-          otherQuranActivityText: "",
-          institutionCoopStatus: "در حال هماهنگی",
-          supportNeeds: ["تجهیزات صوتی یا فضای مناسب", "محتوای چندرسانه‌ای و تبلیغی"],
-          otherSupportNeedsText: "",
-          extraNotesText: "",
-          talents: [
-            {
-              name: "سارا ترکمنی",
-              phone: "09111700302",
-              notes: "نوجوان فعال فرهنگی",
-              skills: ["طراحی و گرافیک", "پژوهش و تولید محتوا"],
-              otherSkill: ""
-            }
-          ],
-          socialActivities: ["حمایت تحصیلی و آموزشی دانش‌آموزان", "برگزاری مناسبت‌های ملی و مذهبی محله"],
-          otherSocialActivityText: "",
-          canSolveSocialIssues: "تا حدودی",
-          hasNearbySessions: "خیر"
-        },
-        {
-          trackingCode: "GLQ-1405-1003",
-          createdAt: "۱۴۰۵/۰۱/۱۸، ۰۹:۴۵:۰۰",
-          submitterRole: "مسئول جلسات",
-          liaisonPhone: "09111700003",
-          liaisonFullName: "نرگس جعفری",
-          county: "علی‌آباد کتول",
-          sessionName: "جلسه قرآنی ریحانةالنبی",
-          hostFullName: "لیلا صادقی",
-          hostPhone: "09111700103",
-          cityOrVillage: "فاضل‌آباد",
-          venueType: "حسینیه",
-          neighborhood: "شهید بهشتی",
-          venueNotes: "",
-          staff: [],
-          activityStatus: "ماهانه",
-          startYear: "1402",
-          monthlySessionsCount: "2",
-          sessionStartTime: "10:00",
-          sessionEndTime: "11:30",
-          usualTimeRange: "10:00 تا 11:30",
-          meetingDays: ["جمعه"],
-          fixedMembersCount: 18,
-          avgAttendeesCount: 20,
-          khademyarCount: 1,
-          yavarRazaviCount: 2,
-          ageGroups: ["بزرگسالان", "سالمندان"],
-          quranActivities: ["روخوانی و روان‌خوانی", "حفظ قرآن کریم"],
-          otherQuranActivityText: "",
-          institutionCoopStatus: "خیر",
-          supportNeeds: ["تأمین مربی یا استاد قرآنی"],
-          otherSupportNeedsText: "",
-          extraNotesText: "نیازمند مربی ثابت برای تثبیت حفظ",
-          talents: [],
-          socialActivities: ["کمک‌مؤمنانه و بسته‌های معیشتی"],
-          otherSocialActivityText: "",
-          canSolveSocialIssues: "بله",
-          hasNearbySessions: "اطلاع ندارم"
-        }
-      ];
-
-      const existing = getSavedRecords();
-      const existingCodes = new Set(existing.map((r) => r.trackingCode));
-      const merged = [...existing];
-      samples.forEach((s) => {
-        if (!existingCodes.has(s.trackingCode)) {
-          merged.push(s);
-        }
-        upsertLocalLiaison(s.liaisonPhone, s.liaisonFullName, s.county);
-      });
-
-      saveRecordsToLocal(merged);
-      renderAdminDashboard();
-      alert("داده‌های نمونه با موفقیت اضافه شدند.");
-    }
-
-    async function clearAllLocalData() {
-      if (!confirm("تمام جلسات، رابطین، مخاطبین و سوابق تماس ذخیره‌شده در این مرورگر پاک شوند؟")) return;
-      localStorage.removeItem(STORAGE_KEY_SESSIONS);
-      localStorage.removeItem(STORAGE_KEY_LIAISONS);
-      localStorage.removeItem(STORAGE_KEY_CALL_LOGS);
-      localStorage.removeItem(STORAGE_KEY_SEQ_STATE);
-      localStorage.removeItem(STORAGE_KEY_CUSTOM_CONTACTS);
-      localStorage.removeItem(STORAGE_KEY_CUSTOM_GROUPS);
-      localStorage.removeItem("golestan_quran_contact_overrides_v1");
-      localStorage.removeItem("golestan_quran_deleted_contacts_v1");
-      localStorage.removeItem("golestan_quran_deleted_liaisons_v1");
-      localStorage.removeItem(STORAGE_KEY_DELETED_SESSIONS);
-      renderAdminDashboard();
-      const resp = await postToAppsScript({
-        action: "clearAllSheets",
-        pass: getAdminPasscode()
-      });
-      if (resp && resp.status === "error") {
-        alert("اطلاعات محلی پاکسازی شد اما پاکسازی شیت با خطا مواجه شد: " + (resp.message || ""));
-      } else {
-        alert("اطلاعات محلی و شیت‌ها پاکسازی شدند.");
-      }
-    }
-
-    function switchAdminMainTab(tabKey) {
-      const tabs = ["liaisons", "sessions", "calls", "reports", "settings"];
-      tabs.forEach((k) => {
-        const btn = document.getElementById(`adminTabBtn-${k}`);
-        const panel = document.getElementById(`adminMainPanel-${k}`);
-        const isActive = k === tabKey;
-        if (panel) {
-          panel.classList.toggle("hidden", !isActive);
-        }
-        if (btn) {
-          btn.setAttribute("aria-selected", isActive ? "true" : "false");
-          btn.className = isActive
-            ? "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold shadow-xs transition flex items-center justify-center gap-1.5"
-            : "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200/80 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5";
-        }
-      });
-
-      if (tabKey === "calls") {
-        populateGroupSelects();
-        syncContactSelectWithSequence();
-        renderCallLogsAndQueues();
-        renderCategorizedDirectoryList();
-      } else if (tabKey === "reports") {
-        applyAnalyticsAndFilter();
-      } else if (tabKey === "liaisons") {
-        renderLiaisonsList();
-      } else if (tabKey === "sessions") {
-        applyAnalyticsAndFilter();
-      }
-    }
-
-    function switchReportSubTab(subKey) {
-      const filterPanel = document.getElementById("reportSubTabFilterPanel");
-      const chartsPanel = document.getElementById("reportSubTabChartsPanel");
-      const filterBtn = document.getElementById("reportSubTabFilterBtn");
-      const chartsBtn = document.getElementById("reportSubTabChartsBtn");
-      if (!filterPanel || !chartsPanel || !filterBtn || !chartsBtn) return;
-
-      const isCharts = subKey === "charts";
-      filterPanel.classList.toggle("hidden", isCharts);
-      chartsPanel.classList.toggle("hidden", !isCharts);
-
-      filterBtn.className = !isCharts
-        ? "h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
-        : "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
-      chartsBtn.className = isCharts
-        ? "h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
-        : "h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
-
-      if (isCharts) {
-        applyAnalyticsAndFilter();
-      }
-    }
-
-    function toggleAllAdminSections(open) {
-      if (open) {
-        ["liaisons", "sessions", "calls", "reports", "settings"].forEach((k) => {
-          document.getElementById(`adminMainPanel-${k}`)?.classList.remove("hidden");
-        });
-        document.getElementById("reportSubTabFilterPanel")?.classList.remove("hidden");
-        document.getElementById("reportSubTabChartsPanel")?.classList.remove("hidden");
-        applyAnalyticsAndFilter();
-        populateGroupSelects();
-        syncContactSelectWithSequence();
-        renderCallLogsAndQueues();
-        renderCategorizedDirectoryList();
-      } else {
-        switchAdminMainTab("liaisons");
-      }
-    }
-
-    function openAdminSection(sectionKey) {
-      const map = {
-        secLiaisons: "liaisons",
-        secRecords: "sessions",
-        secCalls: "calls",
-        secAnalytics: "reports",
-        secCharts: "reports",
-        secSettings: "settings"
-      };
-      const targetTab = map[sectionKey] || "liaisons";
-      switchAdminMainTab(targetTab);
-      if (sectionKey === "secCharts") {
-        switchReportSubTab("charts");
-      } else if (sectionKey === "secAnalytics") {
-        switchReportSubTab("filter");
-      }
-    }
-
-    function initApp() {
-      renderOptionTiles("meetingDaysContainer", MEETING_DAYS_OPTIONS, "meetingDays", "checkbox");
-      renderOptionTiles("ageGroupsContainer", AGE_GROUPS_OPTIONS, "ageGroups", "checkbox");
-      renderOptionTiles("quranActivitiesContainer", QURAN_ACTIVITIES_OPTIONS, "quranActivities", "checkbox");
-      renderOptionTiles("supportNeedsContainer", SUPPORT_NEEDS_OPTIONS, "supportNeeds", "checkbox");
-      renderOptionTiles("socialActivitiesContainer", SOCIAL_ACTIVITIES_OPTIONS, "socialActivities", "checkbox");
-
-      refreshTalentsEmptyState();
-      updateWizardUI();
-
-      if (isAdminPageMode()) {
-        document.body.classList.add("admin-clean-bg");
-        document.getElementById("formWizardContainer").classList.add("hidden");
-        document.getElementById("adminPageContainer").classList.remove("hidden");
-        switchAdminMainTab("liaisons");
-        switchReportSubTab("filter");
-      } else {
-        document.body.classList.remove("admin-clean-bg");
-        document.getElementById("adminPageContainer").classList.add("hidden");
-        document.getElementById("formWizardContainer").classList.remove("hidden");
-      }
-    }
-
-    window.addEventListener("hashchange", () => {
-      if (isAdminPageMode()) {
-        document.body.classList.add("admin-clean-bg");
-        document.getElementById("formWizardContainer").classList.add("hidden");
-        document.getElementById("adminPageContainer").classList.remove("hidden");
-      } else {
-        document.body.classList.remove("admin-clean-bg");
-        document.getElementById("adminPageContainer").classList.add("hidden");
-        document.getElementById("formWizardContainer").classList.remove("hidden");
-      }
-    });
-
-    function renderEditSessionCheckboxes(containerId, options, groupName, selectedValues) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      const selSet = new Set(Array.isArray(selectedValues) ? selectedValues : []);
-      box.innerHTML = options.map((opt) => {
-        const checked = selSet.has(opt) ? "checked" : "";
+    function renderEditCheckboxes(containerId, options, selectedValues) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const selectedSet = new Set(Array.isArray(selectedValues) ? selectedValues : []);
+      container.innerHTML = options.map((opt) => {
+        const checked = selectedSet.has(opt) ? "checked" : "";
         return `
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer hover:border-sky-400">
-            <input type="checkbox" name="${groupName}" value="${opt}" ${checked} class="w-4 h-4 accent-sky-700 rounded cursor-pointer" />
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none hover:border-sky-400">
+            <input type="checkbox" value="${opt.replace(/"/g, "&quot;")}" ${checked} class="w-3.5 h-3.5 accent-sky-700 rounded cursor-pointer" />
             <span>${opt}</span>
           </label>
         `;
       }).join("");
     }
 
+    function getEditCheckedValues(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return [];
+      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
+    }
+
     function openEditSessionForm(trackingCode) {
-      const code = String(trackingCode || "").trim();
-      const rec = getSavedRecords().find((r) => String(r?.trackingCode || "").trim() === code);
+      const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
       if (!rec) return;
 
-      document.getElementById("editSessionTrackingCodeInput").value = rec.trackingCode || "";
+      document.getElementById("editSessionTrackingCodeInput").value = rec.trackingCode;
       document.getElementById("editSessionSubmitterRoleInput").value = rec.submitterRole || "";
       document.getElementById("editSessionLiaisonNameInput").value = rec.liaisonFullName || "";
       document.getElementById("editSessionLiaisonPhoneInput").value = rec.liaisonPhone || "";
@@ -6537,34 +6293,41 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("editSessionActivityStatusInput").value = rec.activityStatus || "";
       document.getElementById("editSessionStartYearInput").value = rec.startYear || "";
       document.getElementById("editSessionMonthlyCountInput").value = rec.monthlySessionsCount || "";
-      document.getElementById("editSessionStartTimeInput").value = rec.sessionStartTime || "";
-      document.getElementById("editSessionEndTimeInput").value = rec.sessionEndTime || "";
 
-      renderEditSessionCheckboxes("editSessionMeetingDaysContainer", MEETING_DAYS_OPTIONS, "editMeetingDays", rec.meetingDays || []);
-      renderEditSessionCheckboxes("editSessionAgeGroupsContainer", AGE_GROUPS_OPTIONS, "editAgeGroups", rec.ageGroups || []);
-      renderEditSessionCheckboxes("editSessionQuranActivitiesContainer", QURAN_ACTIVITIES_OPTIONS, "editQuranActivities", rec.quranActivities || []);
-      renderEditSessionCheckboxes("editSessionSupportNeedsContainer", SUPPORT_NEEDS_OPTIONS, "editSupportNeeds", rec.supportNeeds || []);
-      renderEditSessionCheckboxes("editSessionSocialActivitiesContainer", SOCIAL_ACTIVITIES_OPTIONS, "editSocialActivities", rec.socialActivities || []);
+      let startT = (rec.sessionStartTime || "").trim();
+      let endT = (rec.sessionEndTime || "").trim();
+      if ((!startT || !endT) && rec.usualTimeRange) {
+        const parts = String(rec.usualTimeRange).split("تا");
+        if (!startT && parts[0]) startT = parts[0].replace("ساعت", "").trim();
+        if (!endT && parts[1]) endT = parts[1].trim();
+      }
+      document.getElementById("editSessionStartTimeInput").value = startT;
+      document.getElementById("editSessionEndTimeInput").value = endT;
 
-      document.getElementById("editSessionFixedMembersInput").value = rec.fixedMembersCount ?? 0;
-      document.getElementById("editSessionAvgAttendeesInput").value = rec.avgAttendeesCount ?? 0;
-      document.getElementById("editSessionKhademyarInput").value = rec.khademyarCount ?? 0;
-      document.getElementById("editSessionYavarInput").value = rec.yavarRazaviCount ?? 0;
+      renderEditCheckboxes("editSessionMeetingDaysContainer", MEETING_DAYS_OPTIONS, rec.meetingDays || []);
+      renderEditCheckboxes("editSessionAgeGroupsContainer", AGE_GROUPS_OPTIONS, rec.ageGroups || []);
+      renderEditCheckboxes("editSessionQuranActivitiesContainer", QURAN_ACTIVITIES_OPTIONS, rec.quranActivities || []);
+      renderEditCheckboxes("editSessionSupportNeedsContainer", SUPPORT_NEEDS_OPTIONS, rec.supportNeeds || []);
+      renderEditCheckboxes("editSessionSocialActivitiesContainer", SOCIAL_ACTIVITIES_OPTIONS, rec.socialActivities || []);
+
+      document.getElementById("editSessionFixedMembersInput").value = Number(rec.fixedMembersCount || 0);
+      document.getElementById("editSessionAvgAttendeesInput").value = Number(rec.avgAttendeesCount || 0);
+      document.getElementById("editSessionKhademyarInput").value = Number(rec.khademyarCount || 0);
+      document.getElementById("editSessionYavarInput").value = Number(rec.yavarRazaviCount || 0);
 
       document.getElementById("editSessionOtherQuranInput").value = rec.otherQuranActivityText || "";
+      document.getElementById("editSessionOtherSupportInput").value = rec.otherSupportNeedsText || "";
+      document.getElementById("editSessionOtherSocialInput").value = rec.otherSocialActivityText || "";
       document.getElementById("editSessionCoopStatusInput").value = rec.institutionCoopStatus || "";
       document.getElementById("editSessionCanSolveSocialInput").value = rec.canSolveSocialIssues || "";
       document.getElementById("editSessionHasNearbyInput").value = rec.hasNearbySessions || "";
-      const editNearbyDetEl = document.getElementById("editSessionNearbyDetailsInput");
-      if (editNearbyDetEl) editNearbyDetEl.value = rec.nearbySessionsDetails || "";
+      document.getElementById("editSessionNearbyDetailsInput").value = rec.nearbySessionsDetails || "";
       toggleEditNearbySessionsBox();
-      document.getElementById("editSessionOtherSupportInput").value = rec.otherSupportNeedsText || "";
-      document.getElementById("editSessionOtherSocialInput").value = rec.otherSocialActivityText || "";
 
       const talentsLines = (rec.talents || []).map((t) => {
         const sk = [...(t.skills || [])];
         if (t.otherSkill) sk.push(t.otherSkill);
-        return [t.name || "", t.phone || "", t.notes || "", sk.join("، ")].join(" | ");
+        return `${t.name || ""} | ${t.phone || ""} | ${t.ageOrNote || ""} | ${sk.join("، ")}`;
       }).join("\n");
       document.getElementById("editSessionTalentsSummaryInput").value = talentsLines;
       document.getElementById("editSessionExtraNotesInput").value = rec.extraNotesText || "";
@@ -6581,8 +6344,8 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("editSessionFormModal")?.classList.add("hidden");
     }
 
-    function submitEditSessionForm() {
-      const code = String(document.getElementById("editSessionTrackingCodeInput")?.value || "").trim();
+    async function submitEditSessionForm() {
+      const code = (document.getElementById("editSessionTrackingCodeInput")?.value || "").trim();
       const submitterRole = (document.getElementById("editSessionSubmitterRoleInput")?.value || "").trim();
       const liaisonFullName = (document.getElementById("editSessionLiaisonNameInput")?.value || "").trim();
       const liaisonPhone = normalizePhone(document.getElementById("editSessionLiaisonPhoneInput")?.value || "");
@@ -6601,12 +6364,18 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const monthlySessionsCount = (document.getElementById("editSessionMonthlyCountInput")?.value || "").trim();
       const sessionStartTime = (document.getElementById("editSessionStartTimeInput")?.value || "").trim();
       const sessionEndTime = (document.getElementById("editSessionEndTimeInput")?.value || "").trim();
+      let usualTimeRange = "";
+      if (sessionStartTime && sessionEndTime) {
+        usualTimeRange = `${sessionStartTime} تا ${sessionEndTime}`;
+      } else if (sessionStartTime || sessionEndTime) {
+        usualTimeRange = sessionStartTime || sessionEndTime;
+      }
 
-      const meetingDays = Array.from(document.querySelectorAll('input[name="editMeetingDays"]:checked')).map((el) => el.value);
-      const ageGroups = Array.from(document.querySelectorAll('input[name="editAgeGroups"]:checked')).map((el) => el.value);
-      const quranActivities = Array.from(document.querySelectorAll('input[name="editQuranActivities"]:checked')).map((el) => el.value);
-      const supportNeeds = Array.from(document.querySelectorAll('input[name="editSupportNeeds"]:checked')).map((el) => el.value);
-      const socialActivities = Array.from(document.querySelectorAll('input[name="editSocialActivities"]:checked')).map((el) => el.value);
+      const meetingDays = getEditCheckedValues("editSessionMeetingDaysContainer");
+      const ageGroups = getEditCheckedValues("editSessionAgeGroupsContainer");
+      const quranActivities = getEditCheckedValues("editSessionQuranActivitiesContainer");
+      const supportNeeds = getEditCheckedValues("editSessionSupportNeedsContainer");
+      const socialActivities = getEditCheckedValues("editSessionSocialActivitiesContainer");
 
       const fixedMembersCount = Number(document.getElementById("editSessionFixedMembersInput")?.value || 0);
       const avgAttendeesCount = Number(document.getElementById("editSessionAvgAttendeesInput")?.value || 0);
@@ -6614,35 +6383,32 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const yavarRazaviCount = Number(document.getElementById("editSessionYavarInput")?.value || 0);
 
       const otherQuranActivityText = (document.getElementById("editSessionOtherQuranInput")?.value || "").trim();
+      const otherSupportNeedsText = (document.getElementById("editSessionOtherSupportInput")?.value || "").trim();
+      const otherSocialActivityText = (document.getElementById("editSessionOtherSocialInput")?.value || "").trim();
       const institutionCoopStatus = (document.getElementById("editSessionCoopStatusInput")?.value || "").trim();
       const canSolveSocialIssues = (document.getElementById("editSessionCanSolveSocialInput")?.value || "").trim();
       const hasNearbySessions = (document.getElementById("editSessionHasNearbyInput")?.value || "").trim();
       const nearbySessionsDetails = hasNearbySessions === "بله"
         ? (document.getElementById("editSessionNearbyDetailsInput")?.value || "").trim()
         : "";
-      const otherSupportNeedsText = (document.getElementById("editSessionOtherSupportInput")?.value || "").trim();
-      const otherSocialActivityText = (document.getElementById("editSessionOtherSocialInput")?.value || "").trim();
-
-      const rawTalentsText = document.getElementById("editSessionTalentsSummaryInput")?.value || "";
-      const talents = rawTalentsText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const parts = line.split("|").map((p) => p.trim());
-          const skills = (parts[3] || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
-          return {
-            name: parts[0] || "",
-            phone: normalizePhone(parts[1] || ""),
-            notes: parts[2] || "",
-            skills,
-            otherSkill: ""
-          };
-        });
-
       const extraNotesText = (document.getElementById("editSessionExtraNotesInput")?.value || "").trim();
-      const errEl = document.getElementById("editSessionFormError");
 
+      const rawTalentsText = (document.getElementById("editSessionTalentsSummaryInput")?.value || "").trim();
+      const parsedTalents = rawTalentsText
+        ? rawTalentsText.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+            const parts = line.split("|").map((p) => p.trim());
+            const skillsArr = parts[3] ? parts[3].split(/،|,/).map((s) => s.trim()).filter(Boolean) : [];
+            return {
+              name: parts[0] || "",
+              phone: normalizePhone(parts[1] || ""),
+              ageOrNote: parts[2] || "",
+              skills: skillsArr,
+              otherSkill: ""
+            };
+          })
+        : [];
+
+      const errEl = document.getElementById("editSessionFormError");
       const showErr = (msg) => {
         if (errEl) {
           errEl.textContent = msg;
@@ -6650,70 +6416,470 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         }
       };
 
-      if (!sessionName || !hostFullName || !hostPhone || hostPhone.length < 10 || !county || !cityOrVillage || !neighborhood) {
-        showErr("لطفاً فیلدهای اجباری (نام جلسه، مسئول، شماره تماس، شهرستان، شهر/روستا و محله) را به‌درستی تکمیل کنید.");
+      if (!sessionName || !hostFullName || !hostPhone || !cityOrVillage || !neighborhood || !county) {
+        showErr("لطفاً فیلدهای الزامی (نام جلسه، نام و تماس مسئول، شهر/روستا، محله و شهرستان) را تکمیل کنید.");
         return;
       }
 
-      const usualTimeRange = (sessionStartTime && sessionEndTime)
-        ? `${sessionStartTime} تا ${sessionEndTime}`
-        : (sessionStartTime || sessionEndTime || "");
-
-      const records = getSavedRecords();
-      const idx = records.findIndex((r) => String(r?.trackingCode || "").trim() === code);
-      if (idx < 0) return;
-
-      records[idx] = {
-        ...records[idx],
-        submitterRole,
-        liaisonFullName,
-        liaisonPhone,
-        county,
-        sessionName,
-        hostFullName,
-        hostPhone,
-        cityOrVillage,
-        neighborhood,
-        venueType,
-        venueNotes,
-        activityStatus,
-        startYear,
-        monthlySessionsCount,
-        sessionStartTime,
-        sessionEndTime,
-        usualTimeRange,
-        meetingDays,
-        ageGroups,
-        quranActivities,
-        supportNeeds,
-        socialActivities,
-        fixedMembersCount: Math.max(0, fixedMembersCount),
-        avgAttendeesCount: Math.max(0, avgAttendeesCount),
-        khademyarCount: Math.max(0, khademyarCount),
-        yavarRazaviCount: Math.max(0, yavarRazaviCount),
-        otherQuranActivityText,
-        institutionCoopStatus,
-        canSolveSocialIssues,
-        hasNearbySessions,
-        nearbySessionsDetails,
-        otherSupportNeedsText,
-        otherSocialActivityText,
-        talents,
-        extraNotesText
-      };
-
-      const updatedRec = records[idx];
-      saveRecordsToLocal(records);
-      closeEditSessionForm();
-      renderAdminDashboard();
-      postToAppsScript({
-        action: "updateSession",
-        pass: getAdminPasscode(),
-        record: updatedRec
+      let updatedRec = null;
+      const records = getSavedRecords().map((r) => {
+        if (r.trackingCode === code) {
+          updatedRec = {
+            ...r,
+            submitterRole,
+            liaisonFullName,
+            liaisonPhone,
+            county,
+            sessionName,
+            hostFullName,
+            hostPhone,
+            cityOrVillage,
+            neighborhood,
+            venueType,
+            venueNotes,
+            activityStatus,
+            startYear,
+            monthlySessionsCount,
+            sessionStartTime,
+            sessionEndTime,
+            usualTimeRange,
+            meetingDays,
+            ageGroups,
+            quranActivities,
+            supportNeeds,
+            socialActivities,
+            fixedMembersCount,
+            avgAttendeesCount,
+            khademyarCount,
+            yavarRazaviCount,
+            otherQuranActivityText,
+            otherSupportNeedsText,
+            otherSocialActivityText,
+            institutionCoopStatus,
+            canSolveSocialIssues,
+            hasNearbySessions,
+            nearbySessionsDetails,
+            talents: rawTalentsText ? parsedTalents : r.talents,
+            extraNotesText
+          };
+          return updatedRec;
+        }
+        return r;
       });
+
+      saveRecordsToLocal(records);
+      if (updatedRec && updatedRec.liaisonPhone && updatedRec.liaisonFullName) {
+        upsertLocalLiaison(updatedRec.liaisonPhone, updatedRec.liaisonFullName, updatedRec.county);
+      }
+
+      if (GOOGLE_SCRIPT_URL && updatedRec) {
+        await postToAppsScript({
+          action: "updateSession",
+          pass: getAdminPasscode(),
+          record: updatedRec
+        });
+      }
+
+      closeEditSessionForm();
+      renderLiaisonsList();
+      applyAnalyticsAndFilter();
     }
 
-    document.addEventListener("DOMContentLoaded", initApp);
+    async function deleteSessionByCode(trackingCode) {
+      const code = String(trackingCode || "").trim();
+      if (!code) return;
+      if (!confirm(`آیا از حذف جلسه با کد رهگیری «${code}» اطمینان دارید؟`)) return;
+
+      markSessionDeleted(code);
+      const remaining = getSavedRecords().filter((r) => String(r.trackingCode || "").trim() !== code);
+      saveRecordsToLocal(remaining);
+
+      if (GOOGLE_SCRIPT_URL) {
+        await postToAppsScript({
+          action: "deleteSession",
+          pass: getAdminPasscode(),
+          trackingCode: code
+        });
+      }
+
+      applyAnalyticsAndFilter();
+    }
+
+    async function clearAllLocalData() {
+      if (!confirm("تمام جلسات، رابطین، مخاطبین و گزارش‌های تماس ثبت‌شده پاکسازی شوند؟ این عمل قابل بازگشت نیست.")) return;
+
+      localStorage.removeItem(STORAGE_KEY_SESSIONS);
+      localStorage.removeItem(STORAGE_KEY_LIAISONS);
+      localStorage.removeItem(STORAGE_KEY_DELETED_SESSIONS);
+      localStorage.removeItem(STORAGE_KEY_CALL_LOGS);
+      localStorage.removeItem(STORAGE_KEY_SEQ_STATE);
+      localStorage.removeItem(STORAGE_KEY_CUSTOM_CONTACTS);
+      localStorage.removeItem(STORAGE_KEY_CUSTOM_GROUPS);
+      localStorage.removeItem("golestan_quran_contact_overrides_v1");
+      localStorage.removeItem("golestan_quran_deleted_contacts_v1");
+      localStorage.removeItem("golestan_quran_deleted_liaisons_v1");
+
+      if (GOOGLE_SCRIPT_URL) {
+        await postToAppsScript({
+          action: "clearAllSheets",
+          pass: getAdminPasscode()
+        });
+      }
+
+      renderLiaisonsList();
+      populateGroupSelects();
+      renderCategorizedDirectoryList();
+      syncContactSelectWithSequence();
+      renderCallLogsAndQueues();
+      applyAnalyticsAndFilter();
+    }
+
+    function seedSampleData() {
+      const samples = [
+        {
+          trackingCode: "GLQ-1405-0915-1001",
+          createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+          submitterRole: "رابط قرآنی",
+          liaisonPhone: "09111700001",
+          liaisonFullName: "حجت‌الاسلام سید محمد موسوی",
+          county: "گرگان",
+          deputyLiaisonName: "حسین رضایی",
+          deputyLiaisonPhone: "09111700011",
+          sessionName: "محفل قرآنی نور الثقلین",
+          hostFullName: "محمدحسین کاظمی",
+          hostPhone: "09111701001",
+          cityOrVillage: "گرگان",
+          venueType: "منزل شخصی",
+          neighborhood: "کوچصفهانی",
+          venueNotes: "پذیرایی همکف با ظرفیت حدود ۳۰ نفر",
+          staff: [{ role: "مربی قرآن", name: "قاسم صادقی", phone: "09111702001" }],
+          activityStatus: "هفتگی",
+          startYear: "1399",
+          monthlySessionsCount: "4",
+          sessionStartTime: "17:00",
+          sessionEndTime: "18:30",
+          usualTimeRange: "17:00 تا 18:30",
+          meetingDays: ["دوشنبه", "پنجشنبه"],
+          fixedMembersCount: 22,
+          avgAttendeesCount: 28,
+          khademyarCount: 3,
+          yavarRazaviCount: 5,
+          ageGroups: ["نوجوانان", "جوانان"],
+          quranActivities: ["تجوید و صوت و لحن", "فهم و تفسیر قرآن", "محافل انس و جزءخوانی"],
+          otherQuranActivityText: "",
+          institutionCoopStatus: "بله",
+          supportNeeds: ["منابع آموزشی، کتاب و جزوه", "شبکه‌سازی و تبادل تجربه"],
+          otherSupportNeedsText: "",
+          extraNotesText: "برگزاری منظم همراه با هم‌خوانی نوجوانان",
+          talents: [
+            {
+              name: "امیرحسین مرادی",
+              phone: "09111703001",
+              ageOrNote: "نوجوان ۱۶ ساله",
+              skills: ["تلاوت قرآن", "مجری‌گری و اجرا"],
+              otherSkill: "تسلط به صوت و لحن"
+            }
+          ],
+          socialActivities: ["کمک‌مؤمنانه و بسته‌های معیشتی", "حمایت تحصیلی و آموزشی دانش‌آموزان"],
+          otherSocialActivityText: "",
+          canSolveSocialIssues: "بله",
+          hasNearbySessions: "بله",
+          nearbySessionName: "جلسه قرآنی الزهرا",
+          nearbySessionLeaderName: "خانم احمدی",
+          nearbySessionPhone: "09111709999",
+          nearbySessionAddress: "گرگان، کوچصفهانی، کوچه بهار",
+          nearbySessionsDetails: "اسم جلسه: جلسه قرآنی الزهرا | مسئول: خانم احمدی | تماس: 09111709999 | آدرس: گرگان، کوچصفهانی، کوچه بهار"
+        },
+        {
+          trackingCode: "GLQ-1405-1030-2002",
+          createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+          submitterRole: "جانشین رابط",
+          liaisonPhone: "09112700002",
+          liaisonFullName: "فاطمه سادات حسینی",
+          county: "گنبد کاووس",
+          deputyLiaisonName: "",
+          deputyLiaisonPhone: "",
+          sessionName: "جلسه قرآنی ریحانة‌النبی",
+          hostFullName: "زهرا نادری",
+          hostPhone: "09112701002",
+          cityOrVillage: "گنبد کاووس",
+          venueType: "مسجد",
+          neighborhood: "مرکزی",
+          venueNotes: "شبستان خواهران",
+          staff: [{ role: "روحانی یا مبلغ", name: "سرکار خانم علوی", phone: "" }],
+          activityStatus: "هفتگی",
+          startYear: "1401",
+          monthlySessionsCount: "4",
+          sessionStartTime: "16:00",
+          sessionEndTime: "17:30",
+          usualTimeRange: "16:00 تا 17:30",
+          meetingDays: ["سه‌شنبه"],
+          fixedMembersCount: 35,
+          avgAttendeesCount: 40,
+          khademyarCount: 4,
+          yavarRazaviCount: 8,
+          ageGroups: ["جوانان", "بزرگسالان", "عمومی / خانوادگی"],
+          quranActivities: ["حفظ قرآن کریم", "تدبر و مفاهیم کاربردی"],
+          otherQuranActivityText: "",
+          institutionCoopStatus: "در حال هماهنگی",
+          supportNeeds: ["تأمین مربی یا استاد قرآنی", "محتوای چندرسانه‌ای و تبلیغی"],
+          otherSupportNeedsText: "",
+          extraNotesText: "",
+          talents: [
+            {
+              name: "مریم جعفری",
+              phone: "09112703002",
+              ageOrNote: "دانشجو",
+              skills: ["پژوهش و تولید محتوا", "طراحی و گرافیک"],
+              otherSkill: ""
+            }
+          ],
+          socialActivities: ["مشاوره خانواده و تربیتی", "برگزاری مناسبت‌های ملی و مذهبی محله"],
+          otherSocialActivityText: "",
+          canSolveSocialIssues: "تا حدودی",
+          hasNearbySessions: "خیر",
+          nearbySessionName: "",
+          nearbySessionLeaderName: "",
+          nearbySessionPhone: "",
+          nearbySessionAddress: "",
+          nearbySessionsDetails: ""
+        },
+        {
+          trackingCode: "GLQ-1405-1145-3003",
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+          submitterRole: "مسئول جلسات",
+          liaisonPhone: "09113700003",
+          liaisonFullName: "علی‌اکبر قربانی",
+          county: "علی‌آباد کتول",
+          deputyLiaisonName: "",
+          deputyLiaisonPhone: "",
+          sessionName: "محفل انس با قرآن کوثر",
+          hostFullName: "مهدی باقری",
+          hostPhone: "09113701003",
+          cityOrVillage: "فاضل‌آباد",
+          venueType: "حسینیه",
+          neighborhood: "امام خمینی",
+          venueNotes: "",
+          staff: [],
+          activityStatus: "ماهانه",
+          startYear: "1402",
+          monthlySessionsCount: "2",
+          sessionStartTime: "19:30",
+          sessionEndTime: "21:00",
+          usualTimeRange: "19:30 تا 21:00",
+          meetingDays: ["پنجشنبه"],
+          fixedMembersCount: 18,
+          avgAttendeesCount: 25,
+          khademyarCount: 1,
+          yavarRazaviCount: 2,
+          ageGroups: ["کودکان", "نوجوانان", "بزرگسالان"],
+          quranActivities: ["روخوانی و روان‌خوانی", "نهج‌البلاغه و صحیفه سجادیه"],
+          otherQuranActivityText: "",
+          institutionCoopStatus: "خیر",
+          supportNeeds: ["تجهیزات صوتی یا فضای مناسب"],
+          otherSupportNeedsText: "",
+          extraNotesText: "",
+          talents: [],
+          socialActivities: ["پایش و رفع آسیب‌های اجتماعی محله"],
+          otherSocialActivityText: "",
+          canSolveSocialIssues: "بله",
+          hasNearbySessions: "اطلاع ندارم",
+          nearbySessionName: "",
+          nearbySessionLeaderName: "",
+          nearbySessionPhone: "",
+          nearbySessionAddress: "",
+          nearbySessionsDetails: ""
+        }
+      ];
+
+      samples.forEach((s) => unmarkSessionDeleted(s.trackingCode));
+      const existing = getSavedRecords();
+      const map = new Map();
+      existing.forEach((r) => map.set(r.trackingCode, r));
+      samples.forEach((s) => {
+        map.set(s.trackingCode, s);
+        upsertLocalLiaison(s.liaisonPhone, s.liaisonFullName, s.county, s.deputyLiaisonName, s.deputyLiaisonPhone);
+      });
+
+      saveRecordsToLocal(Array.from(map.values()));
+      renderLiaisonsList();
+      applyAnalyticsAndFilter();
+    }
+
+    function downloadCsvFile(filename, headers, rows) {
+      const escapeCell = (val) => {
+        const s = String(val ?? "");
+        if (s.includes('"') || s.includes(",") || s.includes("\n") || s.includes("\r")) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      };
+      const csvBody = [
+        headers.map(escapeCell).join(","),
+        ...rows.map((r) => r.map(escapeCell).join(","))
+      ].join("\r\n");
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + csvBody], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportRecordsToExcel() {
+      const records = getFilteredAdminRecords();
+      if (!records || records.length === 0) {
+        alert("رکوردی برای خروجی اکسل وجود ندارد.");
+        return;
+      }
+
+      const headers = [
+        "کد رهگیری",
+        "تاریخ ثبت",
+        "سمت تکمیل‌کننده",
+        "همراه رابط",
+        "نام رابط",
+        "شهرستان",
+        "نام جانشین رابطین",
+        "همراه جانشین رابطین",
+        "نام جلسه",
+        "نام مسئول",
+        "تلفن مسئول",
+        "شهر یا روستا",
+        "نحوه محل برگزاری",
+        "محله",
+        "توضیح محل",
+        "کادر آموزشی و فرهنگی",
+        "وضعیت فعالیت",
+        "سال شروع",
+        "دفعات در ماه",
+        "ساعت برگزاری",
+        "روزهای برگزاری",
+        "تعداد اعضای ثابت",
+        "میانگین حاضران",
+        "خادمیار رضوی",
+        "یاور رضوی",
+        "گروه‌های سنی",
+        "فعالیت‌های قرآنی",
+        "سایر فعالیت قرآنی",
+        "همکاری با مؤسسه",
+        "نیازهای حمایتی",
+        "سایر نیازها",
+        "توضیحات تکمیلی",
+        "استعدادها و توانمندی‌ها",
+        "فعالیت‌های اجتماعی",
+        "سایر فعالیت اجتماعی",
+        "حل مسائل اجتماعی",
+        "جلسات اطراف",
+        "مشخصات جلسات اطراف"
+      ];
+
+      const rows = records.map((r) => {
+        const staffText = (r.staff || []).map((s) => `${s.role || ""}: ${s.name || ""} (${s.phone || "-"})`).join(" | ");
+        const talentsText = (r.talents || []).map((t) => {
+          const sk = [...(t.skills || [])];
+          if (t.otherSkill) sk.push(t.otherSkill);
+          return `${t.name || ""}${t.phone ? " [" + t.phone + "]" : ""} -> ${sk.join("، ")}`;
+        }).join(" | ");
+
+        return [
+          r.trackingCode || "",
+          r.createdAt || "",
+          r.submitterRole || "",
+          r.liaisonPhone || "",
+          r.liaisonFullName || "",
+          r.county || "",
+          r.deputyLiaisonName || "",
+          r.deputyLiaisonPhone || "",
+          r.sessionName || "",
+          r.hostFullName || "",
+          r.hostPhone || "",
+          r.cityOrVillage || "",
+          r.venueType || "",
+          r.neighborhood || "",
+          r.venueNotes || "",
+          staffText,
+          r.activityStatus || "",
+          r.startYear || "",
+          r.monthlySessionsCount || "",
+          r.usualTimeRange || "",
+          (r.meetingDays || []).join("، "),
+          r.fixedMembersCount ?? 0,
+          r.avgAttendeesCount ?? 0,
+          r.khademyarCount ?? 0,
+          r.yavarRazaviCount ?? 0,
+          (r.ageGroups || []).join("، "),
+          (r.quranActivities || []).join("، "),
+          r.otherQuranActivityText || "",
+          r.institutionCoopStatus || "",
+          (r.supportNeeds || []).join("، "),
+          r.otherSupportNeedsText || "",
+          r.extraNotesText || "",
+          talentsText,
+          (r.socialActivities || []).join("، "),
+          r.otherSocialActivityText || "",
+          r.canSolveSocialIssues || "",
+          r.hasNearbySessions || "",
+          r.nearbySessionsDetails || ""
+        ];
+      });
+
+      downloadCsvFile("golestan-quran-sessions.csv", headers, rows);
+    }
+
+    function exportLiaisonsToExcel() {
+      const liaisons = getSavedLiaisons();
+      if (!liaisons.length) {
+        alert("رابطی برای خروجی اکسل وجود ندارد.");
+        return;
+      }
+      const headers = ["شماره همراه", "نام و نام خانوادگی رابط", "شهرستان", "نام جانشین", "همراه جانشین"];
+      const rows = liaisons.map((l) => [l.phone || "", l.fullName || "", l.county || "", l.deputyName || "", l.deputyPhone || ""]);
+      downloadCsvFile("golestan-liaisons.csv", headers, rows);
+    }
+
+    function exportCallLogsToExcel() {
+      const logs = getCallLogs();
+      if (!logs.length) {
+        alert("تماسی برای خروجی اکسل وجود ندارد.");
+        return;
+      }
+      const headers = ["تاریخ", "ساعت", "تماس‌گیرنده", "موضوع تماس", "گروه مخاطب", "نام مخاطب", "شماره تماس", "شهرستان / توضیح", "نتیجه تماس", "اولویت", "یادداشت", "وضعیت"];
+      const rows = logs.map((l) => [
+        l.dateStr || "",
+        l.timeStr || "",
+        l.callerName || "",
+        l.topicCategory || "",
+        l.role || "",
+        l.targetName || "",
+        l.phone || "",
+        l.contextLabel || "",
+        l.outcome || "",
+        l.priority || "",
+        l.note || "",
+        l.resolved ? "انجام‌شده" : "در صف پیگیری"
+      ]);
+      downloadCsvFile("golestan-call-logs.csv", headers, rows);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderOptionTiles("meetingDaysContainer", MEETING_DAYS_OPTIONS, "meetingDays", "checkbox");
+      renderOptionTiles("ageGroupsContainer", AGE_GROUPS_OPTIONS, "ageGroups", "checkbox");
+      renderOptionTiles("quranActivitiesContainer", QURAN_ACTIVITIES_OPTIONS, "quranActivities", "checkbox");
+      renderOptionTiles("supportNeedsContainer", SUPPORT_NEEDS_OPTIONS, "supportNeeds", "checkbox");
+      renderOptionTiles("socialActivitiesContainer", SOCIAL_ACTIVITIES_OPTIONS, "socialActivities", "checkbox");
+      refreshTalentsEmptyState();
+      toggleNearbySessionsDetailsBox();
+      initPageMode();
+    });
+
+    window.addEventListener("hashchange", initPageMode);
+    window.addEventListener("popstate", initPageMode);
   </script>
 </body>
 </html>
