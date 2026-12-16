@@ -682,11 +682,13 @@
       padding-left: 0.45rem;
       padding-right: 0.45rem;
     }
-    #adminPageContainer .admin-panel-card {
-      border-radius: 1.5rem;
-      border: 1px solid #e2e8f0;
-      background-color: #ffffff;
-      box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
+    #adminPageContainer .admin-inner-shell {
+      padding: 1rem;
+    }
+    @media (min-width: 640px) {
+      #adminPageContainer .admin-inner-shell {
+        padding: 2rem;
+      }
     }
 
   </style>
@@ -1582,7 +1584,7 @@
       </div>
 
       <!-- محتوای اصلی داشبورد پس از ورود مدیر -->
-      <div id="adminDashboardContent" class="hidden p-4 sm:p-8 space-y-6 bg-white">
+      <div id="adminDashboardContent" class="hidden admin-inner-shell space-y-5 bg-white">
         <!-- هدر پنل مدیریت و دکمه‌های سریع -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
@@ -4638,41 +4640,40 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         return;
       }
 
-      const localLiaisons = getSavedLiaisons();
-      const localMatch = localLiaisons.find((item) => normalizePhone(item.phone) === clean);
-      if (localMatch) {
-        applyFoundLiaison(localMatch);
-        return;
-      }
-
-      const localRecords = getSavedRecords();
-      const recMatch = localRecords.find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
-      if (recMatch) {
-        applyFoundLiaison({
-          phone: clean,
-          fullName: recMatch.liaisonFullName,
-          county: recMatch.county
-        });
-        return;
-      }
-
       if (GOOGLE_SCRIPT_URL) {
         clearTimeout(liaisonLookupTimer);
-        setLookupBadge("checking", "در حال استعلام شماره رابط از سامانه...");
+        setLookupBadge("checking", "در حال استعلام شماره رابط از شیت...");
         liaisonLookupTimer = setTimeout(async () => {
           try {
             const url = `${GOOGLE_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(clean)}`;
             const res = await fetch(url);
             const data = await res.json();
-            if (data && data.status === "found" && data.liaison) {
+            if (data && data.status === "found" && data.liaison && data.liaison.fullName) {
               applyFoundLiaison(data.liaison);
             } else {
-              setLookupBadge("info", "این شماره هنوز در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
+              // Sheet does not have this liaison; prune any stale local liaison entry with this phone
+              const prunedLiaisons = getSavedLiaisons().filter((item) => normalizePhone(item.phone) !== clean);
+              saveLiaisonsToLocal(prunedLiaisons);
+              setLookupBadge("info", "این شماره در شیت ثبت نشده است؛ نام و شهرستان را وارد کنید.");
             }
           } catch (err) {
-            setLookupBadge("", "");
+            const localLiaisons = getSavedLiaisons();
+            const localMatch = localLiaisons.find((item) => normalizePhone(item.phone) === clean);
+            if (localMatch && localMatch.fullName) {
+              applyFoundLiaison(localMatch);
+            } else {
+              setLookupBadge("info", "این شماره در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
+            }
           }
-        }, 350);
+        }, 300);
+      } else {
+        const localLiaisons = getSavedLiaisons();
+        const localMatch = localLiaisons.find((item) => normalizePhone(item.phone) === clean);
+        if (localMatch && localMatch.fullName) {
+          applyFoundLiaison(localMatch);
+        } else {
+          setLookupBadge("info", "این شماره هنوز در لیست رابطین ثبت نشده است؛ نام و شهرستان را وارد کنید.");
+        }
       }
     }
 
