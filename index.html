@@ -627,14 +627,14 @@
     }
 
     #formWizardContainer {
-      padding-left: 0.25rem;
-      padding-right: 0.25rem;
+      padding-left: 0.45rem;
+      padding-right: 0.45rem;
     }
     #formWizardContainer label {
       display: block;
-      margin-bottom: 0.6rem;
-      padding-right: 0.15rem;
-      line-height: 1.85;
+      margin-bottom: 0.75rem;
+      padding-right: 0.25rem;
+      line-height: 1.9;
     }
     #formWizardContainer label.inline-flex,
     #formWizardContainer label.option-tile,
@@ -652,29 +652,29 @@
     #formWizardContainer input[type="time"],
     #formWizardContainer select,
     #formWizardContainer textarea {
-      padding: 0.72rem 1.2rem !important;
-      margin-top: 0.15rem;
-      line-height: 1.85;
+      padding: 0.82rem 1.35rem !important;
+      margin-top: 0.2rem;
+      line-height: 1.9;
     }
     #formWizardContainer textarea {
-      padding: 0.85rem 1.25rem !important;
-      min-height: 5.5rem;
+      padding: 0.95rem 1.35rem !important;
+      min-height: 5.75rem;
     }
     #formWizardContainer .option-tile {
-      padding: 0.95rem 1.25rem !important;
-      gap: 0.95rem;
-      line-height: 1.8;
+      padding: 1rem 1.35rem !important;
+      gap: 1rem;
+      line-height: 1.85;
     }
     #formWizardContainer .skill-pill {
-      padding: 0.65rem 1.05rem !important;
-      gap: 0.6rem;
-      line-height: 1.7;
+      padding: 0.7rem 1.15rem !important;
+      gap: 0.65rem;
+      line-height: 1.75;
     }
     #formWizardContainer .wizard-step > .space-y-4,
     #formWizardContainer .wizard-step > .space-y-5,
     #formWizardContainer .space-y-4,
     #formWizardContainer .space-y-5 {
-      row-gap: 1.35rem;
+      row-gap: 1.45rem;
     }
 
   </style>
@@ -5276,7 +5276,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       saveDeletedLiaisonPhones(filtered);
     }
 
-    function addLiaisonFromAdmin() {
+    async function addLiaisonFromAdmin() {
       const phone = normalizePhone(document.getElementById("newLiaisonPhone").value);
       const fullName = document.getElementById("newLiaisonName").value.trim();
       const county = document.getElementById("newLiaisonCounty").value.trim();
@@ -5337,7 +5337,22 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       toggleNewLiaisonDeputyFields();
 
       renderAdminDashboard();
-      alert("رابط با موفقیت ثبت شد و در مخاطبین قرار گرفت.");
+      const resp = await postToAppsScript({
+        action: "saveLiaison",
+        pass: getAdminPasscode(),
+        liaison: {
+          phone,
+          fullName,
+          county,
+          deputyName,
+          deputyPhone
+        }
+      });
+      if (resp && resp.status === "error") {
+        alert("در حافظه محلی ثبت شد اما در شیت خطا رخ داد: " + (resp.message || ""));
+      } else {
+        alert("رابط با موفقیت ثبت شد و در شیت و مخاطبین قرار گرفت.");
+      }
     }
 
     function toggleEditLiaisonDeputyFields() {
@@ -6094,7 +6109,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       alert("داده‌های نمونه با موفقیت اضافه شدند.");
     }
 
-    function clearAllLocalData() {
+    async function clearAllLocalData() {
       if (!confirm("تمام جلسات، رابطین، مخاطبین و سوابق تماس ذخیره‌شده در این مرورگر پاک شوند؟")) return;
       localStorage.removeItem(STORAGE_KEY_SESSIONS);
       localStorage.removeItem(STORAGE_KEY_LIAISONS);
@@ -6107,7 +6122,15 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       localStorage.removeItem("golestan_quran_deleted_liaisons_v1");
       localStorage.removeItem(STORAGE_KEY_DELETED_SESSIONS);
       renderAdminDashboard();
-      alert("اطلاعات محلی پاکسازی شد.");
+      const resp = await postToAppsScript({
+        action: "clearAllSheets",
+        pass: getAdminPasscode()
+      });
+      if (resp && resp.status === "error") {
+        alert("اطلاعات محلی پاکسازی شد اما پاکسازی شیت با خطا مواجه شد: " + (resp.message || ""));
+      } else {
+        alert("اطلاعات محلی و شیت‌ها پاکسازی شدند.");
+      }
     }
 
     function switchAdminMainTab(tabKey) {
