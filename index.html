@@ -29,6 +29,22 @@
       }
     };
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsSingle(str) {
+      return String(str ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, " ");
+    }
+
     function formatSessionScheduleLabel(rec) {
       const daysArr = Array.isArray(rec?.meetingDays) ? rec.meetingDays.filter(Boolean) : [];
       const daysStr = daysArr.length > 0 ? daysArr.join("، ") : (rec?.activityStatus || "");
@@ -60,53 +76,6 @@
       return `${fa(totalPop)} نفر`;
     }
 
-    function getCountyLiaisonTooltipText(countyName, fallbackRec = null) {
-      const cName = String(countyName || "").trim();
-      if (!cName) return "رابط قرآنی ثبت نشده است";
-      const matches = [];
-      const seen = new Set();
-      const deletedPhones = new Set(typeof getDeletedLiaisonPhones === "function" ? getDeletedLiaisonPhones() : []);
-      try {
-        const lList = typeof getSavedLiaisons === "function" ? getSavedLiaisons() : [];
-        lList.forEach((l) => {
-          const ph = typeof normalizePhone === "function" ? normalizePhone(l?.phone || "") : String(l?.phone || "").trim();
-          if (ph && deletedPhones.has(ph)) return;
-          if (String(l?.county || "").trim() === cName && (l?.fullName || ph)) {
-            const key = `${String(l.fullName || "").trim()}|${ph}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              matches.push(`${String(l.fullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
-            }
-          }
-        });
-      } catch (e) {}
-      if (matches.length === 0) {
-        try {
-          const rList = typeof getSavedRecords === "function" ? getSavedRecords() : [];
-          rList.forEach((r) => {
-            const ph = typeof normalizePhone === "function" ? normalizePhone(r?.liaisonPhone || "") : String(r?.liaisonPhone || "").trim();
-            if (ph && deletedPhones.has(ph)) return;
-            if (String(r?.county || "").trim() === cName && (r?.liaisonFullName || ph)) {
-              const key = `${String(r.liaisonFullName || "").trim()}|${ph}`;
-              if (!seen.has(key)) {
-                seen.add(key);
-                matches.push(`${String(r.liaisonFullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
-              }
-            }
-          });
-        } catch (e) {}
-      }
-      if (matches.length === 0 && fallbackRec && (fallbackRec.liaisonFullName || fallbackRec.liaisonPhone)) {
-        const ph = typeof normalizePhone === "function" ? normalizePhone(fallbackRec.liaisonPhone || "") : String(fallbackRec.liaisonPhone || "").trim();
-        if (!ph || !deletedPhones.has(ph)) {
-          matches.push(`${String(fallbackRec.liaisonFullName || "بدون نام").trim()}${ph ? " (" + ph + ")" : ""}`);
-        }
-      }
-      const fa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
-      if (matches.length === 0) return `رابط قرآنی شهرستان ${cName}: ثبت نشده`;
-      return `رابط قرآنی شهرستان ${cName}: ${fa(matches.join("، "))}`;
-    }
-
     function downloadSessionIdCardPng(trackingCode) {
       const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
       if (!rec) {
@@ -120,7 +89,6 @@
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
-
       const toFa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
 
       function fitText(text, maxWidth, initialSize, weight = "800") {
@@ -153,15 +121,8 @@
           else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        if (fillStyle) {
-          ctx.fillStyle = fillStyle;
-          ctx.fill();
-        }
-        if (strokeStyle) {
-          ctx.strokeStyle = strokeStyle;
-          ctx.lineWidth = lineWidth;
-          ctx.stroke();
-        }
+        if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+        if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
         ctx.beginPath();
         ctx.arc(0, 0, rInner * 0.52, 0, Math.PI * 2);
         ctx.fillStyle = "#fef3c7";
@@ -186,7 +147,6 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
         ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2);
@@ -195,25 +155,11 @@
       }
 
       ctx.save();
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(14, 14, width - 28, height - 28);
-
-      ctx.strokeStyle = "#064e3b";
-      ctx.lineWidth = 14;
-      ctx.strokeRect(23, 23, width - 46, height - 46);
-
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(32, 32, width - 64, height - 64);
-
-      ctx.strokeStyle = "#065f46";
-      ctx.lineWidth = 9;
-      ctx.strokeRect(52, 52, width - 104, height - 104);
-
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(59, 59, width - 118, height - 118);
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3; ctx.strokeRect(14, 14, width - 28, height - 28);
+      ctx.strokeStyle = "#064e3b"; ctx.lineWidth = 14; ctx.strokeRect(23, 23, width - 46, height - 46);
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2.5; ctx.strokeRect(32, 32, width - 64, height - 64);
+      ctx.strokeStyle = "#065f46"; ctx.lineWidth = 9; ctx.strokeRect(52, 52, width - 104, height - 104);
+      ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2; ctx.strokeRect(59, 59, width - 118, height - 118);
 
       for (let x = 116; x <= width - 116; x += 48) {
         drawTazhibTile(x, 52, 16, Math.floor(x / 48) % 2 === 0);
@@ -223,259 +169,109 @@
         drawTazhibTile(52, y, 16, Math.floor(y / 48) % 2 === 0);
         drawTazhibTile(width - 52, y, 16, Math.floor(y / 48) % 2 === 1);
       }
-
-      const corners = [
-        [52, 52],
-        [width - 52, 52],
-        [52, height - 52],
-        [width - 52, height - 52]
-      ];
-      corners.forEach(([cx, cy]) => {
+      [[52, 52], [width - 52, 52], [52, height - 52], [width - 52, height - 52]].forEach(([cx, cy]) => {
         drawRosette(cx, cy, 32, 16, "#064e3b", "#f59e0b", 2);
       });
       ctx.restore();
 
-      const logoW = 350;
-      const logoH = 122;
-      const logoX = width - 92 - logoW;
-      const logoY = 82;
-
+      const logoW = 350, logoH = 122, logoX = width - 92 - logoW, logoY = 82;
       ctx.save();
       const logoGrad = ctx.createLinearGradient(logoX + logoW, logoY, logoX, logoY + logoH);
-      logoGrad.addColorStop(0, "#043b2e");
-      logoGrad.addColorStop(0.55, "#065f46");
-      logoGrad.addColorStop(1, "#084c61");
-
+      logoGrad.addColorStop(0, "#043b2e"); logoGrad.addColorStop(0.55, "#065f46"); logoGrad.addColorStop(1, "#084c61");
       ctx.fillStyle = logoGrad;
-      ctx.beginPath();
-      ctx.roundRect(logoX, logoY, logoW, logoH, 18);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#d97706";
-      ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(logoX, logoY, logoW, logoH, 18); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#d97706"; ctx.stroke();
 
-      ctx.strokeStyle = "rgba(253, 230, 138, 0.5)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.roundRect(logoX + 5, logoY + 5, logoW - 10, logoH - 10, 14);
-      ctx.stroke();
-
-      const iconCx = logoX + logoW - 42;
-      const iconCy = logoY + logoH / 2;
+      const iconCx = logoX + logoW - 42, iconCy = logoY + logoH / 2;
       ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
-      ctx.beginPath();
-      ctx.arc(iconCx, iconCy, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(iconCx, iconCy + 8, 15, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = "#fbbf24";
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(iconCx, iconCy, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(iconCx, iconCy + 8, 15, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = "#fbbf24"; ctx.fill();
       ctx.fillRect(iconCx - 15, iconCy + 8, 30, 5);
       ctx.fillRect(iconCx - 1.5, iconCy - 14, 3, 8);
 
       const textCenterX = logoX + (logoW - 68) / 2;
       ctx.textAlign = "center";
-
-      ctx.fillStyle = "#fde68a";
-      ctx.font = fitText("نمایندگی آستان قدس رضوی استان گلستان", logoW - 86, 16, "800");
+      ctx.fillStyle = "#fde68a"; ctx.font = fitText("نمایندگی آستان قدس رضوی استان گلستان", logoW - 86, 16, "800");
       ctx.fillText("نمایندگی آستان قدس رضوی استان گلستان", textCenterX, logoY + 38);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = fitText("کانون تخصصی قرآن", logoW - 86, 19, "900");
+      ctx.fillStyle = "#ffffff"; ctx.font = fitText("کانون تخصصی قرآن", logoW - 86, 19, "900");
       ctx.fillText("کانون تخصصی قرآن", textCenterX, logoY + 68);
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.font = fitText("دبیرخانه", logoW - 86, 16, "800");
+      ctx.fillStyle = "#fef3c7"; ctx.font = fitText("دبیرخانه", logoW - 86, 16, "800");
       ctx.fillText("دبیرخانه", textCenterX, logoY + 96);
       ctx.restore();
 
-      const mainTitleW = 470;
-      const mainTitleH = 74;
-      const mainTitleX = (width - mainTitleW) / 2;
-      const mainTitleY = 92;
-
+      const mainTitleW = 470, mainTitleH = 74, mainTitleX = (width - mainTitleW) / 2, mainTitleY = 92;
       ctx.save();
-      const mainTitleGrad = ctx.createLinearGradient(mainTitleX, mainTitleY, mainTitleX + mainTitleW, mainTitleY);
-      mainTitleGrad.addColorStop(0, "#92400e");
-      mainTitleGrad.addColorStop(0.5, "#d97706");
-      mainTitleGrad.addColorStop(1, "#92400e");
-
       ctx.fillStyle = "#fffdf7";
-      ctx.beginPath();
-      ctx.roundRect(mainTitleX, mainTitleY, mainTitleW, mainTitleH, 20);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = mainTitleGrad;
-      ctx.stroke();
-
-      ctx.fillStyle = "#064e3b";
-      ctx.textAlign = "center";
+      ctx.beginPath(); ctx.roundRect(mainTitleX, mainTitleY, mainTitleW, mainTitleH, 20); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#d97706"; ctx.stroke();
+      ctx.fillStyle = "#064e3b"; ctx.textAlign = "center";
       ctx.font = fitText("شناسنامه رسمی جلسه خانگی قرآن", mainTitleW - 36, 26, "900");
       ctx.fillText("شناسنامه رسمی جلسه خانگی قرآن", width / 2, mainTitleY + 46);
       ctx.restore();
 
       ctx.save();
-      const stampW = 280;
-      const stampH = 82;
-      const stampCx = 88 + stampW / 2;
-      const stampCy = 88 + stampH / 2;
+      const stampW = 280, stampH = 82, stampCx = 88 + stampW / 2, stampCy = 88 + stampH / 2;
       ctx.translate(stampCx, stampCy);
       ctx.rotate((-4 * Math.PI) / 180);
-
       ctx.fillStyle = "#fffdf7";
-      ctx.beginPath();
-      ctx.roundRect(-stampW / 2, -stampH / 2, stampW, stampH, 12);
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#b45309";
-      ctx.stroke();
-
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = "rgba(180, 83, 9, 0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(-stampW / 2 + 5, -stampH / 2 + 5, stampW - 10, stampH - 10);
-      ctx.setLineDash([]);
-
+      ctx.beginPath(); ctx.roundRect(-stampW / 2, -stampH / 2, stampW, stampH, 12); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#b45309"; ctx.stroke();
       ctx.textAlign = "center";
-      ctx.fillStyle = "#92400e";
-      ctx.font = fitText("کد رهگیری سامانه شناسایی جلسات:", stampW - 22, 13, "800");
+      ctx.fillStyle = "#92400e"; ctx.font = fitText("کد رهگیری سامانه شناسایی جلسات:", stampW - 22, 13, "800");
       ctx.fillText("کد رهگیری سامانه شناسایی جلسات:", 0, -10);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = fitText(toFa(rec.trackingCode || "-"), stampW - 24, 19, "900");
+      ctx.fillStyle = "#0f172a"; ctx.font = fitText(toFa(rec.trackingCode || "-"), stampW - 24, 19, "900");
       ctx.fillText(toFa(rec.trackingCode || "-"), 0, 19);
       ctx.restore();
 
-      const titleCartW = 1140;
-      const titleCartH = 68;
-      const titleCartX = (width - titleCartW) / 2;
-      const titleCartY = 232;
-
+      const titleCartW = 1140, titleCartH = 68, titleCartX = (width - titleCartW) / 2, titleCartY = 232;
       ctx.save();
-      const titleGrad = ctx.createLinearGradient(titleCartX, titleCartY, titleCartX + titleCartW, titleCartY);
-      titleGrad.addColorStop(0, "#043b2e");
-      titleGrad.addColorStop(0.5, "#065f46");
-      titleGrad.addColorStop(1, "#043b2e");
-
-      ctx.fillStyle = titleGrad;
-      ctx.beginPath();
-      ctx.roundRect(titleCartX, titleCartY, titleCartW, titleCartH, 16);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#d97706";
-      ctx.stroke();
-
+      ctx.fillStyle = "#065f46";
+      ctx.beginPath(); ctx.roundRect(titleCartX, titleCartY, titleCartW, titleCartH, 16); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#d97706"; ctx.stroke();
       drawRosette(titleCartX + 26, titleCartY + titleCartH / 2, 17, 8.5, "#fbbf24", "#fffbeb", 1.2);
       drawRosette(titleCartX + titleCartW - 26, titleCartY + titleCartH / 2, 17, 8.5, "#fbbf24", "#fffbeb", 1.2);
-
       const sessionTitleStr = toFa(`اسم جلسه: ${rec.sessionName || "بدون عنوان"}`);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fde68a";
+      ctx.textAlign = "center"; ctx.fillStyle = "#fde68a";
       ctx.font = fitText(sessionTitleStr, titleCartW - 110, 27, "900");
       ctx.fillText(sessionTitleStr, width / 2, titleCartY + 43);
       ctx.restore();
 
-      const hostLabel = rec.hostFullName || "-";
-      const totalPop = Number(rec.fixedMembersCount || 0) || Number(rec.avgAttendeesCount || 0);
-      const populationLabel = `${toFa(totalPop)} نفر`;
-      const countyLabel = rec.county || "-";
-
-      const cityVal = (rec.cityOrVillage || "").trim();
-      const neighVal = (rec.neighborhood || "").trim();
-      let neighborhoodVillageLabel = "-";
-      if (cityVal && neighVal && cityVal !== neighVal) {
-        neighborhoodVillageLabel = `${cityVal} (${neighVal})`;
-      } else {
-        neighborhoodVillageLabel = neighVal || cityVal || "-";
-      }
-
-      const scheduleLabel = formatSessionScheduleLabel(rec);
-
       const topRowBoxes = [
-        { label: "مسئول جلسه", value: hostLabel },
-        { label: "جمعیت جلسه", value: populationLabel },
-        { label: "شهرستان", value: countyLabel }
+        { label: "مسئول جلسه", value: rec.hostFullName || "-" },
+        { label: "جمعیت جلسه", value: formatSessionPopulationLabel(rec) },
+        { label: "شهرستان", value: rec.county || "-" }
       ];
-
       const bottomRowBoxes = [
-        { label: "محله / روستا", value: neighborhoodVillageLabel },
-        { label: "زمان برگزاری جلسه (روز و ساعت)", value: scheduleLabel }
+        { label: "محله / روستا", value: formatSessionNeighborhoodVillageLabel(rec) },
+        { label: "زمان برگزاری جلسه (روز و ساعت)", value: formatSessionScheduleLabel(rec) }
       ];
 
       function drawInfoCard(x, y, boxW, boxH, label, value) {
         ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
-        ctx.beginPath();
-        ctx.roundRect(x + 2, y + 4, boxW, boxH, 14);
-        ctx.fill();
-
         ctx.fillStyle = "#fffdf8";
-        ctx.beginPath();
-        ctx.roundRect(x, y, boxW, boxH, 14);
-        ctx.fill();
-
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "#c58b2a";
-        ctx.stroke();
-
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = "rgba(6, 95, 70, 0.35)";
-        ctx.beginPath();
-        ctx.roundRect(x + 5, y + 5, boxW - 10, boxH - 10, 10);
-        ctx.stroke();
-
-        const acc = 10;
-        ctx.strokeStyle = "#b45309";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(x + boxW - 12, y + 12 + acc);
-        ctx.lineTo(x + boxW - 12, y + 12);
-        ctx.lineTo(x + boxW - 12 - acc, y + 12);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(x + 12, y + boxH - 12 - acc);
-        ctx.lineTo(x + 12, y + boxH - 12);
-        ctx.lineTo(x + 12 + acc, y + boxH - 12);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, 14); ctx.fill();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = "#c58b2a"; ctx.stroke();
         ctx.textAlign = "center";
-        ctx.fillStyle = "#92400e";
-        ctx.font = fitText(toFa(label), boxW - 36, 18, "800");
+        ctx.fillStyle = "#92400e"; ctx.font = fitText(toFa(label), boxW - 36, 18, "800");
         ctx.fillText(toFa(label), x + boxW / 2, y + 52);
-
-        const valStr = toFa(value);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = fitText(valStr, boxW - 34, 24, "900");
-        ctx.fillText(valStr, x + boxW / 2, y + 105);
+        ctx.fillStyle = "#0f172a"; ctx.font = fitText(toFa(value), boxW - 34, 24, "900");
+        ctx.fillText(toFa(value), x + boxW / 2, y + 105);
         ctx.restore();
       }
 
-      const gridLeft = 110;
-      const gridWidth = width - gridLeft * 2;
-      const colGap = 32;
-      const rowGap = 34;
-      const cardH = 152;
-
-      const topCardW = (gridWidth - colGap * 2) / 3;
-      const row1Y = 342;
+      const gridLeft = 110, gridWidth = width - gridLeft * 2, colGap = 32, rowGap = 34, cardH = 152;
+      const topCardW = (gridWidth - colGap * 2) / 3, row1Y = 342;
       topRowBoxes.forEach((item, idx) => {
         const rtlCol = 2 - idx;
-        const x = gridLeft + rtlCol * (topCardW + colGap);
-        drawInfoCard(x, row1Y, topCardW, cardH, item.label, item.value);
+        drawInfoCard(gridLeft + rtlCol * (topCardW + colGap), row1Y, topCardW, cardH, item.label, item.value);
       });
 
-      const botCardW = (gridWidth - colGap) / 2;
-      const row2Y = row1Y + cardH + rowGap;
+      const botCardW = (gridWidth - colGap) / 2, row2Y = row1Y + cardH + rowGap;
       bottomRowBoxes.forEach((item, idx) => {
         const rtlCol = 1 - idx;
-        const x = gridLeft + rtlCol * (botCardW + colGap);
-        drawInfoCard(x, row2Y, botCardW, cardH, item.label, item.value);
+        drawInfoCard(gridLeft + rtlCol * (botCardW + colGap), row2Y, botCardW, cardH, item.label, item.value);
       });
 
       const link = document.createElement("a");
@@ -503,12 +299,6 @@
       background-image: linear-gradient(155deg, #0b2520 0%, #0f3d33 45%, #113454 100%) !important;
     }
     body.admin-clean-bg .razavi-decor-bg { display: none !important; }
-    body.admin-clean-bg .glass-card {
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28) !important;
-    }
-    .admin-main-tab { color: #1e293b; background-color: #ffffff; }
     .glass-card {
       background: #ffffff;
       border: 1px solid rgba(217, 119, 6, 0.35);
@@ -535,7 +325,6 @@
       background-color: #ecfdf5;
       color: #064e3b;
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.08);
     }
     .skill-pill {
       display: inline-flex;
@@ -551,10 +340,7 @@
       color: #334155;
       cursor: pointer;
       transition: all 0.15s ease;
-      user-select: none;
-      line-height: 1.4;
     }
-    .skill-pill:hover { border-color: #d97706; background-color: #fffbeb; }
     .skill-pill.active {
       border-color: #064e3b;
       background-color: #064e3b;
@@ -571,713 +357,425 @@
       .no-print { display: none !important; }
       .glass-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
-    #formWizardContainer { padding-left: 0.45rem; padding-right: 0.45rem; }
-    #formWizardContainer label {
-      display: block;
-      margin-bottom: 0.75rem;
-      padding-right: 0.25rem;
-      line-height: 1.9;
-    }
-    #formWizardContainer label.inline-flex,
-    #formWizardContainer label.option-tile,
-    #formWizardContainer label.skill-pill {
-      display: inline-flex;
-      margin-bottom: 0;
-    }
-    #formWizardContainer label.option-tile { display: flex; margin-bottom: 0; }
-    #formWizardContainer input[type="text"],
-    #formWizardContainer input[type="tel"],
-    #formWizardContainer input[type="number"],
-    #formWizardContainer input[type="time"],
-    #formWizardContainer select,
-    #formWizardContainer textarea {
-      padding: 0.82rem 1.35rem !important;
-      margin-top: 0.2rem;
-      line-height: 1.9;
-    }
-    #formWizardContainer textarea { padding: 0.95rem 1.35rem !important; min-height: 5.75rem; }
-    #formWizardContainer .option-tile { padding: 1rem 1.35rem !important; gap: 1rem; line-height: 1.85; }
-    #formWizardContainer .skill-pill { padding: 0.7rem 1.15rem !important; gap: 0.65rem; line-height: 1.75; }
-    #formWizardContainer .wizard-step > .space-y-4,
-    #formWizardContainer .wizard-step > .space-y-5,
-    #formWizardContainer .space-y-4,
-    #formWizardContainer .space-y-5 { row-gap: 1.45rem; }
-    #adminPageContainer .rounded-2xl { border-radius: 1.25rem; }
-    #adminPageContainer .rounded-3xl { border-radius: 1.5rem; }
   </style>
 </head>
 <body class="razavi-pattern antialiased selection:bg-amber-200 selection:text-emerald-950">
+  <div class="razavi-decor-bg pointer-events-none fixed inset-0 overflow-hidden z-0 no-print"></div>
 
-  <div class="razavi-decor-bg pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
-    <svg class="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] text-amber-400 opacity-15" viewBox="0 0 200 200" fill="none">
-      <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 3" />
-      <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1.1" />
-      <path d="M100 6 L114 48 L155 24 L136 66 L184 66 L146 96 L184 126 L136 126 L155 168 L114 144 L100 186 L86 144 L45 168 L64 126 L16 126 L54 96 L16 66 L64 66 L45 24 L86 48 Z" stroke="currentColor" stroke-width="1.2" />
-    </svg>
-    <svg class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-56 opacity-15" viewBox="0 0 1000 240" fill="none" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="razaviDomeGrad" x1="500" y1="15" x2="500" y2="240" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#fde68a" />
-          <stop offset="60%" stop-color="#d97706" />
-          <stop offset="100%" stop-color="#064e3b" stop-opacity="0.1" />
-        </linearGradient>
-      </defs>
-      <rect x="340" y="42" width="16" height="198" fill="url(#razaviDomeGrad)" />
-      <path d="M336 42 L348 18 L360 42 Z" fill="#fde68a" />
-      <rect x="644" y="42" width="16" height="198" fill="url(#razaviDomeGrad)" />
-      <path d="M640 42 L652 18 L664 42 Z" fill="#fde68a" />
-      <path d="M500 24 C500 24 426 68 426 138 L574 138 C574 68 500 24 500 24 Z" fill="url(#razaviDomeGrad)" />
-      <rect x="498" y="4" width="4" height="22" fill="#fde68a" />
-      <circle cx="500" cy="11" r="4" fill="#fde68a" />
-      <rect x="250" y="138" width="500" height="102" fill="url(#razaviDomeGrad)" opacity="0.5" />
-    </svg>
-  </div>
-
-  <div class="relative z-10 max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
-
-    <header class="mb-5 sm:mb-6 rounded-3xl bg-gradient-to-l from-[#042f26]/95 via-[#063f4e]/95 to-[#082c4f]/95 backdrop-blur-md border border-amber-400/50 p-4 sm:p-7 shadow-2xl">
-      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-right">
-        <div class="w-20 h-20 sm:w-28 sm:h-28 shrink-0 rounded-2xl bg-slate-950/90 border-2 border-amber-400/80 p-2 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.28)]">
-          <svg class="w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g stroke="#FBBF24" stroke-width="2" stroke-linecap="round">
-              <line x1="60" y1="6" x2="60" y2="17" />
-              <line x1="39" y1="12" x2="44" y2="22" />
-              <line x1="81" y1="12" x2="76" y2="22" />
-              <line x1="22" y1="25" x2="31" y2="33" />
-              <line x1="98" y1="25" x2="89" y2="33" />
-              <line x1="13" y1="44" x2="24" y2="48" />
-              <line x1="107" y1="44" x2="96" y2="48" />
-            </g>
-            <rect x="33" y="28" width="8" height="54" rx="2" fill="#065F46" stroke="#FBBF24" stroke-width="1.5" />
-            <path d="M31 28 L37 16 L43 28 Z" fill="#FBBF24" />
-            <path d="M68 24 C68 24 44 42 44 68 L92 68 C92 42 68 24 68 24 Z" fill="#047857" stroke="#FBBF24" stroke-width="1.8" />
-            <rect x="66.5" y="13" width="3" height="12" fill="#FBBF24" />
-            <circle cx="68" cy="17" r="2.5" fill="#FDE68A" />
-            <rect x="14" y="68" width="92" height="24" rx="12" fill="#064E3B" stroke="#F59E0B" stroke-width="2" />
-            <text x="60" y="84" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800" font-family="Vazirmatn, Tahoma">کانون خدمت رضوی</text>
-            <path d="M38 102 Q49 97 60 103 Q71 97 82 102 L82 110 Q71 105 60 111 Q49 105 38 110 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3" />
-          </svg>
-        </div>
-
-        <div class="flex-1 space-y-1.5 min-w-0">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] sm:text-xs font-bold leading-snug">
-            <span>نمایندگی آستان قدس رضوی استان گلستان</span>
-          </div>
-
-          <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-white leading-snug tracking-tight">
-            سامانه شناسایی و ساماندهی جلسات خانگی قرآن استان گلستان
-          </h1>
-
-          <p class="text-xs sm:text-sm text-emerald-100 font-semibold leading-relaxed">
-            دبیرخانه کانون تخصصی قرآن <span class="mx-1 text-amber-400">|</span> کانون‌های خدمت رضوی
-          </p>
-        </div>
+  <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
+    <header class="mb-5 sm:mb-6 rounded-3xl bg-gradient-to-l from-[#042f26]/95 via-[#063f4e]/95 to-[#082c4f]/95 backdrop-blur-md border border-amber-400/50 p-4 sm:p-7 shadow-2xl text-center sm:text-right">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-2">
+        <span>نمایندگی آستان قدس رضوی استان گلستان</span>
       </div>
+      <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-white leading-snug">
+        سامانه شناسایی و ساماندهی جلسات خانگی قرآن استان گلستان
+      </h1>
+      <p class="text-xs sm:text-sm text-emerald-100 font-semibold mt-1">
+        دبیرخانه کانون تخصصی قرآن <span class="mx-1 text-amber-400">|</span> کانون‌های خدمت رضوی
+      </p>
     </header>
 
+    <!-- ویزارد ۸ مرحله‌ای ثبت جلسه -->
     <main id="formWizardContainer" class="glass-card rounded-3xl overflow-hidden">
       <div class="h-1.5 w-full bg-gradient-to-l from-razavi-emerald via-amber-500 to-razavi-azure"></div>
-
       <div class="p-4 sm:p-8">
-        <div id="wizardProgressHeader" class="pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100">
+        <div id="wizardProgressHeader" class="pb-5 mb-5 border-b border-slate-100">
           <div id="stepperButtonsRow" class="relative flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto py-1.5 px-1"></div>
-          <span id="currentStepTitleBadge" class="sr-only">مرحله ۱: اطلاعات رابط قرآنی</span>
+          <span id="currentStepTitleBadge" class="sr-only">مرحله ۱</span>
           <span id="currentStepCounterBadge" class="sr-only">مرحله ۱ از ۸</span>
           <div id="linearProgressBar" class="hidden" style="width: 12.5%"></div>
         </div>
 
-        <div id="formErrorAlert" class="hidden mb-5 p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2.5">
-          <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div id="formErrorText" class="font-bold leading-relaxed"></div>
+        <div id="formErrorAlert" class="hidden mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-bold">
+          <div id="formErrorText"></div>
         </div>
 
         <!-- مرحله ۱ -->
-        <div id="wizard-step-1" class="wizard-step fade-in-panel">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">اطلاعات رابط قرآنی</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-              شماره همراه را وارد کنید تا در صورت وجود در فهرست رابطین، نام و شهرستان به‌صورت خودکار تکمیل شود.
-            </p>
+        <div id="wizard-step-1" class="wizard-step fade-in-panel space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">اطلاعات رابط قرآنی</h2>
+          <div>
+            <label for="submitterRoleSelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">سمت فرد تکمیل‌کننده فرم <span class="text-red-500">*</span></label>
+            <select id="submitterRoleSelect" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+              <option value="">انتخاب سمت...</option>
+              <option value="رابط قرآنی">رابط قرآنی</option>
+              <option value="جانشین رابط">جانشین رابط</option>
+              <option value="مسئول جلسات">مسئول جلسات</option>
+            </select>
           </div>
-
-          <div class="space-y-4 sm:space-y-5">
+          <div>
+            <label for="liaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">شماره همراه رابط <span class="text-red-500">*</span></label>
+            <input type="tel" id="liaisonPhone" dir="ltr" maxlength="13" placeholder="09123456789" oninput="handleLiaisonPhoneInput(this.value)" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-bold" />
+            <div id="liaisonLookupStatus" class="hidden mt-2 p-3 rounded-xl text-xs font-bold"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="submitterRoleSelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                سمت فرد تکمیل‌کننده فرم <span class="text-red-500">*</span>
-              </label>
-              <select
-                id="submitterRoleSelect"
-                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
-              >
-                <option value="">انتخاب سمت...</option>
-                <option value="رابط قرآنی">رابط قرآنی</option>
-                <option value="جانشین رابط">جانشین رابط</option>
-                <option value="مسئول جلسات">مسئول جلسات</option>
+              <label for="liaisonFullName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نام و نام خانوادگی رابط <span class="text-red-500">*</span></label>
+              <input type="text" id="liaisonFullName" placeholder="نام و نام خانوادگی کامل" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label for="countySelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">شهرستان <span class="text-red-500">*</span></label>
+              <select id="countySelect" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                <option value="">انتخاب شهرستان...</option>
+                <option value="گرگان">گرگان</option>
+                <option value="گنبد کاووس">گنبد کاووس</option>
+                <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+                <option value="بندر ترکمن">بندر ترکمن</option>
+                <option value="آزادشهر">آزادشهر</option>
+                <option value="کردکوی">کردکوی</option>
+                <option value="کلاله">کلاله</option>
+                <option value="آق‌قلا">آق‌قلا</option>
+                <option value="مینودشت">مینودشت</option>
+                <option value="گالیکش">گالیکش</option>
+                <option value="رامیان">رامیان</option>
+                <option value="بندر گز">بندر گز</option>
+                <option value="مراوه‌تپه">مراوه‌تپه</option>
+                <option value="گمیشان">گمیشان</option>
               </select>
             </div>
-
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="liaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                شماره همراه رابط <span class="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                id="liaisonPhone"
-                dir="ltr"
-                inputmode="tel"
-                maxlength="13"
-                placeholder="09123456789"
-                oninput="handleLiaisonPhoneInput(this.value)"
-                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-sm sm:text-base font-bold text-slate-800"
-              />
-              <div id="liaisonLookupStatus" class="hidden mt-2.5 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 leading-relaxed"></div>
+              <label for="deputyLiaisonName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نام جانشین رابط (اختیاری)</label>
+              <input type="text" id="deputyLiaisonName" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-sm" />
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="liaisonFullName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  نام و نام خانوادگی رابط <span class="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="liaisonFullName"
-                  placeholder="نام و نام خانوادگی کامل"
-                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
-                />
-              </div>
-
-              <div>
-                <label for="countySelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  شهرستان <span class="text-red-500">*</span>
-                </label>
-                <select
-                  id="countySelect"
-                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
-                >
-                  <option value="">انتخاب شهرستان...</option>
-                  <option value="گرگان">گرگان</option>
-                  <option value="گنبد کاووس">گنبد کاووس</option>
-                  <option value="علی‌آباد کتول">علی‌آباد کتول</option>
-                  <option value="بندر ترکمن">بندر ترکمن</option>
-                  <option value="آزادشهر">آزادشهر</option>
-                  <option value="کردکوی">کردکوی</option>
-                  <option value="کلاله">کلاله</option>
-                  <option value="آق‌قلا">آق‌قلا</option>
-                  <option value="مینودشت">مینودشت</option>
-                  <option value="گالیکش">گالیکش</option>
-                  <option value="رامیان">رامیان</option>
-                  <option value="بندر گز">بندر گز</option>
-                  <option value="مراوه‌تپه">مراوه‌تپه</option>
-                  <option value="گمیشان">گمیشان</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
-              <div>
-                <h3 class="text-xs sm:text-sm font-extrabold text-razavi-emerald">
-                  اطلاعات جانشین رابطین <span class="text-slate-500 font-normal text-xs">(در صورت وجود)</span>
-                </h3>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label for="deputyLiaisonName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                    نام و نام خانوادگی جانشین رابط
-                  </label>
-                  <input
-                    type="text"
-                    id="deputyLiaisonName"
-                    placeholder="نام و نام خانوادگی جانشین رابط (اختیاری)"
-                    class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
-                  />
-                </div>
-                <div>
-                  <label for="deputyLiaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                    شماره همراه جانشین رابط
-                  </label>
-                  <input
-                    type="tel"
-                    id="deputyLiaisonPhone"
-                    dir="ltr"
-                    inputmode="tel"
-                    maxlength="13"
-                    placeholder="09123456789"
-                    class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-left text-sm font-bold text-slate-800"
-                  />
-                </div>
-              </div>
+            <div>
+              <label for="deputyLiaisonPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">همراه جانشین رابط (اختیاری)</label>
+              <input type="tel" id="deputyLiaisonPhone" dir="ltr" maxlength="13" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-left text-sm font-bold" />
             </div>
           </div>
         </div>
 
         <!-- مرحله ۲ -->
-        <div id="wizard-step-2" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">مشخصات جلسه و کادر آموزشی</h2>
-          </div>
-
-          <div class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="sessionName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  نام جلسه <span class="text-red-500">*</span>
-                </label>
-                <input type="text" id="sessionName" placeholder="مثلاً: محفل قرآنی نور" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-
-              <div>
-                <label for="hostFullName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  نام مسئول جلسه <span class="text-red-500">*</span>
-                </label>
-                <input type="text" id="hostFullName" placeholder="نام و نام خانوادگی مسئول جلسه" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="hostPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  شماره تماس مسئول جلسه <span class="text-red-500">*</span>
-                </label>
-                <input type="tel" id="hostPhone" dir="ltr" inputmode="tel" maxlength="13" placeholder="09123456789" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-left text-sm font-semibold" />
-              </div>
-
-              <div>
-                <label for="cityOrVillage" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  شهر یا روستا <span class="text-red-500">*</span>
-                </label>
-                <input type="text" id="cityOrVillage" placeholder="نام شهر یا روستا" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="venueType" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  نحوه محل برگزاری <span class="text-red-500">*</span>
-                </label>
-                <select id="venueType" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm text-slate-800">
-                  <option value="">انتخاب کنید...</option>
-                  <option value="منزل شخصی">منزل شخصی</option>
-                  <option value="مسجد">مسجد</option>
-                  <option value="حسینیه">حسینیه</option>
-                  <option value="دارالقرآن">دارالقرآن</option>
-                  <option value="فضای مجازی">فضای مجازی</option>
-                  <option value="سایر">سایر</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="neighborhood" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  محله یا محدوده <span class="text-red-500">*</span>
-                </label>
-                <input type="text" id="neighborhood" placeholder="نام محله یا محدوده" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
+        <div id="wizard-step-2" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">مشخصات جلسه و کادر آموزشی</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="venueNotes" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                توضیح درباره محل برگزاری <span class="text-slate-400 font-normal text-xs">(اختیاری)</span>
-              </label>
-              <input type="text" id="venueNotes" placeholder="توضیح مختصر درباره محل برگزاری" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
+              <label for="sessionName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نام جلسه <span class="text-red-500">*</span></label>
+              <input type="text" id="sessionName" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
             </div>
-
-            <div class="mt-5 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-xs sm:text-sm font-extrabold text-razavi-emerald">
-                    مشخصات مربیان و روحانیون جلسه <span class="text-slate-500 font-normal text-xs">(در صورت وجود)</span>
-                  </h3>
-                </div>
-                <button type="button" onclick="addStaffMemberCard()" class="h-11 px-4 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold shadow-sm transition shrink-0">
-                  + افزودن مربی یا روحانی
-                </button>
-              </div>
-              <div id="staffCardsContainer" class="space-y-3"></div>
+            <div>
+              <label for="hostFullName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نام مسئول جلسه <span class="text-red-500">*</span></label>
+              <input type="text" id="hostFullName" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
             </div>
+            <div>
+              <label for="hostPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">شماره تماس مسئول جلسه <span class="text-red-500">*</span></label>
+              <input type="tel" id="hostPhone" dir="ltr" maxlength="13" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-bold" />
+            </div>
+            <div>
+              <label for="cityOrVillage" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">شهر یا روستا <span class="text-red-500">*</span></label>
+              <input type="text" id="cityOrVillage" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label for="venueType" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نحوه محل برگزاری <span class="text-red-500">*</span></label>
+              <select id="venueType" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                <option value="">انتخاب کنید...</option>
+                <option value="منزل شخصی">منزل شخصی</option>
+                <option value="مسجد">مسجد</option>
+                <option value="حسینیه">حسینیه</option>
+                <option value="دارالقرآن">دارالقرآن</option>
+                <option value="فضای مجازی">فضای مجازی</option>
+                <option value="سایر">سایر</option>
+              </select>
+            </div>
+            <div>
+              <label for="neighborhood" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">محله یا محدوده <span class="text-red-500">*</span></label>
+              <input type="text" id="neighborhood" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="venueNotes" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیح محل برگزاری (اختیاری)</label>
+            <input type="text" id="venueNotes" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-razavi-emerald">کادر آموزشی و تبلیغی (اختیاری)</span>
+              <button type="button" onclick="addStaffMemberCard()" class="h-10 px-4 rounded-xl bg-razavi-emerald text-white text-xs font-bold">+ افزودن عضو کادر</button>
+            </div>
+            <div id="staffCardsContainer" class="space-y-3"></div>
           </div>
         </div>
 
         <!-- مرحله ۳ -->
-        <div id="wizard-step-3" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">وضعیت فعالیت و زمان‌بندی</h2>
-          </div>
-
-          <div class="space-y-4 sm:space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="activityStatus" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  وضعیت فعالیت <span class="text-red-500">*</span>
-                </label>
-                <select id="activityStatus" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm text-slate-800">
-                  <option value="">انتخاب کنید...</option>
-                  <option value="هفتگی">هفتگی</option>
-                  <option value="ماهانه">ماهانه</option>
-                  <option value="مناسبتی">مناسبتی</option>
-                  <option value="متناوب">متناوب</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="startYear" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  سال شروع فعالیت
-                </label>
-                <input type="text" id="startYear" placeholder="مثلاً: 1400" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="monthlySessionsCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  میانگین دفعات برگزاری در ماه
-                </label>
-                <input type="text" id="monthlySessionsCount" placeholder="مثلاً: 4" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-
-              <div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  ساعت برگزاری جلسه (از ساعت - تا ساعت) <span class="text-red-500">*</span>
-                </label>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <span class="block text-[11px] font-bold text-slate-500 mb-1">از ساعت</span>
-                    <input type="time" id="sessionStartTime" dir="ltr" oninput="syncSessionTimeRangeFromInputs()" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-left text-sm font-bold text-slate-800" />
-                  </div>
-                  <div>
-                    <span class="block text-[11px] font-bold text-slate-500 mb-1">تا ساعت</span>
-                    <input type="time" id="sessionEndTime" dir="ltr" oninput="syncSessionTimeRangeFromInputs()" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-left text-sm font-bold text-slate-800" />
-                  </div>
-                </div>
-                <input type="hidden" id="usualTimeRange" value="" />
-              </div>
-            </div>
-
+        <div id="wizard-step-3" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">وضعیت فعالیت و زمان‌بندی</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">
-                روزهای برگزاری <span class="text-red-500">*</span>
-              </label>
-              <div id="meetingDaysContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              <label for="activityStatus" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">وضعیت فعالیت <span class="text-red-500">*</span></label>
+              <select id="activityStatus" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                <option value="">انتخاب کنید...</option>
+                <option value="هفتگی">هفتگی</option>
+                <option value="ماهانه">ماهانه</option>
+                <option value="مناسبتی">مناسبتی</option>
+                <option value="متناوب">متناوب</option>
+              </select>
             </div>
+            <div>
+              <label for="startYear" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">سال شروع فعالیت</label>
+              <input type="text" id="startYear" placeholder="1400" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label for="monthlySessionsCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">میانگین دفعات برگزاری در ماه</label>
+              <input type="text" id="monthlySessionsCount" placeholder="4" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">ساعت برگزاری <span class="text-red-500">*</span></label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="time" id="sessionStartTime" dir="ltr" oninput="syncSessionTimeRangeFromInputs()" class="h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-bold" />
+                <input type="time" id="sessionEndTime" dir="ltr" oninput="syncSessionTimeRangeFromInputs()" class="h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-bold" />
+              </div>
+              <input type="hidden" id="usualTimeRange" value="" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">روزهای برگزاری <span class="text-red-500">*</span></label>
+            <div id="meetingDaysContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           </div>
         </div>
 
         <!-- مرحله ۴ -->
-        <div id="wizard-step-4" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">اعضا و شرکت‌کنندگان</h2>
-          </div>
-
-          <div class="space-y-4 sm:space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="fixedMembersCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  تعداد اعضای ثابت <span class="text-red-500">*</span>
-                </label>
-                <input type="number" min="0" id="fixedMembersCount" placeholder="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-
-              <div>
-                <label for="avgAttendeesCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  میانگین حاضران در هر جلسه <span class="text-red-500">*</span>
-                </label>
-                <input type="number" min="0" id="avgAttendeesCount" placeholder="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="khademyarCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  تعداد اعضای خادمیار رضوی
-                </label>
-                <input type="number" min="0" id="khademyarCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-
-              <div>
-                <label for="yavarRazaviCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                  تعداد اعضای یاور رضوی
-                </label>
-                <input type="number" min="0" id="yavarRazaviCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-              </div>
-            </div>
-
+        <div id="wizard-step-4" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">اعضا و شرکت‌کنندگان</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">
-                گروه‌های سنی شرکت‌کنندگان
-              </label>
-              <div id="ageGroupsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+              <label for="fixedMembersCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">تعداد اعضای ثابت <span class="text-red-500">*</span></label>
+              <input type="number" min="0" id="fixedMembersCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
             </div>
+            <div>
+              <label for="avgAttendeesCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">میانگین حاضران در هر جلسه <span class="text-red-500">*</span></label>
+              <input type="number" min="0" id="avgAttendeesCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label for="khademyarCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">تعداد اعضای خادمیار رضوی</label>
+              <input type="number" min="0" id="khademyarCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+            <div>
+              <label for="yavarRazaviCount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">تعداد اعضای یاور رضوی</label>
+              <input type="number" min="0" id="yavarRazaviCount" value="0" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">گروه‌های سنی شرکت‌کنندگان</label>
+            <div id="ageGroupsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           </div>
         </div>
 
         <!-- مرحله ۵ -->
-        <div id="wizard-step-5" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">فعالیت‌های قرآنی</h2>
-          </div>
-
-          <div class="space-y-4 sm:space-y-5">
-            <div id="quranActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
-            <div>
-              <label for="otherQuranActivityText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                شرح سایر فعالیت‌ها
-              </label>
-              <input type="text" id="otherQuranActivityText" placeholder="در صورت انتخاب گزینه سایر، عنوان فعالیت را بنویسید" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-            </div>
+        <div id="wizard-step-5" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">فعالیت‌های قرآنی</h2>
+          <div id="quranActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div>
+            <label for="otherQuranActivityText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">شرح سایر فعالیت‌ها</label>
+            <input type="text" id="otherQuranActivityText" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
           </div>
         </div>
 
         <!-- مرحله ۶ -->
-        <div id="wizard-step-6" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">همکاری و نیازهای حمایتی</h2>
+        <div id="wizard-step-6" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">همکاری و نیازهای حمایتی</h2>
+          <div>
+            <label for="institutionCoopStatus" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">همکاری با مؤسسه یا مجموعه قرآنی</label>
+            <select id="institutionCoopStatus" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+              <option value="">انتخاب کنید...</option>
+              <option value="بله">بله</option>
+              <option value="خیر">خیر</option>
+              <option value="در حال هماهنگی">در حال هماهنگی</option>
+            </select>
           </div>
-
-          <div class="space-y-4 sm:space-y-5">
-            <div>
-              <label for="institutionCoopStatus" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                آیا جلسه با مؤسسه یا مجموعه قرآنی همکاری دارد؟
-              </label>
-              <select id="institutionCoopStatus" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm text-slate-800">
-                <option value="">انتخاب کنید...</option>
-                <option value="بله">بله</option>
-                <option value="خیر">خیر</option>
-                <option value="در حال هماهنگی">در حال هماهنگی</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">نیازهای حمایتی جلسه</label>
-              <div id="supportNeedsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
-            </div>
-
-            <div>
-              <label for="otherSupportNeedsText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیح سایر نیازها</label>
-              <input type="text" id="otherSupportNeedsText" placeholder="در صورت انتخاب سایر، توضیح دهید" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
-            </div>
-
-            <div>
-              <label for="extraNotesText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیحات تکمیلی</label>
-              <textarea id="extraNotesText" rows="3" placeholder="هرگونه نکته یا پیشنهاد تکمیلی درباره این جلسه..." class="w-full p-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm resize-y"></textarea>
-            </div>
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">نیازهای حمایتی جلسه</label>
+            <div id="supportNeedsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <div>
+            <label for="otherSupportNeedsText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیح سایر نیازها</label>
+            <input type="text" id="otherSupportNeedsText" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+          </div>
+          <div>
+            <label for="extraNotesText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیحات تکمیلی</label>
+            <textarea id="extraNotesText" rows="3" class="w-full p-4 rounded-xl border border-slate-300 bg-slate-50 text-sm"></textarea>
           </div>
         </div>
 
         <!-- مرحله ۷ -->
-        <div id="wizard-step-7" class="wizard-step fade-in-panel hidden">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <div>
-              <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">شناسایی استعدادها و توانمندی‌ها</h2>
-            </div>
-            <button type="button" onclick="addTalentPersonCard()" class="h-12 px-5 rounded-xl bg-gradient-to-l from-razavi-emerald to-teal-700 hover:from-razavi-emeraldDark hover:to-teal-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto">
-              <span>+ افزودن فرد مستعد / توانمند</span>
-            </button>
+        <div id="wizard-step-7" class="wizard-step fade-in-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800">شناسایی استعدادها و توانمندی‌ها</h2>
+            <button type="button" onclick="addTalentPersonCard()" class="h-11 px-5 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-bold">+ افزودن فرد مستعد / توانمند</button>
           </div>
-
-          <div id="talentsEmptyPlaceholder" class="p-6 sm:p-8 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-center space-y-2">
-            <p class="text-xs sm:text-sm font-bold text-slate-700">هنوز فرد مستعدی برای این جلسه ثبت نشده است</p>
+          <div id="talentsEmptyPlaceholder" class="p-6 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-600">
+            هنوز فرد مستعدی برای این جلسه ثبت نشده است
           </div>
-
-          <div id="talentsCardsContainer" class="space-y-4 sm:space-y-5"></div>
+          <div id="talentsCardsContainer" class="space-y-4"></div>
         </div>
 
         <!-- مرحله ۸ -->
-        <div id="wizard-step-8" class="wizard-step fade-in-panel hidden">
-          <div class="mb-5">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">کنشگری اجتماعی و وضعیت جلسات محله</h2>
+        <div id="wizard-step-8" class="wizard-step fade-in-panel hidden space-y-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-800">کنشگری اجتماعی و وضعیت جلسات محله</h2>
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">مشارکت در فعالیت‌های اجتماعی <span class="text-red-500">*</span></label>
+            <div id="socialActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
-
-          <div class="space-y-4 sm:space-y-5">
+          <div>
+            <label for="otherSocialActivityText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">توضیح سایر فعالیت‌های اجتماعی</label>
+            <input type="text" id="otherSocialActivityText" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2 leading-relaxed">
-                جلسه قرآن در کدام‌یک از فعالیت‌های اجتماعی زیر مشارکت دارد؟
-                <span class="text-red-500 font-bold mr-1">* (حداقل یک مورد)</span>
-              </label>
-              <div id="socialActivitiesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+              <label for="canSolveSocialIssues" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">نقش در حل مسائل اجتماعی محله</label>
+              <select id="canSolveSocialIssues" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                <option value="">انتخاب کنید...</option>
+                <option value="بله">بله</option>
+                <option value="تا حدودی">تا حدودی</option>
+                <option value="خیر">خیر</option>
+              </select>
             </div>
-
             <div>
-              <label for="otherSocialActivityText" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
-                توضیح سایر فعالیت‌های اجتماعی
-              </label>
-              <input type="text" id="otherSocialActivityText" placeholder="در صورت انتخاب سایر، توضیح دهید" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm" />
+              <label for="hasNearbySessions" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">وجود جلسات قرآن دیگر در محله <span class="text-red-500">*</span></label>
+              <select id="hasNearbySessions" onchange="toggleNearbySessionsDetailsBox()" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                <option value="">انتخاب کنید...</option>
+                <option value="بله">بله</option>
+                <option value="خیر">خیر</option>
+                <option value="اطلاع ندارم">اطلاع ندارم</option>
+              </select>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="canSolveSocialIssues" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 leading-relaxed">
-                  آیا جلسه قرآن می‌تواند در حل مسائل اجتماعی محله نقش داشته باشد؟
-                </label>
-                <select id="canSolveSocialIssues" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm text-slate-800">
-                  <option value="">انتخاب کنید...</option>
-                  <option value="بله">بله</option>
-                  <option value="تا حدودی">تا حدودی</option>
-                  <option value="خیر">خیر</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="hasNearbySessions" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 leading-relaxed">
-                  آیا در اطراف این جلسه یا در محله، جلسه قرآن دیگری نیز برگزار می‌شود؟ <span class="text-red-500">*</span>
-                </label>
-                <select
-                  id="hasNearbySessions"
-                  onchange="toggleNearbySessionsDetailsBox()"
-                  oninput="toggleNearbySessionsDetailsBox()"
-                  class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald outline-none transition text-sm text-slate-800"
-                >
-                  <option value="">انتخاب کنید...</option>
-                  <option value="بله">بله</option>
-                  <option value="خیر">خیر</option>
-                  <option value="اطلاع ندارم">اطلاع ندارم</option>
-                </select>
-              </div>
-
-              <div id="nearbySessionsDetailsBox" class="hidden sm:col-span-2 p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-300 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-emerald-200">
-                  <div>
-                    <h3 class="text-xs sm:text-sm font-black text-razavi-emerald">
-                      فرم ثبت مشخصات جلسه قرآن دیگر <span class="text-red-500">*</span>
-                    </h3>
-                    <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
-                      اسم جلسه، آدرس محل برگزاری و در صورت وجود شماره تماس مسئول جلسه را وارد کنید.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onclick="addNearbySessionEntry()"
-                    class="h-9 px-3.5 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs font-bold transition shrink-0"
-                  >
-                    + افزودن جلسه دیگر
-                  </button>
-                </div>
-
-                <div id="nearbySessionsEntriesContainer" class="space-y-3"></div>
-                <textarea id="nearbySessionsDetails" class="hidden" aria-hidden="true"></textarea>
-              </div>
+            <div id="nearbySessionsDetailsBox" class="hidden sm:col-span-2 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+              <label for="nearbySessionsDetails" class="block text-xs sm:text-sm font-bold text-razavi-emerald">مشخصات جلسات قرآن اطراف <span class="text-red-500">*</span></label>
+              <textarea id="nearbySessionsDetails" rows="3" class="w-full p-3 rounded-xl border border-emerald-300 bg-white text-sm"></textarea>
             </div>
           </div>
         </div>
 
         <!-- رسید ثبت -->
-        <div id="submissionReceiptPanel" class="hidden fade-in-panel py-3 sm:py-4">
-          <div class="text-center space-y-3">
-            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-              </svg>
+        <div id="submissionReceiptPanel" class="hidden fade-in-panel py-4 text-center space-y-4">
+          <h2 class="text-xl font-black text-razavi-emerald">اطلاعات جلسه با موفقیت ثبت شد</h2>
+          <div id="cloudSyncStatusBox" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold"></div>
+          <div class="inline-flex flex-col items-center bg-amber-50 border border-amber-300 rounded-2xl px-6 py-4">
+            <span class="text-xs font-bold text-amber-800 mb-1">کد رهگیری سامانه</span>
+            <div class="flex items-center gap-3">
+              <span id="receiptTrackingCode" dir="ltr" class="text-xl font-black font-mono text-slate-900">GLQ-1405-0000</span>
+              <button type="button" onclick="copyReceiptCode()" class="no-print px-3 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold">کپی کد</button>
             </div>
-            <h2 class="text-lg sm:text-2xl font-black text-razavi-emerald leading-snug">اطلاعات جلسه با موفقیت ثبت شد</h2>
-            <div id="cloudSyncStatusBox" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold"></div>
-            <div class="mt-3 inline-flex flex-col items-center bg-amber-50 border border-amber-300 rounded-2xl px-5 sm:px-6 py-4">
-              <span class="text-xs font-bold text-amber-800 mb-1">کد رهگیری سامانه</span>
-              <div class="flex items-center gap-3">
-                <span id="receiptTrackingCode" dir="ltr" class="text-lg sm:text-xl font-black tracking-wider text-slate-900 font-mono">GLQ-1405-0000</span>
-                <button type="button" onclick="copyReceiptCode()" class="no-print px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900 transition">کپی کد</button>
-              </div>
-              <span id="copySuccessLabel" class="hidden text-xs font-bold text-emerald-700 mt-1">کد رهگیری در حافظه کپی شد</span>
-            </div>
+            <span id="copySuccessLabel" class="hidden text-xs font-bold text-emerald-700 mt-1">کپی شد</span>
           </div>
-
-          <div id="receiptSummaryContent" class="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2.5 leading-relaxed"></div>
-
-          <div class="no-print mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button type="button" onclick="window.print()" class="h-12 px-5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition w-full sm:w-auto">چاپ رسید ثبت</button>
-            <button type="button" onclick="resetWizardForNewSession()" class="h-12 px-6 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-xs sm:text-sm font-bold shadow-md transition w-full sm:w-auto">+ ثبت جلسه جدید</button>
+          <div id="receiptSummaryContent" class="text-right p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2"></div>
+          <div class="no-print flex flex-wrap justify-center gap-3 pt-2">
+            <button type="button" onclick="window.print()" class="h-11 px-5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold">چاپ رسید</button>
+            <button type="button" onclick="resetWizardForNewSession()" class="h-11 px-6 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-bold">+ ثبت جلسه جدید</button>
           </div>
         </div>
 
-        <div id="wizardFooterButtons" class="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 flex items-center justify-between gap-3">
-          <button id="prevStepBtn" type="button" onclick="goToPreviousStep()" class="invisible h-12 px-4 sm:px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition shrink-0">مرحله قبل</button>
-          <button id="nextStepBtn" type="button" onclick="goToNextStep()" class="h-12 px-5 sm:px-7 rounded-xl bg-gradient-to-l from-razavi-emerald to-razavi-azure hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-2 shrink-0">
+        <!-- دکمه‌های ناوبری -->
+        <div id="wizardFooterButtons" class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button id="prevStepBtn" type="button" onclick="goToPreviousStep()" class="invisible h-12 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">مرحله قبل</button>
+          <button id="nextStepBtn" type="button" onclick="goToNextStep()" class="h-12 px-6 rounded-xl bg-gradient-to-l from-razavi-emerald to-razavi-azure text-white text-xs sm:text-sm font-bold shadow-lg">
             <span id="nextStepBtnLabel">مرحله بعد ←</span>
           </button>
         </div>
       </div>
     </main>
 
-    <!-- پنل ادمین -->
+    <!-- پنل مدیریت -->
     <section id="adminPageContainer" class="hidden glass-card rounded-3xl overflow-hidden fade-in-panel">
       <div class="h-1.5 w-full bg-gradient-to-l from-razavi-emerald via-amber-500 to-razavi-azure"></div>
 
-      <div id="adminLoginGate" class="p-6 sm:p-10 text-center max-w-md mx-auto space-y-5">
-        <div class="space-y-1.5">
-          <h2 class="text-lg sm:text-xl font-black text-slate-800 leading-snug">ورود به پنل مدیریت و گزارش‌گیری</h2>
-          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">رمز عبور مدیر دبیرخانه را وارد کنید.</p>
-        </div>
-        <div class="space-y-3 text-right">
-          <input type="password" id="adminPasswordInput" dir="ltr" placeholder="رمز عبور مدیر" onkeydown="if(event.key==='Enter') unlockAdminDashboard()" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-razavi-emerald outline-none text-left text-sm font-bold" />
-          <p id="adminLoginError" class="hidden text-xs font-bold text-red-600 leading-relaxed"></p>
-          <button type="button" onclick="unlockAdminDashboard()" class="w-full h-12 rounded-xl bg-razavi-emerald hover:bg-razavi-emeraldDark text-white text-sm font-bold shadow-md transition">ورود به پنل مدیریت</button>
-        </div>
+      <div id="adminLoginGate" class="p-6 sm:p-10 text-center max-w-md mx-auto space-y-4">
+        <h2 class="text-lg sm:text-xl font-black text-slate-800">ورود به پنل مدیریت و گزارش‌گیری</h2>
+        <input type="password" id="adminPasswordInput" dir="ltr" placeholder="رمز عبور مدیر" onkeydown="if(event.key==='Enter') unlockAdminDashboard()" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50 text-left text-sm font-bold" />
+        <p id="adminLoginError" class="hidden text-xs font-bold text-red-600"></p>
+        <button type="button" onclick="unlockAdminDashboard()" class="w-full h-12 rounded-xl bg-razavi-emerald text-white text-sm font-bold">ورود به پنل مدیریت</button>
       </div>
 
-      <div id="adminDashboardContent" class="hidden p-4 sm:p-8 space-y-5 bg-white/95">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div id="adminDashboardContent" class="hidden p-4 sm:p-8 space-y-5 bg-white">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h2 class="text-lg sm:text-xl font-black text-slate-800 leading-snug">گزارش جلسات گلستان</h2>
-            <p id="adminSyncInfoText" class="text-xs text-slate-500 mt-1 leading-relaxed">در حال آماده‌سازی اطلاعات...</p>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">گزارش جلسات گلستان</h2>
+            <p id="adminSyncInfoText" class="text-xs text-slate-500 mt-1">آماده</p>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-            <button type="button" onclick="syncAdminFromServer(true)" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">به‌روزرسانی</button>
-            <button type="button" onclick="exportRecordsToExcel()" class="h-10 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">اکسل کامل</button>
-            <button type="button" onclick="clearAllLocalData()" class="h-10 px-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition">پاکسازی</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="syncAdminFromServer(true)" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">به‌روزرسانی</button>
+            <button type="button" onclick="exportRecordsToExcel()" class="h-10 px-3 rounded-xl bg-emerald-700 text-white text-xs font-bold">اکسل جلسات</button>
+            <button type="button" onclick="exportLiaisonsToExcel()" class="h-10 px-3 rounded-xl bg-teal-700 text-white text-xs font-bold">اکسل رابطین</button>
+            <button type="button" onclick="seedSampleData()" class="h-10 px-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">داده نمونه</button>
+            <button type="button" onclick="clearAllLocalData()" class="h-10 px-3 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">پاکسازی</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
             <div class="text-xs font-bold text-emerald-800">جلسات ثبت شده</div>
-            <div id="kpiTotalSessions" class="text-xl sm:text-2xl font-black text-emerald-950 mt-1">۰</div>
+            <div id="kpiTotalSessions" class="text-xl font-black text-emerald-950 mt-1">۰</div>
           </div>
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-sky-50 border border-sky-200">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
             <div class="text-xs font-bold text-sky-800">رابطین</div>
-            <div id="kpiLiaisonsCount" class="text-xl sm:text-2xl font-black text-sky-950 mt-1">۰</div>
+            <div id="kpiLiaisonsCount" class="text-xl font-black text-sky-950 mt-1">۰</div>
           </div>
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
             <div class="text-xs font-bold text-amber-800">تعداد محلات</div>
-            <div id="kpiNeighborhoodsCount" class="text-xl sm:text-2xl font-black text-amber-950 mt-1">۰</div>
+            <div id="kpiNeighborhoodsCount" class="text-xl font-black text-amber-950 mt-1">۰</div>
           </div>
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border border-purple-200">
+          <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="text-xs font-bold text-purple-900">جمعیت جلسات</div>
-            <div id="kpiSessionPopulationAvg" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">۰</div>
+            <div id="kpiSessionPopulationAvg" class="text-xl font-black text-purple-950 mt-1">۰</div>
           </div>
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-teal-50 border border-teal-200">
-            <div class="text-xs font-bold text-teal-800">شهرستان ها</div>
-            <div id="kpiCountiesCount" class="text-xl sm:text-2xl font-black text-teal-950 mt-1">۰</div>
+          <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
+            <div class="text-xs font-bold text-teal-800">شهرستان‌ها</div>
+            <div id="kpiCountiesCount" class="text-xl font-black text-teal-950 mt-1">۰</div>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-slate-100/90 p-1.5 border border-slate-200 flex flex-wrap items-center gap-1.5" role="tablist">
-          <button type="button" role="tab" id="adminTabBtn-liaisons" onclick="switchAdminMainTab('liaisons')" class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition">رابطین</button>
-          <button type="button" role="tab" id="adminTabBtn-sessions" onclick="switchAdminMainTab('sessions')" class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition">جلسات</button>
-          <button type="button" role="tab" id="adminTabBtn-calls" onclick="switchAdminMainTab('calls')" class="admin-main-tab flex-1 min-w-[130px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition">تماس</button>
-          <button type="button" role="tab" id="adminTabBtn-reports" onclick="switchAdminMainTab('reports')" class="admin-main-tab flex-1 min-w-[120px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition">گزارش‌ها</button>
-          <button type="button" role="tab" id="adminTabBtn-settings" onclick="switchAdminMainTab('settings')" class="admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition">تنظیمات</button>
+        <div class="rounded-2xl bg-slate-100 p-1.5 border border-slate-200 flex flex-wrap gap-1.5" role="tablist">
+          <button type="button" id="adminTabBtn-liaisons" onclick="switchAdminMainTab('liaisons')" class="flex-1 min-w-[100px] h-11 px-3 rounded-xl text-xs sm:text-sm font-extrabold">رابطین</button>
+          <button type="button" id="adminTabBtn-sessions" onclick="switchAdminMainTab('sessions')" class="flex-1 min-w-[100px] h-11 px-3 rounded-xl text-xs sm:text-sm font-extrabold">جلسات</button>
+          <button type="button" id="adminTabBtn-calls" onclick="switchAdminMainTab('calls')" class="flex-1 min-w-[100px] h-11 px-3 rounded-xl text-xs sm:text-sm font-extrabold">تماس و مخاطبین</button>
+          <button type="button" id="adminTabBtn-reports" onclick="switchAdminMainTab('reports')" class="flex-1 min-w-[100px] h-11 px-3 rounded-xl text-xs sm:text-sm font-extrabold">گزارش‌ها و نمودار</button>
+          <button type="button" id="adminTabBtn-settings" onclick="switchAdminMainTab('settings')" class="flex-1 min-w-[100px] h-11 px-3 rounded-xl text-xs sm:text-sm font-extrabold">تنظیمات</button>
         </div>
 
-        <div id="adminMainPanel-liaisons" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-emerald-200/80">
-            <h3 class="text-sm sm:text-base font-black text-razavi-emerald">مدیریت رابطین قرآنی</h3>
-            <span id="liaisonsCountBadge" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-extrabold">۰ رابط</span>
+        <!-- تب رابطین -->
+        <div id="adminMainPanel-liaisons" class="hidden rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-black text-razavi-emerald">فهرست رابطین قرآنی</h3>
+            <span id="liaisonsCountBadge" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold">۰ رابط</span>
           </div>
-          <div id="liaisonsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <form onsubmit="event.preventDefault(); addLiaisonFromAdmin();" class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <input type="tel" id="newLiaisonPhone" dir="ltr" placeholder="شماره همراه (0911...)" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold" />
+            <input type="text" id="newLiaisonName" placeholder="نام و نام خانوادگی رابط" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <select id="newLiaisonCounty" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+              <option value="">انتخاب شهرستان...</option>
+              <option value="گرگان">گرگان</option>
+              <option value="گنبد کاووس">گنبد کاووس</option>
+              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+              <option value="بندر ترکمن">بندر ترکمن</option>
+              <option value="آزادشهر">آزادشهر</option>
+              <option value="کردکوی">کردکوی</option>
+              <option value="کلاله">کلاله</option>
+              <option value="آق‌قلا">آق‌قلا</option>
+              <option value="مینودشت">مینودشت</option>
+              <option value="گالیکش">گالیکش</option>
+              <option value="رامیان">رامیان</option>
+              <option value="بندر گز">بندر گز</option>
+              <option value="مراوه‌تپه">مراوه‌تپه</option>
+              <option value="گمیشان">گمیشان</option>
+            </select>
+            <button type="submit" class="h-11 px-4 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-bold">+ ثبت رابط</button>
+          </form>
+          <div id="liaisonsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <div id="adminMainPanel-sessions" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
+        <!-- تب جلسات -->
+        <div id="adminMainPanel-sessions" class="hidden rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
           <div id="adminMobileCardsList" class="space-y-3 md:hidden"></div>
           <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
             <table class="w-full text-right border-collapse text-xs sm:text-sm">
               <thead class="bg-slate-100 text-slate-700 font-extrabold">
                 <tr>
-                  <th class="p-3.5 border-b">کد رهگیری</th>
-                  <th class="p-3.5 border-b">نام جلسه</th>
-                  <th class="p-3.5 border-b">مسئول جلسه</th>
-                  <th class="p-3.5 border-b">جمعیت جلسه</th>
-                  <th class="p-3.5 border-b">شهرستان</th>
-                  <th class="p-3.5 border-b">محله / روستا</th>
-                  <th class="p-3.5 border-b">زمان برگزاری جلسه (روز و ساعت)</th>
-                  <th class="p-3.5 border-b text-center">عملیات</th>
+                  <th class="p-3 border-b">کد رهگیری</th>
+                  <th class="p-3 border-b">نام جلسه</th>
+                  <th class="p-3 border-b">مسئول جلسه</th>
+                  <th class="p-3 border-b">جمعیت جلسه</th>
+                  <th class="p-3 border-b">شهرستان</th>
+                  <th class="p-3 border-b">محله / روستا</th>
+                  <th class="p-3 border-b">زمان برگزاری</th>
+                  <th class="p-3 border-b text-center">عملیات</th>
                 </tr>
               </thead>
               <tbody id="adminRecordsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1285,21 +783,66 @@
           </div>
         </div>
 
-        <div id="adminMainPanel-calls" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
+        <!-- تب تماس و مخاطبین -->
+        <div id="adminMainPanel-calls" class="hidden rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200">
+            <input type="text" id="callTargetNameInput" placeholder="نام مخاطب" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input type="tel" id="callTargetPhoneInput" dir="ltr" placeholder="شماره تماس" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold" />
+            <select id="callOutcomeSelect" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+              <option value="پاسخ داد و هماهنگ شد">پاسخ داد و هماهنگ شد</option>
+              <option value="پاسخگو نبود">پاسخگو نبود</option>
+              <option value="تماس در زمان دیگر">تماس در زمان دیگر</option>
+            </select>
+            <button type="button" onclick="registerCallLog()" class="h-11 px-4 rounded-xl bg-indigo-700 text-white text-xs sm:text-sm font-bold">+ ثبت تماس</button>
+          </div>
+          <input type="text" id="callNoteInput" placeholder="یادداشت یا توضیح تماس..." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
           <div id="allCallLogsList" class="space-y-2"></div>
         </div>
 
-        <div id="adminMainPanel-reports" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
-          <input type="text" id="adminSearchInput" oninput="applyAnalyticsAndFilter()" placeholder="جستجو..." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+        <!-- تب گزارش‌ها و نمودار -->
+        <div id="adminMainPanel-reports" class="hidden rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="adminSearchInput" oninput="applyAnalyticsAndFilter()" placeholder="جستجو..." class="h-11 px-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+            <select id="adminCountyFilter" onchange="applyAnalyticsAndFilter()" class="h-11 px-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+              <option value="">همه شهرستان‌ها</option>
+              <option value="گرگان">گرگان</option>
+              <option value="گنبد کاووس">گنبد کاووس</option>
+              <option value="علی‌آباد کتول">علی‌آباد کتول</option>
+              <option value="بندر ترکمن">بندر ترکمن</option>
+              <option value="آزادشهر">آزادشهر</option>
+              <option value="کردکوی">کردکوی</option>
+              <option value="کلاله">کلاله</option>
+              <option value="آق‌قلا">آق‌قلا</option>
+              <option value="مینودشت">مینودشت</option>
+              <option value="گالیکش">گالیکش</option>
+              <option value="رامیان">رامیان</option>
+              <option value="بندر گز">بندر گز</option>
+              <option value="مراوه‌تپه">مراوه‌تپه</option>
+              <option value="گمیشان">گمیشان</option>
+            </select>
+            <select id="adminStatusFilter" onchange="applyAnalyticsAndFilter()" class="h-11 px-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+              <option value="">همه وضعیت‌ها</option>
+              <option value="هفتگی">هفتگی</option>
+              <option value="ماهانه">ماهانه</option>
+              <option value="مناسبتی">مناسبتی</option>
+              <option value="متناوب">متناوب</option>
+            </select>
+          </div>
           <div id="filteredStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           <div id="countyBreakdownContainer" class="flex flex-wrap gap-2"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-2xl border border-slate-200 h-64 flex items-center justify-center"><canvas id="statusPieChart"></canvas></div>
+            <div class="p-4 rounded-2xl border border-slate-200 h-64 flex items-center justify-center"><canvas id="countyBarChart"></canvas></div>
+          </div>
         </div>
 
-        <div id="adminMainPanel-settings" class="admin-main-panel hidden rounded-3xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input type="password" id="currentAdminPassInput" dir="ltr" placeholder="رمز فعلی" class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold" />
-            <input type="password" id="newAdminPassInput" dir="ltr" placeholder="رمز جدید (حداقل ۴ کاراکتر)" class="h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm font-bold" />
-            <button type="button" onclick="changeAdminPasscode()" class="h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold">ذخیره رمز جدید</button>
+        <!-- تب تنظیمات -->
+        <div id="adminMainPanel-settings" class="hidden rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+          <h3 class="text-sm sm:text-base font-black text-slate-800">تغییر رمز عبور مدیر</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="password" id="currentAdminPassInput" dir="ltr" placeholder="رمز فعلی" class="h-11 px-3.5 rounded-xl border border-slate-300 text-left text-sm font-bold" />
+            <input type="password" id="newAdminPassInput" dir="ltr" placeholder="رمز جدید (حداقل ۴ کاراکتر)" class="h-11 px-3.5 rounded-xl border border-slate-300 text-left text-sm font-bold" />
+            <button type="button" onclick="changeAdminPasscode()" class="h-11 px-4 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold">ذخیره رمز جدید</button>
           </div>
           <p id="changePassFeedback" class="hidden text-xs font-bold"></p>
         </div>
@@ -1309,12 +852,12 @@
 
   <!-- مودال جزئیات -->
   <div id="recordDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-amber-300/50 space-y-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <h3 id="detailModalTitle" class="text-base sm:text-lg font-black text-razavi-emerald leading-snug">جزئیات</h3>
-        <button type="button" onclick="closeRecordDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">✕</button>
+        <h3 id="detailModalTitle" class="text-base sm:text-lg font-black text-razavi-emerald">جزئیات</h3>
+        <button type="button" onclick="closeRecordDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
       </div>
-      <div id="detailModalBody" class="text-xs sm:text-sm text-slate-700 space-y-2.5 leading-relaxed"></div>
+      <div id="detailModalBody" class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed"></div>
     </div>
   </div>
 
@@ -1325,6 +868,8 @@
     const STORAGE_KEY_SESSIONS = "golestan_quran_sessions_v3";
     const STORAGE_KEY_LIAISONS = "golestan_quran_liaisons_v3";
     const STORAGE_KEY_DELETED_SESSIONS = "golestan_quran_deleted_sessions_v1";
+    const STORAGE_KEY_DELETED_LIAISONS = "golestan_quran_deleted_liaisons_v1";
+    const STORAGE_KEY_CALL_LOGS = "golestan_quran_call_logs_v1";
 
     const WIZARD_STEPS = [
       { step: 1, title: "اطلاعات رابط قرآنی" },
@@ -1361,6 +906,8 @@
     ];
 
     let currentStep = 1;
+    let liaisonLookupTimer = null;
+    let adminCharts = {};
 
     function isAdminPageMode() {
       const params = new URLSearchParams(window.location.search);
@@ -1397,14 +944,13 @@
       }
     }
 
-    function setAdminPasscode(newPass) {
-      localStorage.setItem(STORAGE_KEY_PASSCODE, String(newPass).trim());
+    function setAdminPasscode(pass) {
+      localStorage.setItem(STORAGE_KEY_PASSCODE, String(pass).trim());
     }
 
     function getDeletedSessionCodes() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_DELETED_SESSIONS);
-        const parsed = raw ? JSON.parse(raw) : [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_DELETED_SESSIONS) || "[]");
         return Array.isArray(parsed) ? parsed.map((x) => String(x || "").trim()).filter(Boolean) : [];
       } catch (e) {
         return [];
@@ -1415,31 +961,47 @@
       localStorage.setItem(STORAGE_KEY_DELETED_SESSIONS, JSON.stringify(Array.from(new Set(codes))));
     }
 
-    function unmarkSessionDeleted(trackingCode) {
-      const code = String(trackingCode || "").trim();
-      if (!code) return;
-      saveDeletedSessionCodes(getDeletedSessionCodes().filter((c) => c !== code));
+    function markSessionDeleted(code) {
+      const c = String(code || "").trim();
+      if (!c) return;
+      saveDeletedSessionCodes([...getDeletedSessionCodes(), c]);
     }
 
-    function markSessionDeleted(trackingCode) {
-      const code = String(trackingCode || "").trim();
-      if (!code) return;
-      const set = new Set(getDeletedSessionCodes());
-      set.add(code);
-      saveDeletedSessionCodes(Array.from(set));
+    function unmarkSessionDeleted(code) {
+      const c = String(code || "").trim();
+      saveDeletedSessionCodes(getDeletedSessionCodes().filter((x) => x !== c));
+    }
+
+    function getDeletedLiaisonPhones() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_DELETED_LIAISONS) || "[]");
+        return Array.isArray(parsed) ? parsed.map((x) => normalizePhone(x)).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedLiaisonPhones(phones) {
+      localStorage.setItem(STORAGE_KEY_DELETED_LIAISONS, JSON.stringify(Array.from(new Set(phones))));
+    }
+
+    function markLiaisonDeleted(phone) {
+      const p = normalizePhone(phone);
+      if (!p) return;
+      saveDeletedLiaisonPhones([...getDeletedLiaisonPhones(), p]);
+    }
+
+    function unmarkLiaisonDeleted(phone) {
+      const p = normalizePhone(phone);
+      saveDeletedLiaisonPhones(getDeletedLiaisonPhones().filter((x) => x !== p));
     }
 
     function getSavedRecords() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
-        const parsed = raw ? JSON.parse(raw) : [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSIONS) || "[]");
         if (!Array.isArray(parsed)) return [];
-        const deletedSet = new Set(getDeletedSessionCodes());
-        return parsed.filter((r) => {
-          if (!r) return false;
-          const code = String(r.trackingCode || "").trim();
-          return !code || !deletedSet.has(code);
-        });
+        const delSet = new Set(getDeletedSessionCodes());
+        return parsed.filter((r) => r && (!r.trackingCode || !delSet.has(String(r.trackingCode).trim())));
       } catch (e) {
         return [];
       }
@@ -1449,28 +1011,19 @@
       localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(Array.isArray(records) ? records : []));
     }
 
-    function getDeletedLiaisonPhones() {
-      try {
-        const raw = localStorage.getItem("golestan_quran_deleted_liaisons_v1");
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
     function getSavedLiaisons() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_LIAISONS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_LIAISONS) || "[]");
+        if (!Array.isArray(parsed)) return [];
+        const delSet = new Set(getDeletedLiaisonPhones());
+        return parsed.filter((l) => l && !delSet.has(normalizePhone(l.phone)));
       } catch (e) {
         return [];
       }
     }
 
     function saveLiaisonsToLocal(list) {
-      localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(list));
+      localStorage.setItem(STORAGE_KEY_LIAISONS, JSON.stringify(Array.isArray(list) ? list : []));
     }
 
     function upsertLocalLiaison(phone, fullName, county, deputyName = "", deputyPhone = "") {
@@ -1478,88 +1031,45 @@
       const n = String(fullName || "").trim();
       const c = String(county || "").trim();
       if (!p || !n) return;
+      unmarkLiaisonDeleted(p);
       const list = getSavedLiaisons();
       const idx = list.findIndex((item) => normalizePhone(item.phone) === p);
-      const obj = {
+      const item = {
         phone: p,
         fullName: n,
         county: c,
         deputyName: String(deputyName || "").trim(),
         deputyPhone: normalizePhone(deputyPhone)
       };
-      if (idx >= 0) list[idx] = obj;
-      else list.unshift(obj);
+      if (idx >= 0) list[idx] = item;
+      else list.unshift(item);
       saveLiaisonsToLocal(list);
     }
 
-    function addNearbySessionEntry(initial = {}) {
-      const container = document.getElementById("nearbySessionsEntriesContainer");
-      if (!container) return;
-      const idx = container.querySelectorAll(".nearby-session-entry").length + 1;
-      const card = document.createElement("div");
-      card.className = "nearby-session-entry p-3.5 rounded-xl bg-white border border-emerald-200 space-y-3 shadow-2xs";
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-black text-emerald-900">مشخصات جلسه اطراف شماره ${toPersianDigits(idx)}</span>
-          ${container.children.length > 0 ? `<button type="button" onclick="this.closest('.nearby-session-entry').remove(); syncNearbySessionsSummary();" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button>` : ""}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">اسم جلسه <span class="text-red-500">*</span></label>
-            <input type="text" value="${initial.name || ""}" oninput="syncNearbySessionsSummary()" placeholder="مثلاً: جلسه قرآن شهدای محله" class="nearby-name w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm outline-none focus:border-razavi-emerald" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">آدرس جلسه <span class="text-red-500">*</span></label>
-            <input type="text" value="${initial.address || ""}" oninput="syncNearbySessionsSummary()" placeholder="محله، خیابان یا کوچه" class="nearby-address w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm outline-none focus:border-razavi-emerald" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">شماره تماس مسئول (در صورت وجود)</label>
-            <input type="tel" dir="ltr" value="${initial.phone || ""}" oninput="syncNearbySessionsSummary()" placeholder="09123456789" class="nearby-phone w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-left text-xs sm:text-sm font-bold outline-none focus:border-razavi-emerald" />
-          </div>
-        </div>
-      `;
-      container.appendChild(card);
-      syncNearbySessionsSummary();
-    }
-
-    function collectNearbySessionsEntries() {
-      return Array.from(document.querySelectorAll(".nearby-session-entry")).map((card) => ({
-        name: (card.querySelector(".nearby-name")?.value || "").trim(),
-        address: (card.querySelector(".nearby-address")?.value || "").trim(),
-        phone: normalizePhone(card.querySelector(".nearby-phone")?.value || "")
-      })).filter((item) => item.name || item.address || item.phone);
-    }
-
-    function syncNearbySessionsSummary() {
-      const textarea = document.getElementById("nearbySessionsDetails");
-      if (!textarea) return;
-      const items = collectNearbySessionsEntries();
-      textarea.value = items.map((it) => {
-        const parts = [];
-        if (it.name) parts.push(`اسم جلسه: ${it.name}`);
-        if (it.address) parts.push(`آدرس: ${it.address}`);
-        if (it.phone) parts.push(`شماره تماس مسئول: ${it.phone}`);
-        return parts.join(" | ");
-      }).join(" ؛ ");
-    }
-
-    function toggleNearbySessionsDetailsBox() {
-      const val = String(document.getElementById("hasNearbySessions")?.value || "").trim();
-      const box = document.getElementById("nearbySessionsDetailsBox");
-      const container = document.getElementById("nearbySessionsEntriesContainer");
-      const isYes = val === "بله" || val.includes("بله");
-      if (box) {
-        box.classList.toggle("hidden", !isYes);
-        box.style.display = isYes ? "block" : "none";
+    function getCallLogs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_CALL_LOGS) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
       }
-      if (isYes && container && container.querySelectorAll(".nearby-session-entry").length === 0) {
-        addNearbySessionEntry();
-      }
-      if (!isYes) {
-        const ta = document.getElementById("nearbySessionsDetails");
-        if (ta) ta.value = "";
-      } else {
-        syncNearbySessionsSummary();
+    }
+
+    function saveCallLogs(logs) {
+      localStorage.setItem(STORAGE_KEY_CALL_LOGS, JSON.stringify(Array.isArray(logs) ? logs : []));
+    }
+
+    async function postToAppsScript(payload) {
+      if (!GOOGLE_SCRIPT_URL) return null;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        return null;
       }
     }
 
@@ -1578,9 +1088,9 @@
         input.name = inputName;
         input.value = opt;
         input.className = "w-4 h-4 accent-emerald-700 cursor-pointer shrink-0";
-        const textSpan = document.createElement("span");
-        textSpan.className = "text-xs sm:text-sm flex-1 leading-snug";
-        textSpan.textContent = opt;
+        const span = document.createElement("span");
+        span.className = "text-xs sm:text-sm flex-1";
+        span.textContent = opt;
         input.addEventListener("change", () => {
           if (inputType === "radio") {
             container.querySelectorAll(".option-tile").forEach((el) => el.classList.remove("is-checked"));
@@ -1588,7 +1098,7 @@
           label.classList.toggle("is-checked", input.checked);
         });
         label.appendChild(input);
-        label.appendChild(textSpan);
+        label.appendChild(span);
         container.appendChild(label);
       });
     }
@@ -1598,12 +1108,18 @@
     }
 
     function syncSessionTimeRangeFromInputs() {
-      const startVal = (document.getElementById("sessionStartTime")?.value || "").trim();
-      const endVal = (document.getElementById("sessionEndTime")?.value || "").trim();
-      const hiddenRange = document.getElementById("usualTimeRange");
-      if (!hiddenRange) return;
-      if (startVal && endVal) hiddenRange.value = `${startVal} تا ${endVal}`;
-      else hiddenRange.value = startVal || endVal || "";
+      const s = (document.getElementById("sessionStartTime")?.value || "").trim();
+      const e = (document.getElementById("sessionEndTime")?.value || "").trim();
+      const hidden = document.getElementById("usualTimeRange");
+      if (!hidden) return;
+      hidden.value = s && e ? `${s} تا ${e}` : (s || e || "");
+    }
+
+    function toggleNearbySessionsDetailsBox() {
+      const val = String(document.getElementById("hasNearbySessions")?.value || "").trim();
+      const box = document.getElementById("nearbySessionsDetailsBox");
+      if (!box) return;
+      box.classList.toggle("hidden", val !== "بله");
     }
 
     function renderStepperBar() {
@@ -1611,59 +1127,53 @@
       if (!row) return;
       row.innerHTML = "";
       WIZARD_STEPS.forEach((item, idx) => {
-        const stepWrapper = document.createElement("div");
-        stepWrapper.className = "flex items-center flex-1 min-w-[42px]";
+        const wrap = document.createElement("div");
+        wrap.className = "flex items-center flex-1 min-w-[40px]";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.title = item.title;
         btn.onclick = () => jumpToStep(item.step);
         const isActive = item.step === currentStep;
         const isDone = item.step < currentStep;
-        let circleCls = "w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-black transition shrink-0 border-2 ";
-        if (isActive) circleCls += "bg-razavi-emerald text-white border-amber-500 ring-4 ring-emerald-500/20 scale-105 shadow-md";
-        else if (isDone) circleCls += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700";
-        else circleCls += "bg-slate-100 text-slate-600 border-slate-300 hover:border-razavi-emerald hover:bg-emerald-50";
-        btn.className = circleCls;
+        let cls = "w-9 h-9 rounded-full flex items-center justify-center text-xs font-black transition shrink-0 border-2 ";
+        if (isActive) cls += "bg-razavi-emerald text-white border-amber-500 ring-4 ring-emerald-500/20";
+        else if (isDone) cls += "bg-emerald-600 text-white border-emerald-600";
+        else cls += "bg-slate-100 text-slate-600 border-slate-300";
+        btn.className = cls;
         btn.textContent = isDone ? "✓" : toPersianDigits(item.step);
-        stepWrapper.appendChild(btn);
+        wrap.appendChild(btn);
         if (idx < WIZARD_STEPS.length - 1) {
-          const connector = document.createElement("div");
-          connector.className = `h-1 flex-1 mx-1 rounded-full transition-colors duration-300 ${item.step < currentStep ? "bg-emerald-600" : "bg-slate-200"}`;
-          stepWrapper.appendChild(connector);
+          const line = document.createElement("div");
+          line.className = `h-1 flex-1 mx-1 rounded-full ${item.step < currentStep ? "bg-emerald-600" : "bg-slate-200"}`;
+          wrap.appendChild(line);
         }
-        row.appendChild(stepWrapper);
+        row.appendChild(wrap);
       });
     }
 
     function updateWizardUI() {
-      const stepMeta = WIZARD_STEPS.find((s) => s.step === currentStep) || WIZARD_STEPS[0];
-      document.getElementById("currentStepTitleBadge").textContent = `مرحله ${toPersianDigits(stepMeta.step)}: ${stepMeta.title}`;
-      document.getElementById("currentStepCounterBadge").textContent = `مرحله ${toPersianDigits(stepMeta.step)} از ۸`;
+      const meta = WIZARD_STEPS.find((s) => s.step === currentStep) || WIZARD_STEPS[0];
+      document.getElementById("currentStepTitleBadge").textContent = `مرحله ${toPersianDigits(meta.step)}: ${meta.title}`;
+      document.getElementById("currentStepCounterBadge").textContent = `مرحله ${toPersianDigits(meta.step)} از ۸`;
       document.querySelectorAll(".wizard-step").forEach((el) => el.classList.add("hidden"));
       document.getElementById(`wizard-step-${currentStep}`)?.classList.remove("hidden");
-      const prevBtn = document.getElementById("prevStepBtn");
-      const nextLabel = document.getElementById("nextStepBtnLabel");
-      if (currentStep > 1) prevBtn.classList.remove("invisible");
-      else prevBtn.classList.add("invisible");
-      nextLabel.textContent = currentStep === 8 ? "ثبت نهایی جلسه ✓" : "مرحله بعد ←";
+      document.getElementById("prevStepBtn").classList.toggle("invisible", currentStep === 1);
+      document.getElementById("nextStepBtnLabel").textContent = currentStep === 8 ? "ثبت نهایی جلسه ✓" : "مرحله بعد ←";
       hideValidationError();
       renderStepperBar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function showValidationError(message) {
-      const box = document.getElementById("formErrorAlert");
-      const txt = document.getElementById("formErrorText");
-      txt.textContent = message;
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    function showValidationError(msg) {
+      const alertBox = document.getElementById("formErrorAlert");
+      document.getElementById("formErrorText").textContent = msg;
+      alertBox.classList.remove("hidden");
+      alertBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function hideValidationError() {
-      const box = document.getElementById("formErrorAlert");
-      const txt = document.getElementById("formErrorText");
-      txt.textContent = "";
-      box.classList.add("hidden");
+      document.getElementById("formErrorAlert").classList.add("hidden");
+      document.getElementById("formErrorText").textContent = "";
     }
 
     function validateStep(stepNum) {
@@ -1673,84 +1183,67 @@
           return false;
         }
         const phone = normalizePhone(document.getElementById("liaisonPhone").value);
-        const fullName = document.getElementById("liaisonFullName").value.trim();
+        const name = document.getElementById("liaisonFullName").value.trim();
         const county = document.getElementById("countySelect").value.trim();
-        if (!phone || phone.length < 10) {
-          showValidationError("لطفاً شماره همراه معتبر رابط قرآنی را وارد نمایید.");
+        if (!phone || phone.length < 10 || !name || !county) {
+          showValidationError("لطفاً شماره همراه معتبر، نام رابط و شهرستان را وارد نمایید.");
           return false;
         }
-        if (!fullName || !county) {
-          showValidationError("لطفاً نام و نام خانوادگی رابط و شهرستان را وارد نمایید.");
+      } else if (stepNum === 2) {
+        const sName = document.getElementById("sessionName").value.trim();
+        const hName = document.getElementById("hostFullName").value.trim();
+        const hPhone = normalizePhone(document.getElementById("hostPhone").value);
+        const city = document.getElementById("cityOrVillage").value.trim();
+        const venue = document.getElementById("venueType").value.trim();
+        const neigh = document.getElementById("neighborhood").value.trim();
+        if (!sName || !hName || !hPhone || hPhone.length < 10 || !city || !venue || !neigh) {
+          showValidationError("لطفاً تمامی فیلدهای ستاره‌دار مشخصات جلسه را تکمیل نمایید.");
           return false;
         }
-        return true;
-      }
-      if (stepNum === 2) {
-        const sessionName = document.getElementById("sessionName").value.trim();
-        const hostFullName = document.getElementById("hostFullName").value.trim();
-        const hostPhone = normalizePhone(document.getElementById("hostPhone").value);
-        const cityOrVillage = document.getElementById("cityOrVillage").value.trim();
-        const venueType = document.getElementById("venueType").value.trim();
-        const neighborhood = document.getElementById("neighborhood").value.trim();
-        if (!sessionName || !hostFullName || !hostPhone || hostPhone.length < 10 || !cityOrVillage || !venueType || !neighborhood) {
-          showValidationError("لطفاً تمامی فیلدهای ستاره‌دار مشخصات جلسه را به‌درستی تکمیل نمایید.");
-          return false;
-        }
-        return true;
-      }
-      if (stepNum === 3) {
+      } else if (stepNum === 3) {
         const status = document.getElementById("activityStatus").value.trim();
-        const daysSelected = getCheckedValues("meetingDays");
-        const startTime = (document.getElementById("sessionStartTime")?.value || "").trim();
-        const endTime = (document.getElementById("sessionEndTime")?.value || "").trim();
-        if (!status || daysSelected.length === 0 || !startTime || !endTime) {
+        const days = getCheckedValues("meetingDays");
+        const st = (document.getElementById("sessionStartTime")?.value || "").trim();
+        const et = (document.getElementById("sessionEndTime")?.value || "").trim();
+        if (!status || days.length === 0 || !st || !et) {
           showValidationError("لطفاً وضعیت فعالیت، روزهای برگزاری و ساعت شروع و پایان را مشخص نمایید.");
           return false;
         }
-        return true;
-      }
-      if (stepNum === 4) {
-        const fixedRaw = (document.getElementById("fixedMembersCount")?.value ?? "").trim();
-        const avgRaw = (document.getElementById("avgAttendeesCount")?.value ?? "").trim();
-        if (fixedRaw === "" || Number(fixedRaw) < 0 || avgRaw === "" || Number(avgRaw) < 0) {
-          showValidationError("لطفاً تعداد اعضای ثابت و میانگین حاضران را وارد نمایید.");
+      } else if (stepNum === 4) {
+        const fixedVal = Number(document.getElementById("fixedMembersCount").value || 0);
+        const avgVal = Number(document.getElementById("avgAttendeesCount").value || 0);
+        if (fixedVal < 0 || avgVal < 0) {
+          showValidationError("تعداد اعضا نمی‌تواند منفی باشد.");
           return false;
         }
-        return true;
-      }
-      if (stepNum === 8) {
-        const socialSelected = getCheckedValues("socialActivities");
+      } else if (stepNum === 8) {
+        const social = getCheckedValues("socialActivities");
         const hasNearby = document.getElementById("hasNearbySessions").value.trim();
-        if (socialSelected.length === 0) {
-          showValidationError("لطفاً حداقل یک مورد از فعالیت‌های اجتماعی مشارکتی جلسه را انتخاب نمایید.");
+        const nearbyDetails = (document.getElementById("nearbySessionsDetails")?.value || "").trim();
+        if (social.length === 0) {
+          showValidationError("لطفاً حداقل یک فعالیت اجتماعی را انتخاب نمایید.");
           return false;
         }
         if (!hasNearby) {
-          showValidationError("لطفاً وضعیت وجود جلسات قرآن دیگر در اطراف یا محله را مشخص نمایید.");
+          showValidationError("لطفاً وضعیت وجود جلسات قرآن دیگر در محله را مشخص نمایید.");
           return false;
         }
-        if (hasNearby === "بله") {
-          syncNearbySessionsSummary();
-          const entries = collectNearbySessionsEntries();
-          const hasValidEntry = entries.some((e) => e.name && e.address);
-          if (!hasValidEntry) {
-            showValidationError("لطفاً حداقل اسم جلسه و آدرس جلسه قرآن اطراف را وارد نمایید.");
-            return false;
-          }
+        if (hasNearby === "بله" && !nearbyDetails) {
+          showValidationError("لطفاً مشخصات جلسات قرآن اطراف را وارد نمایید.");
+          return false;
         }
-        return true;
       }
       return true;
     }
 
-    function jumpToStep(targetStep) {
-      if (targetStep === currentStep) return;
-      if (targetStep > currentStep) {
-        for (let s = currentStep; s < targetStep; s++) {
+    function jumpToStep(target) {
+      if (target === currentStep) return;
+      if (target > currentStep) {
+        for (let s = currentStep; s < target; s++) {
           if (!validateStep(s)) return;
         }
       }
-      currentStep = targetStep;
+      currentStep = target;
       updateWizardUI();
     }
 
@@ -1778,8 +1271,18 @@
         box.textContent = "";
         return;
       }
-      box.className = "mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2";
+      box.className = type === "found"
+        ? "mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"
+        : "mt-2 p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold";
       box.textContent = text;
+    }
+
+    function applyFoundLiaison(l) {
+      if (!l || !l.fullName) return;
+      document.getElementById("liaisonFullName").value = l.fullName;
+      if (l.county) document.getElementById("countySelect").value = l.county;
+      upsertLocalLiaison(l.phone, l.fullName, l.county, l.deputyName, l.deputyPhone);
+      setLookupBadge("found", `رابط شناسایی شد: ${l.fullName}${l.county ? " (" + l.county + ")" : ""}`);
     }
 
     function handleLiaisonPhoneInput(rawVal) {
@@ -1788,52 +1291,64 @@
         setLookupBadge("", "");
         return;
       }
-      const localMatch = getSavedLiaisons().find((item) => normalizePhone(item.phone) === clean);
-      if (localMatch && localMatch.fullName) {
-        document.getElementById("liaisonFullName").value = localMatch.fullName;
-        if (localMatch.county) document.getElementById("countySelect").value = localMatch.county;
-        setLookupBadge("found", `رابط شناسایی شد: ${localMatch.fullName}`);
+      const localMatch = getSavedLiaisons().find((l) => normalizePhone(l.phone) === clean);
+      if (localMatch) {
+        applyFoundLiaison(localMatch);
+        return;
+      }
+      const recMatch = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
+      if (recMatch) {
+        applyFoundLiaison({ phone: clean, fullName: recMatch.liaisonFullName, county: recMatch.county });
+        return;
+      }
+      if (GOOGLE_SCRIPT_URL) {
+        clearTimeout(liaisonLookupTimer);
+        setLookupBadge("checking", "در حال استعلام شماره رابط...");
+        liaisonLookupTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=lookupLiaison&phone=${encodeURIComponent(clean)}`);
+            const data = await res.json();
+            if (data && data.found && data.liaison) {
+              applyFoundLiaison(data.liaison);
+            } else {
+              setLookupBadge("checking", "شماره در فهرست یافت نشد؛ نام و شهرستان را وارد کنید.");
+            }
+          } catch (e) {
+            setLookupBadge("", "");
+          }
+        }, 350);
       }
     }
 
     function addStaffMemberCard() {
       const container = document.getElementById("staffCardsContainer");
       const card = document.createElement("div");
-      card.className = "staff-member-card p-3.5 sm:p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-3";
+      card.className = "staff-member-card p-3.5 rounded-xl bg-white border border-emerald-200 space-y-3";
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold text-razavi-emerald">عضو کادر آموزشی / تبلیغی</span>
-          <button type="button" onclick="this.closest('.staff-member-card').remove()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">حذف</button>
+          <button type="button" onclick="this.closest('.staff-member-card').remove()" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">حذف</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سمت</label>
-            <select class="staff-role w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm">
-              <option value="مربی قرآن">مربی قرآن</option>
-              <option value="روحانی / مبلغ">روحانی / مبلغ</option>
-              <option value="استاد تفسیر / حفظ">استاد تفسیر / حفظ</option>
-              <option value="سایر">سایر</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
-            <input type="text" placeholder="نام مربی یا روحانی" class="staff-name w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">شماره تماس (اختیاری)</label>
-            <input type="tel" dir="ltr" placeholder="0912..." class="staff-phone w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-xs sm:text-sm" />
-          </div>
+          <select class="staff-role h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm">
+            <option value="مربی قرآن">مربی قرآن</option>
+            <option value="روحانی / مبلغ">روحانی / مبلغ</option>
+            <option value="استاد تفسیر / حفظ">استاد تفسیر / حفظ</option>
+            <option value="سایر">سایر</option>
+          </select>
+          <input type="text" placeholder="نام و نام خانوادگی" class="staff-name h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm" />
+          <input type="tel" dir="ltr" placeholder="0912..." class="staff-phone h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-left text-xs sm:text-sm" />
         </div>
       `;
       container.appendChild(card);
     }
 
     function collectStaffData() {
-      return Array.from(document.querySelectorAll(".staff-member-card")).map((card) => ({
-        role: card.querySelector(".staff-role")?.value || "",
-        name: card.querySelector(".staff-name")?.value.trim() || "",
-        phone: normalizePhone(card.querySelector(".staff-phone")?.value || "")
-      })).filter((item) => item.name);
+      return Array.from(document.querySelectorAll(".staff-member-card")).map((c) => ({
+        role: c.querySelector(".staff-role")?.value || "",
+        name: c.querySelector(".staff-name")?.value.trim() || "",
+        phone: normalizePhone(c.querySelector(".staff-phone")?.value || "")
+      })).filter((x) => x.name);
     }
 
     function refreshTalentsEmptyState() {
@@ -1844,61 +1359,50 @@
     function addTalentPersonCard() {
       const container = document.getElementById("talentsCardsContainer");
       const card = document.createElement("div");
-      card.className = "talent-person-card p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4";
-      const pillsHtml = TALENT_SKILLS_OPTIONS.map((skill) => `
-        <button type="button" data-skill="${skill}" onclick="this.classList.toggle('active')" class="skill-pill">
-          <span>${skill}</span>
-        </button>
-      `).join("");
+      card.className = "talent-person-card p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
+      const pills = TALENT_SKILLS_OPTIONS.map((sk) =>
+        `<button type="button" data-skill="${escapeHtml(sk)}" onclick="this.classList.toggle('active')" class="skill-pill">${escapeHtml(sk)}</button>`
+      ).join("");
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
           <span class="text-xs sm:text-sm font-extrabold text-slate-800">مشخصات فرد مستعد / توانمند</span>
-          <button type="button" onclick="this.closest('.talent-person-card').remove(); refreshTalentsEmptyState();" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">حذف فرد</button>
+          <button type="button" onclick="this.closest('.talent-person-card').remove(); refreshTalentsEmptyState();" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">حذف فرد</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label><input type="text" placeholder="نام فرد" class="talent-name w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">شماره تماس (اختیاری)</label><input type="tel" dir="ltr" placeholder="0912..." class="talent-phone w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">رده سنی / توضیح کوتاه</label><input type="text" placeholder="مثلاً: نوجوان، حافظ ۱۰ جزء" class="talent-notes w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" /></div>
+          <input type="text" placeholder="نام و نام خانوادگی" class="talent-name h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+          <input type="tel" dir="ltr" placeholder="0912..." class="talent-phone h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-left text-xs sm:text-sm" />
+          <input type="text" placeholder="رده سنی / توضیح کوتاه" class="talent-notes h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
         </div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-2">زمینه‌های توانمندی و استعداد</label><div class="flex flex-wrap gap-2">${pillsHtml}</div></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">سایر توانمندی‌ها (اختیاری)</label><input type="text" placeholder="سایر توانمندی‌ها" class="talent-other-skill w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" /></div>
+        <div class="flex flex-wrap gap-2">${pills}</div>
+        <input type="text" placeholder="سایر توانمندی‌ها (اختیاری)" class="talent-other-skill w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
       `;
       container.appendChild(card);
       refreshTalentsEmptyState();
     }
 
     function collectTalentsData() {
-      return Array.from(document.querySelectorAll(".talent-person-card")).map((card) => ({
-        name: card.querySelector(".talent-name")?.value.trim() || "",
-        phone: normalizePhone(card.querySelector(".talent-phone")?.value || ""),
-        notes: card.querySelector(".talent-notes")?.value.trim() || "",
-        skills: Array.from(card.querySelectorAll(".skill-pill.active")).map((b) => b.dataset.skill),
-        otherSkill: card.querySelector(".talent-other-skill")?.value.trim() || ""
+      return Array.from(document.querySelectorAll(".talent-person-card")).map((c) => ({
+        name: c.querySelector(".talent-name")?.value.trim() || "",
+        phone: normalizePhone(c.querySelector(".talent-phone")?.value || ""),
+        notes: c.querySelector(".talent-notes")?.value.trim() || "",
+        skills: Array.from(c.querySelectorAll(".skill-pill.active")).map((b) => b.dataset.skill),
+        otherSkill: c.querySelector(".talent-other-skill")?.value.trim() || ""
       })).filter((t) => t.name || t.skills.length > 0 || t.otherSkill);
-    }
-
-    function generateTrackingCode() {
-      return `GLQ-1405-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
     function buildRecordPayload() {
       syncSessionTimeRangeFromInputs();
-      syncNearbySessionsSummary();
-      const trackingCode = generateTrackingCode();
-      unmarkSessionDeleted(trackingCode);
-      const liaisonPhone = normalizePhone(document.getElementById("liaisonPhone").value);
-      const liaisonFullName = document.getElementById("liaisonFullName").value.trim();
-      const county = document.getElementById("countySelect").value.trim();
+      const trackingCode = `GLQ-1405-${Math.floor(1000 + Math.random() * 9000)}`;
       const hasNearby = document.getElementById("hasNearbySessions").value.trim();
-      const nearbyEntries = hasNearby === "بله" ? collectNearbySessionsEntries() : [];
+      const nearbyDetails = hasNearby === "بله" ? (document.getElementById("nearbySessionsDetails")?.value.trim() || "") : "";
 
       return {
         trackingCode,
         createdAt: new Date().toLocaleString("fa-IR"),
         submitterRole: document.getElementById("submitterRoleSelect")?.value.trim() || "",
-        liaisonPhone,
-        liaisonFullName,
-        county,
+        liaisonPhone: normalizePhone(document.getElementById("liaisonPhone").value),
+        liaisonFullName: document.getElementById("liaisonFullName").value.trim(),
+        county: document.getElementById("countySelect").value.trim(),
         deputyLiaisonName: document.getElementById("deputyLiaisonName")?.value.trim() || "",
         deputyLiaisonPhone: normalizePhone(document.getElementById("deputyLiaisonPhone")?.value || ""),
         sessionName: document.getElementById("sessionName").value.trim(),
@@ -1932,8 +1436,8 @@
         otherSocialActivityText: document.getElementById("otherSocialActivityText").value.trim(),
         canSolveSocialIssues: document.getElementById("canSolveSocialIssues").value.trim(),
         hasNearbySessions: hasNearby,
-        nearbySessionsEntries: nearbyEntries,
-        nearbySessionsDetails: hasNearby === "بله" ? (document.getElementById("nearbySessionsDetails")?.value.trim() || "") : ""
+        nearbySessionsEntries: [],
+        nearbySessionsDetails: nearbyDetails
       };
     }
 
@@ -1941,27 +1445,22 @@
       const record = buildRecordPayload();
       unmarkSessionDeleted(record.trackingCode);
 
-      const currentRecords = getSavedRecords().filter((r) => r.trackingCode !== record.trackingCode);
-      currentRecords.unshift(record);
-      saveRecordsToLocal(currentRecords);
+      const records = getSavedRecords().filter((r) => r.trackingCode !== record.trackingCode);
+      records.unshift(record);
+      saveRecordsToLocal(records);
       upsertLocalLiaison(record.liaisonPhone, record.liaisonFullName, record.county, record.deputyLiaisonName, record.deputyLiaisonPhone);
 
       const syncBadge = document.getElementById("cloudSyncStatusBox");
       syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200";
       syncBadge.textContent = "در حال همگام‌سازی با سامانه مرکزی...";
 
-      try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "saveSession", record })
-        });
-        await res.json();
+      const srvRes = await postToAppsScript({ action: "saveSession", record });
+      if (srvRes && srvRes.status === "success") {
         syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
         syncBadge.textContent = "ثبت محلی و ارسال به سرور مرکزی انجام شد";
-      } catch (err) {
+      } else {
         syncBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
-        syncBadge.textContent = "در حافظه دستگاه ثبت شد";
+        syncBadge.textContent = "در حافظه دستگاه ثبت شد (در صورت نیاز دوباره به‌روزرسانی کنید)";
       }
 
       document.getElementById("wizardProgressHeader").classList.add("hidden");
@@ -1971,11 +1470,11 @@
 
       document.getElementById("receiptTrackingCode").textContent = record.trackingCode;
       document.getElementById("receiptSummaryContent").innerHTML = `
-        <div><strong>نام جلسه:</strong> ${record.sessionName}</div>
-        <div><strong>شهرستان و محل:</strong> ${record.county} — ${record.cityOrVillage} (${record.venueType})</div>
-        <div><strong>مسئول جلسه:</strong> ${record.hostFullName} (${toPersianDigits(record.hostPhone)})</div>
-        <div><strong>رابط قرآنی:</strong> ${record.liaisonFullName} (${toPersianDigits(record.liaisonPhone)})</div>
-        ${record.hasNearbySessions === "بله" && record.nearbySessionsDetails ? `<div><strong>جلسه قرآن اطراف:</strong> ${record.nearbySessionsDetails}</div>` : ""}
+        <div><strong>نام جلسه:</strong> ${escapeHtml(record.sessionName)}</div>
+        <div><strong>شهرستان و محل:</strong> ${escapeHtml(record.county)} — ${escapeHtml(record.cityOrVillage)} (${escapeHtml(record.venueType)})</div>
+        <div><strong>مسئول جلسه:</strong> ${escapeHtml(record.hostFullName)} (${escapeHtml(toPersianDigits(record.hostPhone))})</div>
+        <div><strong>رابط قرآنی:</strong> ${escapeHtml(record.liaisonFullName)} (${escapeHtml(toPersianDigits(record.liaisonPhone))})</div>
+        ${record.nearbySessionsDetails ? `<div><strong>جلسات قرآن اطراف:</strong> ${escapeHtml(record.nearbySessionsDetails)}</div>` : ""}
       `;
       document.getElementById("submissionReceiptPanel").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1990,10 +1489,8 @@
     }
 
     function resetWizardForNewSession() {
-      document.querySelectorAll("input[type='text'], input[type='tel'], input[type='number'], input[type='time'], textarea").forEach((el) => {
-        if (el.id === "khademyarCount" || el.id === "yavarRazaviCount") el.value = "0";
-        else el.value = "";
-      });
+      document.querySelectorAll("input[type='text'], input[type='tel'], input[type='time'], textarea").forEach((el) => { el.value = ""; });
+      document.querySelectorAll("input[type='number']").forEach((el) => { el.value = "0"; });
       document.querySelectorAll("select").forEach((el) => { el.value = ""; });
       document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach((el) => {
         el.checked = false;
@@ -2001,7 +1498,6 @@
       });
       document.getElementById("staffCardsContainer").innerHTML = "";
       document.getElementById("talentsCardsContainer").innerHTML = "";
-      document.getElementById("nearbySessionsEntriesContainer").innerHTML = "";
       refreshTalentsEmptyState();
       toggleNearbySessionsDetailsBox();
       setLookupBadge("", "");
@@ -2026,13 +1522,13 @@
       syncAdminFromServer(false);
     }
 
-    function changeAdminPasscode() {
+    async function changeAdminPasscode() {
       const curVal = (document.getElementById("currentAdminPassInput").value || "").trim();
       const newVal = (document.getElementById("newAdminPassInput").value || "").trim();
       const fb = document.getElementById("changePassFeedback");
       fb.classList.remove("hidden", "text-red-600", "text-emerald-700");
       if (curVal !== getAdminPasscode()) {
-        fb.textContent = "رمز عبور فعلی صحیح نیست.";
+        fb.textContent = "رمز فعلی صحیح نیست.";
         fb.classList.add("text-red-600");
         return;
       }
@@ -2042,6 +1538,7 @@
         return;
       }
       setAdminPasscode(newVal);
+      await postToAppsScript({ action: "updateAdminPass", currentPass: curVal, newPass: newVal });
       fb.textContent = "رمز عبور جدید با موفقیت ذخیره شد.";
       fb.classList.add("text-emerald-700");
     }
@@ -2051,95 +1548,278 @@
       const infoEl = document.getElementById("adminSyncInfoText");
       infoEl.textContent = "در حال دریافت اطلاعات از گوگل شیت...";
       try {
-        const url = `${GOOGLE_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(getAdminPasscode())}`;
-        const res = await fetch(url);
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getAll&pass=${encodeURIComponent(getAdminPasscode())}`);
         const data = await res.json();
         if (data && data.status === "success" && Array.isArray(data.records)) {
+          const delSessions = new Set(getDeletedSessionCodes());
           const localRecs = getSavedRecords();
-          const serverRecs = data.records.filter(Boolean);
-          const mergedMap = new Map();
-          serverRecs.forEach((r) => {
-            if (r?.trackingCode) mergedMap.set(String(r.trackingCode).trim(), r);
-          });
+          const serverRecs = data.records.filter((r) => r && r.trackingCode && !delSessions.has(String(r.trackingCode).trim()));
+          const merged = new Map();
+          serverRecs.forEach((r) => merged.set(String(r.trackingCode).trim(), r));
           localRecs.forEach((r) => {
-            if (r?.trackingCode && !mergedMap.has(String(r.trackingCode).trim())) {
-              mergedMap.set(String(r.trackingCode).trim(), r);
+            if (r?.trackingCode && !merged.has(String(r.trackingCode).trim())) {
+              merged.set(String(r.trackingCode).trim(), r);
             }
           });
-          saveRecordsToLocal(Array.from(mergedMap.values()));
-          if (Array.isArray(data.liaisons) && data.liaisons.length > 0) {
-            saveLiaisonsToLocal(data.liaisons);
+          saveRecordsToLocal(Array.from(merged.values()));
+
+          if (Array.isArray(data.liaisons)) {
+            const delLiaisons = new Set(getDeletedLiaisonPhones());
+            const cleanLiaisons = data.liaisons.filter((l) => l && !delLiaisons.has(normalizePhone(l.phone)));
+            saveLiaisonsToLocal(cleanLiaisons);
           }
+
+          if (Array.isArray(data.callLogs) && data.callLogs.length > 0 && getCallLogs().length === 0) {
+            saveCallLogs(data.callLogs.map((c) => ({
+              id: c.id,
+              targetName: c.targetName,
+              phone: c.targetPhone,
+              outcome: c.status,
+              note: c.note,
+              dateStr: c.createdAt,
+              timeStr: ""
+            })));
+          }
+
           renderAdminDashboard();
           infoEl.textContent = `همگام‌سازی انجام شد (${new Date().toLocaleTimeString("fa-IR")})`;
-          if (showAlert) alert("اطلاعات به‌روزرسانی شد.");
+          if (showAlert) alert("اطلاعات با موفقیت به‌روزرسانی شد.");
+        } else {
+          infoEl.textContent = data?.message || "نمایش اطلاعات ذخیره‌شده محلی";
         }
-      } catch (err) {
+      } catch (e) {
         infoEl.textContent = "نمایش اطلاعات ذخیره‌شده محلی";
       }
     }
 
+    function addLiaisonFromAdmin() {
+      const phone = normalizePhone(document.getElementById("newLiaisonPhone").value);
+      const name = document.getElementById("newLiaisonName").value.trim();
+      const county = document.getElementById("newLiaisonCounty").value.trim();
+      if (!phone || phone.length < 10 || !name || !county) {
+        alert("لطفاً شماره همراه معتبر، نام رابط و شهرستان را وارد کنید.");
+        return;
+      }
+      upsertLocalLiaison(phone, name, county);
+      postToAppsScript({
+        action: "saveLiaison",
+        pass: getAdminPasscode(),
+        liaison: { phone, fullName: name, county }
+      });
+      document.getElementById("newLiaisonPhone").value = "";
+      document.getElementById("newLiaisonName").value = "";
+      document.getElementById("newLiaisonCounty").value = "";
+      renderAdminDashboard();
+    }
+
+    async function deleteLiaisonRecord(phone) {
+      const p = normalizePhone(phone);
+      if (!p || !confirm("این رابط حذف شود؟")) return;
+      markLiaisonDeleted(p);
+      saveLiaisonsToLocal(getSavedLiaisons().filter((l) => normalizePhone(l.phone) !== p));
+      renderAdminDashboard();
+      await postToAppsScript({ action: "deleteLiaison", pass: getAdminPasscode(), phone: p });
+    }
+
+    function renderLiaisonsList() {
+      const list = getSavedLiaisons();
+      document.getElementById("liaisonsCountBadge").textContent = `${toPersianDigits(list.length)} رابط`;
+      const container = document.getElementById("liaisonsListContainer");
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-500">رابطی ثبت نشده است.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((l) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-black text-slate-800">${escapeHtml(l.fullName)}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(l.county || "-")}</div>
+            <div dir="ltr" class="text-xs font-mono font-bold text-emerald-800 mt-0.5">${escapeHtml(l.phone)}</div>
+          </div>
+          <button type="button" onclick="deleteLiaisonRecord('${escapeJsSingle(l.phone)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    async function registerCallLog() {
+      const name = document.getElementById("callTargetNameInput").value.trim();
+      const phone = normalizePhone(document.getElementById("callTargetPhoneInput").value);
+      const outcome = document.getElementById("callOutcomeSelect").value;
+      const note = document.getElementById("callNoteInput").value.trim();
+      if (!name && !phone) {
+        alert("نام یا شماره تماس را وارد کنید.");
+        return;
+      }
+      const entry = {
+        id: "CALL-" + Date.now(),
+        targetName: name || "بدون نام",
+        phone,
+        outcome,
+        note,
+        dateStr: new Date().toLocaleDateString("fa-IR"),
+        timeStr: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })
+      };
+      const logs = getCallLogs();
+      logs.unshift(entry);
+      saveCallLogs(logs);
+      document.getElementById("callTargetNameInput").value = "";
+      document.getElementById("callTargetPhoneInput").value = "";
+      document.getElementById("callNoteInput").value = "";
+      renderCallLogs();
+      await postToAppsScript({
+        action: "saveCallLog",
+        entry: {
+          id: entry.id,
+          targetName: entry.targetName,
+          targetPhone: entry.phone,
+          status: entry.outcome,
+          note: entry.note
+        }
+      });
+    }
+
+    function renderCallLogs() {
+      const logs = getCallLogs();
+      const container = document.getElementById("allCallLogsList");
+      if (!logs.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500">تماسی ثبت نشده است.</div>`;
+        return;
+      }
+      container.innerHTML = logs.map((l) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <strong>${escapeHtml(l.targetName)}</strong>
+            <span dir="ltr" class="font-mono mx-1">${escapeHtml(l.phone || "-")}</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">${escapeHtml(l.outcome)}</span>
+            ${l.note ? `<div class="text-slate-600 mt-1">یادداشت: ${escapeHtml(l.note)}</div>` : ""}
+          </div>
+          <span class="text-slate-500 font-mono" dir="ltr">${escapeHtml(l.dateStr || "")} ${escapeHtml(l.timeStr || "")}</span>
+        </div>
+      `).join("");
+    }
+
     function getFilteredRecords() {
       const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
+      const county = (document.getElementById("adminCountyFilter")?.value || "").trim();
+      const status = (document.getElementById("adminStatusFilter")?.value || "").trim();
       return getSavedRecords().filter((r) => {
+        if (county && r.county !== county) return false;
+        if (status && r.activityStatus !== status) return false;
         if (!q) return true;
-        return [r.trackingCode, r.sessionName, r.hostFullName, r.liaisonFullName, r.county, r.cityOrVillage]
+        return [r.trackingCode, r.sessionName, r.hostFullName, r.liaisonFullName, r.county, r.cityOrVillage, r.neighborhood]
           .join(" ").toLowerCase().includes(q);
       });
     }
 
+    function renderCharts(records) {
+      if (typeof Chart === "undefined") return;
+      const statusCounts = {};
+      const countyCounts = {};
+      records.forEach((r) => {
+        const st = r.activityStatus || "نامشخص";
+        statusCounts[st] = (statusCounts[st] || 0) + 1;
+        const co = r.county || "نامشخص";
+        countyCounts[co] = (countyCounts[co] || 0) + 1;
+      });
+
+      const statusCtx = document.getElementById("statusPieChart")?.getContext("2d");
+      if (statusCtx) {
+        if (adminCharts.status) adminCharts.status.destroy();
+        adminCharts.status = new Chart(statusCtx, {
+          type: "pie",
+          data: {
+            labels: Object.keys(statusCounts),
+            datasets: [{ data: Object.values(statusCounts) }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      const countyCtx = document.getElementById("countyBarChart")?.getContext("2d");
+      if (countyCtx) {
+        if (adminCharts.county) adminCharts.county.destroy();
+        adminCharts.county = new Chart(countyCtx, {
+          type: "bar",
+          data: {
+            labels: Object.keys(countyCounts),
+            datasets: [{ label: "تعداد جلسه", data: Object.values(countyCounts) }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
     function applyAnalyticsAndFilter() {
       const filtered = getFilteredRecords();
+      const totalPop = filtered.reduce((s, r) => s + (Number(r.fixedMembersCount || 0) || Number(r.avgAttendeesCount || 0)), 0);
       document.getElementById("filteredStatsSummary").innerHTML = `
-        <div class="p-3 rounded-xl bg-white border border-slate-200"><div class="text-[11px] text-slate-500">تعداد جلسات</div><div class="text-base font-black text-slate-800">${toPersianDigits(filtered.length)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">جلسات فیلترشده</div><div class="text-base font-black">${toPersianDigits(filtered.length)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">جمعیت کل</div><div class="text-base font-black">${toPersianDigits(totalPop)}</div></div>
       `;
+
+      const byCounty = {};
+      filtered.forEach((r) => {
+        const c = r.county || "نامشخص";
+        byCounty[c] = (byCounty[c] || 0) + 1;
+      });
+      document.getElementById("countyBreakdownContainer").innerHTML = Object.entries(byCounty)
+        .map(([k, v]) => `<span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-950">${escapeHtml(k)}: ${toPersianDigits(v)}</span>`)
+        .join("");
+
       renderAdminRecords(filtered);
+      renderCharts(filtered);
     }
 
     function renderAdminDashboard() {
-      const allRecords = getSavedRecords();
-      document.getElementById("kpiTotalSessions").textContent = toPersianDigits(allRecords.length);
-      document.getElementById("kpiLiaisonsCount").textContent = toPersianDigits(getSavedLiaisons().length);
-      document.getElementById("kpiNeighborhoodsCount").textContent = toPersianDigits(new Set(allRecords.map((r) => r.neighborhood || r.cityOrVillage).filter(Boolean)).size);
-      document.getElementById("kpiSessionPopulationAvg").textContent = toPersianDigits(allRecords.reduce((s, r) => s + Number(r.fixedMembersCount || 0), 0));
-      document.getElementById("kpiCountiesCount").textContent = toPersianDigits(new Set(allRecords.map((r) => r.county).filter(Boolean)).size);
+      const all = getSavedRecords();
+      const liaisons = getSavedLiaisons();
+      document.getElementById("kpiTotalSessions").textContent = toPersianDigits(all.length);
+      document.getElementById("kpiLiaisonsCount").textContent = toPersianDigits(liaisons.length);
+      document.getElementById("kpiNeighborhoodsCount").textContent = toPersianDigits(new Set(all.map((r) => r.neighborhood || r.cityOrVillage).filter(Boolean)).size);
+      document.getElementById("kpiSessionPopulationAvg").textContent = toPersianDigits(all.reduce((s, r) => s + (Number(r.fixedMembersCount || 0) || Number(r.avgAttendeesCount || 0)), 0));
+      document.getElementById("kpiCountiesCount").textContent = toPersianDigits(new Set(all.map((r) => r.county).filter(Boolean)).size);
+      renderLiaisonsList();
+      renderCallLogs();
       applyAnalyticsAndFilter();
     }
 
     function renderAdminRecords(records) {
       const tbody = document.getElementById("adminRecordsTableBody");
       const mobileList = document.getElementById("adminMobileCardsList");
-      if (!tbody || !mobileList) return;
       if (!records.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-500 text-sm">هیچ جلسه‌ای یافت نشد.</td></tr>`;
-        mobileList.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">هیچ جلسه‌ای یافت نشد.</div>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-500">هیچ جلسه‌ای یافت نشد.</td></tr>`;
+        mobileList.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">هیچ جلسه‌ای یافت نشد.</div>`;
         return;
       }
+
       tbody.innerHTML = records.map((r) => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="p-3.5 font-mono font-bold text-xs text-slate-800" dir="ltr">${r.trackingCode || "-"}</td>
-          <td class="p-3.5 font-bold text-slate-900">${r.sessionName || "-"}</td>
-          <td class="p-3.5 text-slate-700">${r.hostFullName || "-"}</td>
-          <td class="p-3.5 font-bold text-emerald-900">${formatSessionPopulationLabel(r)}</td>
-          <td class="p-3.5 text-slate-700">${r.county || "-"}</td>
-          <td class="p-3.5 text-slate-700">${formatSessionNeighborhoodVillageLabel(r)}</td>
-          <td class="p-3.5 text-slate-700">${formatSessionScheduleLabel(r)}</td>
-          <td class="p-3.5 text-center">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="openRecordDetail('${r.trackingCode}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold">جزئیات</button>
-              <button type="button" onclick="downloadSessionIdCardPng('${r.trackingCode}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-900 text-xs font-bold">شناسنامه</button>
-              <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button>
-            </div>
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs font-bold" dir="ltr">${escapeHtml(r.trackingCode || "-")}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(r.sessionName || "-")}</td>
+          <td class="p-3 text-slate-700">${escapeHtml(r.hostFullName || "-")}</td>
+          <td class="p-3 font-bold text-emerald-900">${escapeHtml(formatSessionPopulationLabel(r))}</td>
+          <td class="p-3 text-slate-700">${escapeHtml(r.county || "-")}</td>
+          <td class="p-3 text-slate-700">${escapeHtml(formatSessionNeighborhoodVillageLabel(r))}</td>
+          <td class="p-3 text-slate-700">${escapeHtml(formatSessionScheduleLabel(r))}</td>
+          <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+            <button type="button" onclick="openRecordDetail('${escapeJsSingle(r.trackingCode)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold">جزئیات</button>
+            <button type="button" onclick="downloadSessionIdCardPng('${escapeJsSingle(r.trackingCode)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 text-xs font-bold">شناسنامه</button>
+            <button type="button" onclick="deleteSessionRecord('${escapeJsSingle(r.trackingCode)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button>
           </td>
         </tr>
       `).join("");
+
       mobileList.innerHTML = records.map((r) => `
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between"><span class="font-black text-sm">${r.sessionName || "-"}</span><span dir="ltr" class="font-mono text-xs bg-slate-100 px-2 py-1 rounded">${r.trackingCode || "-"}</span></div>
-          <div class="text-xs text-slate-600">مسئول: ${r.hostFullName || "-"} | شهرستان: ${r.county || "-"}</div>
-          <div class="flex gap-2 pt-2">
-            <button type="button" onclick="openRecordDetail('${r.trackingCode}')" class="h-8 px-3 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold">جزئیات</button>
-            <button type="button" onclick="deleteSessionRecord('${r.trackingCode}')" class="h-8 px-3 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm">${escapeHtml(r.sessionName || "-")}</span>
+            <span dir="ltr" class="font-mono text-xs bg-white px-2 py-1 rounded border">${escapeHtml(r.trackingCode || "-")}</span>
+          </div>
+          <div class="text-xs text-slate-600">مسئول: ${escapeHtml(r.hostFullName || "-")} | شهرستان: ${escapeHtml(r.county || "-")}</div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="openRecordDetail('${escapeJsSingle(r.trackingCode)}')" class="h-8 px-3 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">جزئیات</button>
+            <button type="button" onclick="downloadSessionIdCardPng('${escapeJsSingle(r.trackingCode)}')" class="h-8 px-3 rounded-lg bg-amber-100 text-amber-950 text-xs font-bold">شناسنامه</button>
+            <button type="button" onclick="deleteSessionRecord('${escapeJsSingle(r.trackingCode)}')" class="h-8 px-3 rounded-lg bg-red-100 text-red-800 text-xs font-bold">حذف</button>
           </div>
         </div>
       `).join("");
@@ -2148,12 +1828,18 @@
     function openRecordDetail(trackingCode) {
       const rec = getSavedRecords().find((r) => r.trackingCode === trackingCode);
       if (!rec) return;
-      document.getElementById("detailModalTitle").textContent = `پرونده جلسه: ${rec.sessionName} (${rec.trackingCode})`;
+      document.getElementById("detailModalTitle").textContent = `پرونده جلسه: ${rec.sessionName || "-"} (${rec.trackingCode || "-"})`;
       document.getElementById("detailModalBody").innerHTML = `
-        <div><strong>مسئول جلسه:</strong> ${rec.hostFullName || "-"} (${toPersianDigits(rec.hostPhone || "-")})</div>
-        <div><strong>رابط قرآنی:</strong> ${rec.liaisonFullName || "-"} (${toPersianDigits(rec.liaisonPhone || "-")})</div>
-        <div><strong>شهرستان و محل:</strong> ${rec.county || "-"} — ${rec.cityOrVillage || "-"} (${rec.neighborhood || "-"})</div>
-        <div><strong>جلسات قرآن اطراف:</strong> ${rec.hasNearbySessions || "-"}${rec.nearbySessionsDetails ? ` — <strong>${rec.nearbySessionsDetails}</strong>` : ""}</div>
+        <div><strong>سمت تکمیل‌کننده:</strong> ${escapeHtml(rec.submitterRole || "-")}</div>
+        <div><strong>رابط قرآنی:</strong> ${escapeHtml(rec.liaisonFullName || "-")} (${escapeHtml(toPersianDigits(rec.liaisonPhone || "-"))})</div>
+        <div><strong>مسئول جلسه:</strong> ${escapeHtml(rec.hostFullName || "-")} (${escapeHtml(toPersianDigits(rec.hostPhone || "-"))})</div>
+        <div><strong>شهرستان و محل:</strong> ${escapeHtml(rec.county || "-")} — ${escapeHtml(rec.cityOrVillage || "-")} (${escapeHtml(rec.neighborhood || "-")})</div>
+        <div><strong>وضعیت و زمان‌بندی:</strong> ${escapeHtml(formatSessionScheduleLabel(rec))}</div>
+        <div><strong>اعضا:</strong> ثابت ${escapeHtml(toPersianDigits(rec.fixedMembersCount || 0))} | میانگین حضور ${escapeHtml(toPersianDigits(rec.avgAttendeesCount || 0))}</div>
+        <div><strong>فعالیت‌های قرآنی:</strong> ${escapeHtml((rec.quranActivities || []).join("، ") || "-")}</div>
+        <div><strong>نیازهای حمایتی:</strong> ${escapeHtml((rec.supportNeeds || []).join("، ") || "-")}</div>
+        <div><strong>فعالیت‌های اجتماعی:</strong> ${escapeHtml((rec.socialActivities || []).join("، ") || "-")}</div>
+        <div><strong>جلسات قرآن اطراف:</strong> ${escapeHtml(rec.hasNearbySessions || "-")}${rec.nearbySessionsDetails ? ` — ${escapeHtml(rec.nearbySessionsDetails)}` : ""}</div>
       `;
       document.getElementById("recordDetailModal").classList.remove("hidden");
     }
@@ -2167,32 +1853,81 @@
       markSessionDeleted(trackingCode);
       saveRecordsToLocal(getSavedRecords().filter((r) => r.trackingCode !== trackingCode));
       renderAdminDashboard();
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "deleteSession", pass: getAdminPasscode(), trackingCode })
-      }).catch(() => {});
+      await postToAppsScript({ action: "deleteSession", pass: getAdminPasscode(), trackingCode });
     }
 
-    function exportRecordsToExcel() {
-      const records = getFilteredRecords();
-      const headers = ["کد رهگیری", "نام جلسه", "مسئول جلسه", "شماره مسئول", "شهرستان", "محله", "جلسات اطراف"];
-      const rows = records.map((r) => [r.trackingCode, r.sessionName, r.hostFullName, r.hostPhone, r.county, r.neighborhood, r.nearbySessionsDetails || r.hasNearbySessions || ""]);
-      const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    function exportCsvFile(filename, headers, rows) {
+      const csv = "\uFEFF" + [headers, ...rows]
+        .map((row) => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "golestan-quran-sessions.csv";
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
     }
 
+    function exportRecordsToExcel() {
+      const records = getFilteredRecords();
+      const headers = ["کد رهگیری", "نام جلسه", "مسئول جلسه", "شماره مسئول", "رابط قرآنی", "شماره رابط", "شهرستان", "محله / روستا", "زمان برگزاری", "اعضای ثابت", "میانگین حاضران"];
+      const rows = records.map((r) => [
+        r.trackingCode, r.sessionName, r.hostFullName, r.hostPhone,
+        r.liaisonFullName, r.liaisonPhone, r.county,
+        formatSessionNeighborhoodVillageLabel(r), formatSessionScheduleLabel(r),
+        r.fixedMembersCount || 0, r.avgAttendeesCount || 0
+      ]);
+      exportCsvFile("golestan-quran-sessions.csv", headers, rows);
+    }
+
+    function exportLiaisonsToExcel() {
+      const liaisons = getSavedLiaisons();
+      const headers = ["نام و نام خانوادگی", "شماره همراه", "شهرستان"];
+      const rows = liaisons.map((l) => [l.fullName, l.phone, l.county]);
+      exportCsvFile("golestan-quran-liaisons.csv", headers, rows);
+    }
+
+    function seedSampleData() {
+      const sample = {
+        trackingCode: "GLQ-1405-9001",
+        createdAt: new Date().toLocaleString("fa-IR"),
+        submitterRole: "رابط قرآنی",
+        liaisonPhone: "09111234567",
+        liaisonFullName: "سید علی حسینی",
+        county: "گرگان",
+        sessionName: "محفل قرآنی کوثر",
+        hostFullName: "محمد رضایی",
+        hostPhone: "09119876543",
+        cityOrVillage: "گرگان",
+        venueType: "منزل شخصی",
+        neighborhood: "عدالت",
+        activityStatus: "هفتگی",
+        meetingDays: ["دوشنبه"],
+        sessionStartTime: "18:00",
+        sessionEndTime: "19:30",
+        usualTimeRange: "18:00 تا 19:30",
+        fixedMembersCount: 25,
+        avgAttendeesCount: 22,
+        quranActivities: ["تجوید و صوت و لحن", "فهم و تفسیر قرآن"],
+        socialActivities: ["کمک‌مؤمنانه و بسته‌های معیشتی"],
+        hasNearbySessions: "خیر"
+      };
+      unmarkSessionDeleted(sample.trackingCode);
+      const list = getSavedRecords().filter((r) => r.trackingCode !== sample.trackingCode);
+      list.unshift(sample);
+      saveRecordsToLocal(list);
+      upsertLocalLiaison(sample.liaisonPhone, sample.liaisonFullName, sample.county);
+      renderAdminDashboard();
+    }
+
     function clearAllLocalData() {
-      if (!confirm("تمام اطلاعات محلی پاک شوند؟")) return;
+      if (!confirm("تمام اطلاعات ذخیره‌شده محلی در این مرورگر پاک شوند؟")) return;
       localStorage.removeItem(STORAGE_KEY_SESSIONS);
       localStorage.removeItem(STORAGE_KEY_LIAISONS);
+      localStorage.removeItem(STORAGE_KEY_CALL_LOGS);
       localStorage.removeItem(STORAGE_KEY_DELETED_SESSIONS);
+      localStorage.removeItem(STORAGE_KEY_DELETED_LIAISONS);
       renderAdminDashboard();
     }
 
@@ -2202,10 +1937,13 @@
         const btn = document.getElementById(`adminTabBtn-${k}`);
         if (btn) {
           btn.className = k === tabKey
-            ? "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
-            : "admin-main-tab flex-1 min-w-[110px] h-11 px-3.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200/80 text-xs sm:text-sm font-extrabold transition";
+            ? "flex-1 min-w-[100px] h-11 px-3 rounded-xl bg-razavi-emerald text-white text-xs sm:text-sm font-extrabold transition"
+            : "flex-1 min-w-[100px] h-11 px-3 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition";
         }
       });
+      if (tabKey === "reports") {
+        applyAnalyticsAndFilter();
+      }
     }
 
     function initApp() {
