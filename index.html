@@ -80,7 +80,9 @@
             }
           }
         });
-      } catch (e) {}
+      } catch (e) {
+        console.warn("خطا در همگام‌سازی با شیت گوگل:", e);
+      }
       if (matches.length === 0) {
         try {
           const rList = typeof getSavedRecords === "function" ? getSavedRecords() : [];
@@ -3530,6 +3532,21 @@
       syncContactSelectWithSequence();
     }
 
+    function escapeJsAttrStr(val) {
+      return String(val ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeHtmlAttr(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function renderGroupsManagementBar() {
       const box = document.getElementById("groupsManagementBadges");
       if (!box) return;
@@ -3537,11 +3554,13 @@
       box.innerHTML = groups.map((g) => {
         const isBase = ["رابطین", "مسئولین جلسات", "جانشین", "فعالین قرآنی و فرهنگی"].includes(g);
         const isSelected = activeCallCategory === g;
+        const safeJsG = escapeJsAttrStr(g);
+        const safeHtmlG = escapeHtmlAttr(g);
         return `
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs ${isSelected ? "bg-indigo-100 border-indigo-400 text-indigo-950 font-extrabold" : "bg-white border-slate-200 text-slate-700 font-bold"}">
-            <button type="button" onclick="activeCallCategory='${g.replace(/'/g, "\'")}'; populateGroupSelects(); renderCategorizedDirectoryList();" class="hover:underline">${g}</button>
-            <button type="button" onclick="renameContactGroup('${String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" title="ویرایش گروه" class="text-[11px] text-amber-700 hover:text-amber-900 px-1">✏</button>
-            ${!isBase ? `<button type="button" onclick="deleteContactGroup('${String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" title="حذف گروه" class="text-[11px] text-red-600 hover:text-red-800 px-0.5">✕</button>` : ""}
+            <button type="button" onclick="activeCallCategory='${safeJsG}'; populateGroupSelects(); renderCategorizedDirectoryList();" class="hover:underline">${safeHtmlG}</button>
+            <button type="button" onclick="renameContactGroup('${safeJsG}')" title="ویرایش گروه" class="text-[11px] text-amber-700 hover:text-amber-900 px-1">✏</button>
+            ${!isBase ? `<button type="button" onclick="deleteContactGroup('${safeJsG}')" title="حذف گروه" class="text-[11px] text-red-600 hover:text-red-800 px-0.5">✕</button>` : ""}
           </div>
         `;
       }).join("");
@@ -4114,6 +4133,18 @@
       return digits;
     }
 
+    function normalizeCode(val) {
+      if (!val) return "";
+      const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      let str = String(val).replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+      for (let i = 0; i < 10; i++) {
+        str = str.split(persianDigits[i]).join(String(i));
+        str = str.split(arabicDigits[i]).join(String(i));
+      }
+      return str.toUpperCase();
+    }
+
     function toPersianDigits(val) {
       const map = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
       return String(val ?? "").replace(/\d/g, (d) => map[Number(d)]);
@@ -4497,12 +4528,14 @@
       if (stepNum === 4) {
         const fixedRaw = (document.getElementById("fixedMembersCount")?.value ?? "").trim();
         const avgRaw = (document.getElementById("avgAttendeesCount")?.value ?? "").trim();
-        if (fixedRaw === "" || Number(fixedRaw) < 0) {
-          showValidationError("لطفاً تعداد اعضای ثابت جلسه را وارد نمایید.");
+        const fixedNum = Number(fixedRaw);
+        const avgNum = Number(avgRaw);
+        if (fixedRaw === "" || Number.isNaN(fixedNum) || fixedNum < 0) {
+          showValidationError("لطفاً تعداد اعضای ثابت جلسه را به‌صورت عدد معتبر وارد نمایید.");
           return false;
         }
-        if (avgRaw === "" || Number(avgRaw) < 0) {
-          showValidationError("لطفاً میانگین حاضران در هر جلسه را وارد نمایید.");
+        if (avgRaw === "" || Number.isNaN(avgNum) || avgNum < 0) {
+          showValidationError("لطفاً میانگین حاضران در هر جلسه را به‌صورت عدد معتبر وارد نمایید.");
           return false;
         }
         return true;
@@ -4596,13 +4629,27 @@
       if (!liaison || !liaison.fullName) return;
       const nameInput = document.getElementById("liaisonFullName");
       const countySelect = document.getElementById("countySelect");
+      const deputyNameInput = document.getElementById("deputyLiaisonName");
+      const deputyPhoneInput = document.getElementById("deputyLiaisonPhone");
 
       nameInput.value = liaison.fullName;
       if (liaison.county) {
         countySelect.value = liaison.county;
       }
+      if (deputyNameInput && liaison.deputyName) {
+        deputyNameInput.value = liaison.deputyName;
+      }
+      if (deputyPhoneInput && liaison.deputyPhone) {
+        deputyPhoneInput.value = liaison.deputyPhone;
+      }
 
-      upsertLocalLiaison(liaison.phone, liaison.fullName, liaison.county);
+      upsertLocalLiaison(
+        liaison.phone,
+        liaison.fullName,
+        liaison.county,
+        liaison.deputyName || deputyNameInput?.value || "",
+        liaison.deputyPhone || deputyPhoneInput?.value || ""
+      );
       setLookupBadge(
         "found",
         `رابط شناسایی شد: ${liaison.fullName}${liaison.county ? " (" + liaison.county + ")" : ""} — اطلاعات به‌طور خودکار تکمیل شد.`
@@ -4616,60 +4663,29 @@
         return;
       }
 
-      if (GOOGLE_SCRIPT_URL) {
-        clearTimeout(liaisonLookupTimer);
-        setLookupBadge("checking", "در حال استعلام شماره رابط از شیت...");
-        liaisonLookupTimer = setTimeout(async () => {
-          try {
-            const url = `${GOOGLE_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(clean)}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            if (data && data.status === "found" && data.liaison) {
-              applyFoundLiaison(data.liaison);
-              return;
-            }
-          } catch (e) {}
+      if (!GOOGLE_SCRIPT_URL) {
+        setLookupBadge("info", "این شماره جدید است. نام و شهرستان رابط را وارد نمایید.");
+        return;
+      }
 
-          const localLiaisons = getSavedLiaisons();
-          const matchedLiaison = localLiaisons.find((l) => normalizePhone(l.phone) === clean);
-          if (matchedLiaison) {
-            applyFoundLiaison(matchedLiaison);
+      clearTimeout(liaisonLookupTimer);
+      setLookupBadge("checking", "در حال استعلام شماره رابط از شیت...");
+      liaisonLookupTimer = setTimeout(async () => {
+        try {
+          const url = `${GOOGLE_SCRIPT_URL}?action=checkLiaison&phone=${encodeURIComponent(clean)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (typeof currentStep !== "undefined" && currentStep !== 1) return;
+          if (data && data.status === "found" && data.liaison) {
+            applyFoundLiaison(data.liaison);
             return;
           }
-
-          const matchedRecord = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
-          if (matchedRecord) {
-            applyFoundLiaison({
-              phone: clean,
-              fullName: matchedRecord.liaisonFullName,
-              county: matchedRecord.county || ""
-            });
-            return;
-          }
-
-          setLookupBadge("info", "این شماره جدید است. نام و شهرستان رابط را وارد نمایید تا پس از ثبت ذخیره شود.");
-        }, 350);
-        return;
-      }
-
-      const localLiaisons = getSavedLiaisons();
-      const matchedLiaison = localLiaisons.find((l) => normalizePhone(l.phone) === clean);
-      if (matchedLiaison) {
-        applyFoundLiaison(matchedLiaison);
-        return;
-      }
-
-      const matchedRecord = getSavedRecords().find((r) => normalizePhone(r.liaisonPhone) === clean && r.liaisonFullName);
-      if (matchedRecord) {
-        applyFoundLiaison({
-          phone: clean,
-          fullName: matchedRecord.liaisonFullName,
-          county: matchedRecord.county || ""
-        });
-        return;
-      }
-
-      setLookupBadge("info", "این شماره جدید است. نام و شهرستان رابط را وارد نمایید.");
+          setLookupBadge("info", "این شماره روی شیت ثبت نشده است. نام و شهرستان رابط را وارد نمایید.");
+        } catch (e) {
+          if (typeof currentStep !== "undefined" && currentStep !== 1) return;
+          setLookupBadge("info", "امکان استعلام از شیت وجود نداشت. نام و شهرستان رابط را وارد نمایید.");
+        }
+      }, 350);
     }
 
     function addStaffMemberCard(initialData = null) {
@@ -4710,7 +4726,7 @@
             <label class="block text-[11px] font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
             <input
               type="text"
-              value="${nameVal.replace(/"/g, "&quot;")}"
+              value="${escapeHtmlAttr(nameVal)}"
               placeholder="نام مربی یا روحانی"
               class="staff-name-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs outline-none"
             />
@@ -4721,7 +4737,7 @@
             <input
               type="tel"
               dir="ltr"
-              value="${phoneVal.replace(/"/g, "&quot;")}"
+              value="${escapeHtmlAttr(phoneVal)}"
               placeholder="0912..."
               class="staff-phone-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-left text-xs font-semibold outline-none"
             />
@@ -4809,7 +4825,7 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label>
             <input
               type="text"
-              value="${(initialData?.name || "").replace(/"/g, "&quot;")}"
+              value="${escapeHtmlAttr(initialData?.name || "")}"
               placeholder="نام فرد توانمند"
               class="talent-name-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
             />
@@ -4820,7 +4836,7 @@
             <input
               type="tel"
               dir="ltr"
-              value="${(initialData?.phone || "").replace(/"/g, "&quot;")}"
+              value="${escapeHtmlAttr(initialData?.phone || "")}"
               placeholder="0912..."
               class="talent-phone-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-left text-xs sm:text-sm font-semibold"
             />
@@ -4830,7 +4846,7 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">رده سنی یا توضیح کوتاه</label>
             <input
               type="text"
-              value="${(initialData?.ageOrNote || "").replace(/"/g, "&quot;")}"
+              value="${escapeHtmlAttr(initialData?.ageOrNote || "")}"
               placeholder="مثلاً: نوجوان ۱۵ ساله یا دانشجو"
               class="talent-note-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
             />
@@ -4848,7 +4864,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">سایر توانمندی‌ها (در صورت وجود)</label>
           <input
             type="text"
-            value="${(initialData?.otherSkill || "").replace(/"/g, "&quot;")}"
+            value="${escapeHtmlAttr(initialData?.otherSkill || "")}"
             placeholder="سایر مهارت‌ها یا استعدادها..."
             class="talent-other-skill-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
           />
@@ -5143,6 +5159,12 @@
       document.getElementById("countySelect").value = keepCounty;
       if (document.getElementById("deputyLiaisonName")) document.getElementById("deputyLiaisonName").value = keepDeputyName;
       if (document.getElementById("deputyLiaisonPhone")) document.getElementById("deputyLiaisonPhone").value = keepDeputyPhone;
+
+      const lookupStatusEl = document.getElementById("liaisonLookupStatus");
+      if (lookupStatusEl) {
+        lookupStatusEl.textContent = "";
+        lookupStatusEl.className = "hidden text-xs font-bold px-3.5 py-2.5 rounded-xl border";
+      }
 
       document.getElementById("submissionReceiptPanel").classList.add("hidden");
       document.getElementById("wizardFooterButtons").classList.remove("hidden");
@@ -5710,11 +5732,12 @@
       });
       saveRecordsToLocal(updatedRecords);
 
-      if (GOOGLE_SCRIPT_URL && p) {
+      if (GOOGLE_SCRIPT_URL && (p || targetName)) {
         await postToAppsScript({
           action: "deleteLiaison",
           pass: getAdminPasscode(),
-          phone: p
+          phone: p,
+          fullName: targetName
         });
       }
 
@@ -5740,27 +5763,33 @@
       }
 
       container.innerHTML = liaisons.map((l) => {
+        const safeName = escapeHtmlAttr(l.fullName || "");
+        const safeCounty = escapeHtmlAttr(l.county || "-");
+        const safePhoneHtml = escapeHtmlAttr(l.phone || "");
+        const safePhoneJs = escapeJsAttrStr(l.phone || "");
+        const safeDepName = escapeHtmlAttr(l.deputyName || "ثبت‌شده");
+        const safeDepPhone = escapeHtmlAttr(l.deputyPhone || "");
         const depLine = (l.deputyName || l.deputyPhone)
-          ? `<div class="text-[11px] text-teal-800 font-semibold mt-0.5">جانشین: ${l.deputyName || "ثبت‌شده"}${l.deputyPhone ? ` (<span dir="ltr">${l.deputyPhone}</span>)` : ""}</div>`
+          ? `<div class="text-[11px] text-teal-800 font-semibold mt-0.5">جانشین: ${safeDepName}${l.deputyPhone ? ` (<span dir="ltr">${safeDepPhone}</span>)` : ""}</div>`
           : "";
         return `
           <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 truncate">${l.fullName}</div>
-              <div class="text-[11px] text-slate-500">${l.county || "-"} • <span dir="ltr" class="font-mono">${l.phone}</span></div>
+              <div class="text-xs font-extrabold text-slate-800 truncate">${safeName}</div>
+              <div class="text-[11px] text-slate-500">${safeCounty} • <span dir="ltr" class="font-mono">${safePhoneHtml}</span></div>
               ${depLine}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onclick="openEditLiaisonForm('${l.phone}')"
+                onclick="openEditLiaisonForm('${safePhoneJs}')"
                 class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition"
               >
                 ویرایش
               </button>
               <button
                 type="button"
-                onclick="deleteLiaisonByPhone('${l.phone}')"
+                onclick="deleteLiaisonByPhone('${safePhoneJs}')"
                 class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold transition"
               >
                 حذف
@@ -6391,6 +6420,19 @@
       const nearbySessionsDetails = hasNearbySessions === "بله"
         ? (document.getElementById("editSessionNearbyDetailsInput")?.value || "").trim()
         : "";
+      let nearbySessionName = "";
+      let nearbySessionLeaderName = "";
+      let nearbySessionPhone = "";
+      let nearbySessionAddress = "";
+      if (hasNearbySessions === "بله" && nearbySessionsDetails) {
+        nearbySessionsDetails.split("|").forEach((part) => {
+          const p = part.trim();
+          if (p.startsWith("اسم جلسه:")) nearbySessionName = p.replace("اسم جلسه:", "").trim();
+          else if (p.startsWith("مسئول:")) nearbySessionLeaderName = p.replace("مسئول:", "").trim();
+          else if (p.startsWith("تماس:")) nearbySessionPhone = normalizePhone(p.replace("تماس:", "").trim());
+          else if (p.startsWith("آدرس:")) nearbySessionAddress = p.replace("آدرس:", "").trim();
+        });
+      }
       const extraNotesText = (document.getElementById("editSessionExtraNotesInput")?.value || "").trim();
 
       const rawTalentsText = (document.getElementById("editSessionTalentsSummaryInput")?.value || "").trim();
@@ -6422,8 +6464,9 @@
       }
 
       let updatedRec = null;
+      const normTargetCode = normalizeCode(code);
       const records = getSavedRecords().map((r) => {
-        if (r.trackingCode === code) {
+        if (normalizeCode(r.trackingCode) === normTargetCode) {
           updatedRec = {
             ...r,
             submitterRole,
@@ -6458,7 +6501,12 @@
             institutionCoopStatus,
             canSolveSocialIssues,
             hasNearbySessions,
+            nearbySessionName,
+            nearbySessionLeaderName,
+            nearbySessionPhone,
+            nearbySessionAddress,
             nearbySessionsDetails,
+            staff: Array.isArray(r.staff) ? r.staff : [],
             talents: rawTalentsText ? parsedTalents : r.talents,
             extraNotesText
           };
@@ -6486,12 +6534,12 @@
     }
 
     async function deleteSessionByCode(trackingCode) {
-      const code = String(trackingCode || "").trim();
+      const code = normalizeCode(trackingCode);
       if (!code) return;
       if (!confirm(`آیا از حذف جلسه با کد رهگیری «${code}» اطمینان دارید؟`)) return;
 
       markSessionDeleted(code);
-      const remaining = getSavedRecords().filter((r) => String(r.trackingCode || "").trim() !== code);
+      const remaining = getSavedRecords().filter((r) => normalizeCode(r.trackingCode) !== code);
       saveRecordsToLocal(remaining);
 
       if (GOOGLE_SCRIPT_URL) {
@@ -6520,10 +6568,14 @@
       localStorage.removeItem("golestan_quran_deleted_liaisons_v1");
 
       if (GOOGLE_SCRIPT_URL) {
-        await postToAppsScript({
-          action: "clearAllSheets",
-          pass: getAdminPasscode()
-        });
+        try {
+          await postToAppsScript({
+            action: "clearAllSheets",
+            pass: getAdminPasscode()
+          });
+        } catch (err) {
+          alert("داده‌های محلی پاک شدند، اما ارتباط با شیت گوگل با خطا مواجه شد. لطفاً وضعیت اتصال و انتشار اسکریپت را بررسی کنید.");
+        }
       }
 
       renderLiaisonsList();
