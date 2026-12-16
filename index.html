@@ -56,7 +56,7 @@
     }
 
     function formatSessionPopulationLabel(rec) {
-      const totalPop = Number(rec?.avgAttendeesCount || 0) || Number(rec?.fixedMembersCount || 0);
+      const totalPop = Number(rec?.fixedMembersCount || 0) || Number(rec?.avgAttendeesCount || 0);
       const fa = (v) => (typeof toPersianDigits === "function" ? toPersianDigits(String(v ?? "")) : String(v ?? ""));
       return `${fa(totalPop)} نفر`;
     }
@@ -391,7 +391,7 @@
 
       // 7. Requested Items Grid
       const hostLabel = rec.hostFullName || "-";
-      const totalPop = Number(rec.avgAttendeesCount || 0) || Number(rec.fixedMembersCount || 0);
+      const totalPop = Number(rec.fixedMembersCount || 0) || Number(rec.avgAttendeesCount || 0);
       const populationLabel = `${toFa(totalPop)} نفر`;
       const countyLabel = rec.county || "-";
 
@@ -1378,6 +1378,7 @@
                 </label>
                 <select
                   id="hasNearbySessions"
+                  onchange="toggleNearbySessionsDetailsBox()"
                   class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-sm text-slate-800"
                 >
                   <option value="">انتخاب کنید...</option>
@@ -1385,6 +1386,18 @@
                   <option value="خیر">خیر</option>
                   <option value="اطلاع ندارم">اطلاع ندارم</option>
                 </select>
+              </div>
+
+              <div id="nearbySessionsDetailsBox" class="hidden p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                <label for="nearbySessionsDetails" class="block text-xs sm:text-sm font-bold text-razavi-emerald">
+                  مشخصات جلسه یا جلسات قرآن اطراف <span class="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="nearbySessionsDetails"
+                  rows="3"
+                  placeholder="نام جلسه، نام مسئول یا میزبان، محل برگزاری (مسجد/منزل/محله) و روز برگزاری را بنویسید..."
+                  class="w-full p-3.5 rounded-xl border border-emerald-300 bg-white focus:border-razavi-emerald focus:ring-4 focus:ring-emerald-500/10 outline-none transition text-xs sm:text-sm resize-y"
+                ></textarea>
               </div>
             </div>
           </div>
@@ -2656,13 +2669,18 @@
           </div>
           <div>
             <label for="editSessionHasNearbyInput" class="block text-xs font-bold text-slate-700 mb-1">جلسات قرآن دیگر در محله</label>
-            <select id="editSessionHasNearbyInput" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
+            <select id="editSessionHasNearbyInput" onchange="toggleEditNearbySessionsBox()" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600">
               <option value="">انتخاب کنید...</option>
               <option value="بله">بله</option>
               <option value="خیر">خیر</option>
               <option value="اطلاع ندارم">اطلاع ندارم</option>
             </select>
           </div>
+        </div>
+
+        <div id="editSessionNearbyDetailsBox" class="hidden p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+          <label for="editSessionNearbyDetailsInput" class="block text-xs font-bold text-sky-900">مشخصات جلسه یا جلسات قرآن اطراف</label>
+          <textarea id="editSessionNearbyDetailsInput" rows="2" placeholder="نام جلسه، نام مسئول یا میزبان، محل برگزاری و روز برگزاری..." class="w-full p-3 rounded-xl border border-sky-300 bg-white outline-none focus:border-sky-600 text-xs sm:text-sm"></textarea>
         </div>
 
         <div>
@@ -4429,6 +4447,11 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
           showValidationError("لطفاً وضعیت وجود جلسات قرآن دیگر در اطراف یا محله را مشخص نمایید.");
           return false;
         }
+        const nearbyDetails = (document.getElementById("nearbySessionsDetails")?.value || "").trim();
+        if (hasNearby === "بله" && !nearbyDetails) {
+          showValidationError("لطفاً مشخصات جلسه یا جلسات قرآن اطراف را وارد نمایید.");
+          return false;
+        }
         return true;
       }
 
@@ -4720,6 +4743,18 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       return `GLQ-1405-${rnd}`;
     }
 
+    function toggleNearbySessionsDetailsBox() {
+      const val = document.getElementById("hasNearbySessions")?.value || "";
+      const box = document.getElementById("nearbySessionsDetailsBox");
+      if (box) box.classList.toggle("hidden", val !== "بله");
+    }
+
+    function toggleEditNearbySessionsBox() {
+      const val = document.getElementById("editSessionHasNearbyInput")?.value || "";
+      const box = document.getElementById("editSessionNearbyDetailsBox");
+      if (box) box.classList.toggle("hidden", val !== "بله");
+    }
+
     function buildRecordPayload() {
       const trackingCode = generateTrackingCode();
       const createdAt = new Date().toLocaleString("fa-IR");
@@ -4769,7 +4804,10 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         socialActivities: getCheckedValues("socialActivities"),
         otherSocialActivityText: document.getElementById("otherSocialActivityText").value.trim(),
         canSolveSocialIssues: document.getElementById("canSolveSocialIssues").value.trim(),
-        hasNearbySessions: document.getElementById("hasNearbySessions").value.trim()
+        hasNearbySessions: document.getElementById("hasNearbySessions").value.trim(),
+        nearbySessionsDetails: (document.getElementById("hasNearbySessions").value.trim() === "بله")
+          ? (document.getElementById("nearbySessionsDetails")?.value.trim() || "")
+          : ""
       };
     }
 
@@ -4877,6 +4915,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("staffCardsContainer").innerHTML = "";
       document.getElementById("talentsCardsContainer").innerHTML = "";
       refreshTalentsEmptyState();
+      toggleNearbySessionsDetailsBox();
       setLookupBadge("", "");
 
       document.getElementById("submissionReceiptPanel").classList.add("hidden");
@@ -5235,7 +5274,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       if (kpiTotalEl) kpiTotalEl.textContent = toPersianDigits(totalSessions);
       if (kpiLiaisonsEl) kpiLiaisonsEl.textContent = toPersianDigits(uniqueLiaisons.size);
       if (kpiNeighborhoodsEl) kpiNeighborhoodsEl.textContent = toPersianDigits(uniqueNeighborhoods.size);
-      if (kpiSessionPopEl) kpiSessionPopEl.textContent = toPersianDigits(sumAvg);
+      if (kpiSessionPopEl) kpiSessionPopEl.textContent = toPersianDigits(sumFixed);
       if (kpiCountiesEl) kpiCountiesEl.textContent = toPersianDigits(uniqueCounties.size);
 
       renderLiaisonsList();
@@ -5762,7 +5801,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
           <div><strong>نیازهای حمایتی:</strong> ${(rec.supportNeeds || []).join("، ") || "-"} ${rec.otherSupportNeedsText ? `(${rec.otherSupportNeedsText})` : ""}</div>
           <div><strong>فعالیت‌های اجتماعی:</strong> ${(rec.socialActivities || []).join("، ") || "-"} ${rec.otherSocialActivityText ? `(${rec.otherSocialActivityText})` : ""}</div>
           <div><strong>نقش در حل مسائل اجتماعی محله:</strong> ${rec.canSolveSocialIssues || "-"}</div>
-          <div><strong>جلسات قرآن دیگر در محله:</strong> ${rec.hasNearbySessions || "-"}</div>
+          <div><strong>جلسات قرآن دیگر در محله:</strong> ${rec.hasNearbySessions || "-"}${rec.hasNearbySessions === "بله" && rec.nearbySessionsDetails ? ` — <span class="text-emerald-800 font-semibold">${rec.nearbySessionsDetails}</span>` : ""}</div>
           ${rec.extraNotesText ? `<div><strong>توضیحات تکمیلی:</strong> ${rec.extraNotesText}</div>` : ""}
         </div>
 
@@ -5900,6 +5939,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
           r.otherSocialActivityText,
           r.canSolveSocialIssues,
           r.hasNearbySessions,
+          r.nearbySessionsDetails || "",
           (r.talents || []).length,
           talentSummary,
           r.extraNotesText
@@ -6312,6 +6352,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       document.getElementById("editSessionCoopStatusInput").value = rec.institutionCoopStatus || "";
       document.getElementById("editSessionCanSolveSocialInput").value = rec.canSolveSocialIssues || "";
       document.getElementById("editSessionHasNearbyInput").value = rec.hasNearbySessions || "";
+      const editNearbyDetEl = document.getElementById("editSessionNearbyDetailsInput");
+      if (editNearbyDetEl) editNearbyDetEl.value = rec.nearbySessionsDetails || "";
+      toggleEditNearbySessionsBox();
       document.getElementById("editSessionOtherSupportInput").value = rec.otherSupportNeedsText || "";
       document.getElementById("editSessionOtherSocialInput").value = rec.otherSocialActivityText || "";
 
@@ -6371,6 +6414,9 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
       const institutionCoopStatus = (document.getElementById("editSessionCoopStatusInput")?.value || "").trim();
       const canSolveSocialIssues = (document.getElementById("editSessionCanSolveSocialInput")?.value || "").trim();
       const hasNearbySessions = (document.getElementById("editSessionHasNearbyInput")?.value || "").trim();
+      const nearbySessionsDetails = hasNearbySessions === "بله"
+        ? (document.getElementById("editSessionNearbyDetailsInput")?.value || "").trim()
+        : "";
       const otherSupportNeedsText = (document.getElementById("editSessionOtherSupportInput")?.value || "").trim();
       const otherSocialActivityText = (document.getElementById("editSessionOtherSocialInput")?.value || "").trim();
 
@@ -6446,6 +6492,7 @@ const STORAGE_KEY_CUSTOM_GROUPS = "golestan_quran_custom_groups_v1";
         institutionCoopStatus,
         canSolveSocialIssues,
         hasNearbySessions,
+        nearbySessionsDetails,
         otherSupportNeedsText,
         otherSocialActivityText,
         talents,
