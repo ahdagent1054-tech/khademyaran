@@ -2747,8 +2747,8 @@
         </div>
 
         <div>
-          <label for="editSessionTalentsSummaryInput" class="block text-xs font-bold text-slate-700 mb-1">استعدادها و توانمندی‌ها (هر فرد در یک خط: نام | شماره | توضیح | توانمندی‌ها)</label>
-          <textarea id="editSessionTalentsSummaryInput" rows="2" placeholder="مثال: علی رضایی | 0912... | نوجوان | تلاوت قرآن، حفظ قرآن" class="w-full p-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600"></textarea>
+          <label for="editSessionTalentsSummaryInput" class="block text-xs font-bold text-slate-700 mb-1">استعدادها و توانمندی‌ها (هر فرد در یک خط: نام | شماره | توضیح | مدرک (دارد/ندارد) | توانمندی‌ها)</label>
+          <textarea id="editSessionTalentsSummaryInput" rows="2" placeholder="مثال: علی رضایی | 0912... | نوجوان | دارد | تلاوت قرآن، حفظ قرآن" class="w-full p-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-sky-600"></textarea>
         </div>
 
         <div>
@@ -4820,7 +4820,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">نام و نام خانوادگی</label>
             <input
@@ -4850,6 +4850,17 @@
               placeholder="مثلاً: نوجوان ۱۵ ساله یا دانشجو"
               class="talent-note-input w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm"
             />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">مدرک دارید یا ندارد</label>
+            <select
+              class="talent-certificate-select w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white focus:border-razavi-emerald outline-none text-xs sm:text-sm text-slate-800"
+            >
+              <option value="" ${!initialData?.hasCertificate ? "selected" : ""}>انتخاب کنید...</option>
+              <option value="دارد" ${initialData?.hasCertificate === "دارد" ? "selected" : ""}>دارد</option>
+              <option value="ندارد" ${initialData?.hasCertificate === "ندارد" ? "selected" : ""}>ندارد</option>
+            </select>
           </div>
         </div>
 
@@ -4898,14 +4909,16 @@
         const name = card.querySelector(".talent-name-input")?.value.trim() || "";
         const phone = normalizePhone(card.querySelector(".talent-phone-input")?.value || "");
         const ageOrNote = card.querySelector(".talent-note-input")?.value.trim() || "";
+        const hasCertificate = card.querySelector(".talent-certificate-select")?.value.trim() || "";
         const skills = Array.from(card.querySelectorAll('input[type="checkbox"]:checked')).map((cb) => cb.value);
         const otherSkill = card.querySelector(".talent-other-skill-input")?.value.trim() || "";
 
-        if (name || phone || ageOrNote || skills.length > 0 || otherSkill) {
+        if (name || phone || ageOrNote || hasCertificate || skills.length > 0 || otherSkill) {
           talents.push({
             name,
             phone,
             ageOrNote,
+            hasCertificate,
             skills,
             otherSkill
           });
@@ -5096,7 +5109,8 @@
         ? record.talents.map((t) => {
             const sk = [...(t.skills || [])];
             if (t.otherSkill) sk.push(t.otherSkill);
-            return `${t.name || "بدون نام"}${sk.length ? " (" + sk.join("، ") + ")" : ""}`;
+            const certPart = t.hasCertificate ? ` - مدرک: ${t.hasCertificate}` : "";
+            return `${t.name || "بدون نام"}${sk.length ? " (" + sk.join("، ") + ")" : ""}${certPart}`;
           }).join(" | ")
         : "ثبت نشده";
 
@@ -6220,6 +6234,7 @@
               <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
                 <div class="font-bold text-slate-800">${t.name || "بدون نام"} ${t.ageOrNote ? `<span class="text-xs font-normal text-slate-500">(${t.ageOrNote})</span>` : ""}</div>
                 ${t.phone ? `<div class="text-xs font-mono text-slate-600" dir="ltr">${t.phone}</div>` : ""}
+                <div class="text-xs text-slate-700">وضعیت مدرک: <strong>${t.hasCertificate || "-"}</strong></div>
                 <div class="text-xs text-amber-900 font-semibold">توانمندی‌ها: ${sk.join("، ") || "-"}</div>
               </div>
             `;
@@ -6356,7 +6371,7 @@
       const talentsLines = (rec.talents || []).map((t) => {
         const sk = [...(t.skills || [])];
         if (t.otherSkill) sk.push(t.otherSkill);
-        return `${t.name || ""} | ${t.phone || ""} | ${t.ageOrNote || ""} | ${sk.join("، ")}`;
+        return `${t.name || ""} | ${t.phone || ""} | ${t.ageOrNote || ""} | ${t.hasCertificate || ""} | ${sk.join("، ")}`;
       }).join("\n");
       document.getElementById("editSessionTalentsSummaryInput").value = talentsLines;
       document.getElementById("editSessionExtraNotesInput").value = rec.extraNotesText || "";
@@ -6439,11 +6454,15 @@
       const parsedTalents = rawTalentsText
         ? rawTalentsText.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
             const parts = line.split("|").map((p) => p.trim());
-            const skillsArr = parts[3] ? parts[3].split(/،|,/).map((s) => s.trim()).filter(Boolean) : [];
+            const hasCertCol = parts.length >= 5;
+            const certVal = hasCertCol ? parts[3] : "";
+            const rawSkillsStr = hasCertCol ? parts[4] : (parts[3] || "");
+            const skillsArr = rawSkillsStr ? rawSkillsStr.split(/،|,/).map((s) => s.trim()).filter(Boolean) : [];
             return {
               name: parts[0] || "",
               phone: normalizePhone(parts[1] || ""),
               ageOrNote: parts[2] || "",
+              hasCertificate: certVal,
               skills: skillsArr,
               otherSkill: ""
             };
@@ -6836,7 +6855,8 @@
         const talentsText = (r.talents || []).map((t) => {
           const sk = [...(t.skills || [])];
           if (t.otherSkill) sk.push(t.otherSkill);
-          return `${t.name || ""}${t.phone ? " [" + t.phone + "]" : ""} -> ${sk.join("، ")}`;
+          const certStr = t.hasCertificate ? ` (مدرک: ${t.hasCertificate})` : "";
+          return `${t.name || ""}${t.phone ? " [" + t.phone + "]" : ""}${certStr} -> ${sk.join("، ")}`;
         }).join(" | ");
 
         return [
